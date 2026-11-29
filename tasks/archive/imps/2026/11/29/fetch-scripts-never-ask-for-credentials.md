@@ -1,8 +1,7 @@
 # Fetch scripts never ask for a user name or password
 
 **Done 2026-11-29** (agent; go-ahead from William Emerison Six <billsix@gmail.com>, 2026-11-29: "yes, do the
-imps task too"). Staged, not committed. **Owed after the maintainer's work commit:** move this record to
-`tasks/archive/imps/2026/11/29/`.
+imps task too").
 
 ## What was wrong
 

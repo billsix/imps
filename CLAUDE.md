@@ -62,7 +62,9 @@ Emerison Six <billsix@gmail.com>, 2026-09-20).
 - `fetch.sh` — clone upstream (URL and pinned full base SHA live in this
   script, the SHA commented with its date and the upstream branch it was
   taken from), checkout the pin, `git submodule update --init --recursive`.
-  Idempotent; never destroys local branches or committed work.
+  Idempotent; never destroys local branches or committed work. Should never ask
+  for credentials: today's scripts can (see
+  `tasks/fetch-scripts-never-ask-for-credentials.md`).
 - `installdependencies.sh` — install the upstream's build dependencies on the
   **host** with its package manager (run as root/`sudo`; guard that the manager
   exists and fail loudly otherwise; inline the package list so it runs before the

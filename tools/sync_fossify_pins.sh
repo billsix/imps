@@ -9,6 +9,14 @@
 set -uo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/android/fossify" || exit 1
 
+# Never ask for credentials: everything fetched here is public, and a git host
+# can answer a request for a repository that is gone with a login challenge.
+# These turn off the terminal prompt, the askpass programs (the empty
+# GIT_ASKPASS overrides core.askPass and SSH_ASKPASS) and the credential helpers
+# (the empty value clears the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 status=0
 while read -r url old_pin _; do
     name="$(basename "$url" .git)"

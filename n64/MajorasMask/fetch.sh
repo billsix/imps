@@ -10,6 +10,14 @@
 set -e
 cd "$(dirname "$0")"
 
+# Never ask for credentials: everything fetched here is public, and a git host
+# can answer a request for a repository that is gone with a login challenge.
+# These turn off the terminal prompt, the askpass programs (the empty
+# GIT_ASKPASS overrides core.askPass and SSH_ASKPASS) and the credential helpers
+# (the empty value clears the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 UPSTREAM=https://github.com/HarbourMasters/2ship2harkinian.git
 
 # The pinned base commit: tip of upstream's 'develop' branch (unversioned — no tag).
@@ -19,6 +27,10 @@ UPSTREAM=https://github.com/HarbourMasters/2ship2harkinian.git
 # (the maintainer's).
 # (Was f1dda4c2, bumped 2026-10-19; before that e8757c14.)
 PIN_SHA=7e3d051be3f344df026d44f3dee140e76cf226a8
+
+# If this run creates the checkout and then fails, remove it: a half-made one would
+# pass for a finished one. An existing checkout is never removed.
+[ -e 2ship2harkinian ] || trap '[ "$?" -eq 0 ] || rm -rf 2ship2harkinian' EXIT
 
 if [ ! -d 2ship2harkinian ]; then
     git clone "$UPSTREAM" 2ship2harkinian

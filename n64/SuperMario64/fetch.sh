@@ -10,6 +10,14 @@
 set -e
 cd "$(dirname "$0")"
 
+# Never ask for credentials: everything fetched here is public, and a git host
+# can answer a request for a repository that is gone with a login challenge.
+# These turn off the terminal prompt, the askpass programs (the empty
+# GIT_ASKPASS overrides core.askPass and SSH_ASKPASS) and the credential helpers
+# (the empty value clears the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 UPSTREAM=https://github.com/HarbourMasters/Ghostship.git
 
 # The pinned base commit: tip of upstream's 'develop' branch. Bumped to the
@@ -25,6 +33,10 @@ UPSTREAM=https://github.com/HarbourMasters/Ghostship.git
 # (Was 40eef138, bumped 2026-10-08; still AFTER upstream merged the maintainer's
 # always-fly-on-triple-jump cheat, so that cheat needs no patch.)
 PIN_SHA=aefb89b85e7b78daff62b491ebb2669d2d9270f0
+
+# If this run creates the checkout and then fails, remove it: a half-made one would
+# pass for a finished one. An existing checkout is never removed.
+[ -e Ghostship ] || trap '[ "$?" -eq 0 ] || rm -rf Ghostship' EXIT
 
 if [ ! -d Ghostship ]; then
     git clone "$UPSTREAM" Ghostship

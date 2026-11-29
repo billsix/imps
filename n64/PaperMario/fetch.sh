@@ -10,6 +10,14 @@
 set -e
 cd "$(dirname "$0")"
 
+# Never ask for credentials: everything fetched here is public, and a git host
+# can answer a request for a repository that is gone with a login challenge.
+# These turn off the terminal prompt, the askpass programs (the empty
+# GIT_ASKPASS overrides core.askPass and SSH_ASKPASS) and the credential helpers
+# (the empty value clears the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 UPSTREAM=https://github.com/HarbourMasters/PaperBoat.git
 
 # The pinned base commit: the stable release tag 1.0.3.
@@ -29,6 +37,10 @@ UPSTREAM=https://github.com/HarbourMasters/PaperBoat.git
 # HarbourMasters/Torch); apply.sh derives both from the pin's tree, so only this
 # SHA changes here.  BUILD + play-test pending (the maintainer's).
 PIN_SHA=7f038b8552b1bf5c297a5fd06738d8f245851833
+
+# If this run creates the checkout and then fails, remove it: a half-made one would
+# pass for a finished one. An existing checkout is never removed.
+[ -e PaperBoat ] || trap '[ "$?" -eq 0 ] || rm -rf PaperBoat' EXIT
 
 if [ ! -d PaperBoat ]; then
     git clone "$UPSTREAM" PaperBoat

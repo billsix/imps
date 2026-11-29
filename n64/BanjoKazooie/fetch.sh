@@ -10,6 +10,14 @@
 set -e
 cd "$(dirname "$0")"
 
+# Never ask for credentials: everything fetched here is public, and a git host
+# can answer a request for a repository that is gone with a login challenge.
+# These turn off the terminal prompt, the askpass programs (the empty
+# GIT_ASKPASS overrides core.askPass and SSH_ASKPASS) and the credential helpers
+# (the empty value clears the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 UPSTREAM=https://github.com/HarbourMasters/Lighthouse.git
 
 # The pinned base commit: tip of upstream's 'develop' branch. Bumped to the
@@ -26,6 +34,10 @@ UPSTREAM=https://github.com/HarbourMasters/Lighthouse.git
 # AppImage build verified 2026-11-26; play-test pending. (Was 4e8dfd23, bumped
 # 2026-10-19; before that 5c948c59.)
 PIN_SHA=f757b547c8996ad0d67647560098c76bac0898a6
+
+# If this run creates the checkout and then fails, remove it: a half-made one would
+# pass for a finished one. An existing checkout is never removed.
+[ -e Lighthouse ] || trap '[ "$?" -eq 0 ] || rm -rf Lighthouse' EXIT
 
 if [ ! -d Lighthouse ]; then
     git clone "$UPSTREAM" Lighthouse

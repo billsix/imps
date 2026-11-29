@@ -11,6 +11,14 @@
 set -e
 cd "$(dirname "$0")"
 
+# Never ask for credentials: everything fetched here is public, and a git host
+# can answer a request for a repository that is gone with a login challenge.
+# These turn off the terminal prompt, the askpass programs (the empty
+# GIT_ASKPASS overrides core.askPass and SSH_ASKPASS) and the credential helpers
+# (the empty value clears the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 LUANTI_UPSTREAM=https://github.com/luanti-org/luanti.git
 MINECLONIA_UPSTREAM=https://codeberg.org/mineclonia/mineclonia.git
 
@@ -22,9 +30,15 @@ MINECLONIA_PIN_SHA=7410cf18a231b4dd094bd90dc534951ef17b4275
 
 mkdir -p checkout
 
+# The checkout this run is creating, removed if it fails before it is finished: a
+# half-made one would pass for a finished one. An existing checkout is never removed.
+making=""
+trap '[ -z "$making" ] || rm -rf "$making"' EXIT
+
 fetch_one() {
     local dir=$1 upstream=$2 pin=$3
     if [ ! -d "checkout/$dir" ]; then
+        making="checkout/$dir"
         git clone "$upstream" "checkout/$dir"
     fi
     # Any scaffolding commit made in a checkout must not need the maintainer's
@@ -32,6 +46,7 @@ fetch_one() {
     git -C "checkout/$dir" config commit.gpgsign false
     git -C "checkout/$dir" checkout "$pin"
     git -C "checkout/$dir" submodule update --init --recursive
+    making=""
 }
 
 fetch_one luanti "$LUANTI_UPSTREAM" "$LUANTI_PIN_SHA"

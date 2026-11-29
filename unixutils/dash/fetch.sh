@@ -13,6 +13,14 @@
 set -e
 cd "$(dirname "$0")"
 
+# Never ask for credentials: everything fetched here is public, and a git host
+# can answer a request for a repository that is gone with a login challenge.
+# These turn off the terminal prompt, the askpass programs (the empty
+# GIT_ASKPASS overrides core.askPass and SSH_ASKPASS) and the credential helpers
+# (the empty value clears the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 # Canonical upstream (Herbert Xu). kernel.org's smart-HTTP endpoint returns
 # 403 to some fetch tools; if the clone fails we fall back to the GitHub
 # mirror, which tracks the same history.
@@ -23,6 +31,10 @@ UPSTREAM_MIRROR=https://github.com/tklauser/dash.git
 # of 2026-11-26; bumped from v0.5.13.5 that day). Documentation and the
 # file:line anchors in tasks/reference/dash/ are written against this commit.
 PIN_SHA=0a896bfccbefdd5e79ae8ef6061f7e17e20c03f4   # v0.5.13.6
+
+# If this run creates the checkout and then fails, remove it: a half-made one would
+# pass for a finished one. An existing checkout is never removed.
+[ -e checkout ] || trap '[ "$?" -eq 0 ] || rm -rf checkout' EXIT
 
 if [ ! -d checkout/.git ]; then
     if ! git clone "$UPSTREAM_KERNEL" checkout; then

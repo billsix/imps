@@ -64,7 +64,7 @@ shell: image  ## Interactive shell in the builder container (repo at /ripgrep).
 # container environment, no TTY. Depends on `image` (never `check-comment-only`
 # or any mutating target) so a runner never reformats/rebuilds as a side effect.
 shell-exec: image  ## Run SCRIPT=<path> or CMD='...' in the container, no TTY.
-	@[ -n "$(SCRIPT)$(CMD)" ] || { echo "usage: make shell-exec SCRIPT=<repo-relative path> | CMD='...'" >&2; exit 2; }
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec SCRIPT=<repo-relative path> | CMD='...'))
 	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) \
 	    bash -c 'cd $(REPO_MOUNT) && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
 

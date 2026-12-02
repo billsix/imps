@@ -30,7 +30,7 @@ shell: image ## Interactive shell in the book build env
 	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) $(CONTAINER_NAME) /usr/local/bin/shell.sh
 
 shell-exec: image ## Batch: make shell-exec CMD='...'  (no TTY)
-	@[ -n "$(CMD)$(SCRIPT)" ] || { echo "usage: make shell-exec CMD='...' | SCRIPT=path"; exit 2; }
+	$(if $(strip $(CMD)$(SCRIPT)),,$(error usage: make shell-exec CMD='...' | SCRIPT=path))
 	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) $(CONTAINER_NAME) /usr/local/bin/shell.sh -c '$(if $(CMD),$(CMD),exec bash $(SCRIPT))'
 
 clean: ## Remove built output

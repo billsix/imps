@@ -78,7 +78,7 @@ shell: image  ## Interactive shell in the build container
 #   make shell-exec CMD='cd /src && ./configure'
 #   make shell-exec SCRIPT=/src/some/script.sh
 shell-exec: image  ## Run CMD=... or SCRIPT=... in the build container, non-interactively
-	@[ -n "$(SCRIPT)$(CMD)" ] || { echo "usage: make shell-exec CMD='...' | SCRIPT=/src/...' " >&2; exit 2; }
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=/src/...'))
 	podman run $(SHELL_RUN_FLAGS) \
 		bash -c 'cd /src && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
 

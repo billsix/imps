@@ -85,7 +85,7 @@ shell: image ## Interactive shell in the builder container
 # Batch twin of `shell`: run a one-off command in the same env and exit.
 #   make shell-exec CMD='cd checkout/Commons && ./gradlew tasks'
 shell-exec: image ## Run CMD in the builder container and exit: make shell-exec CMD='...'
-	@[ -n "$(CMD)" ] || { echo "usage: make shell-exec CMD='...'" >&2; exit 2; }
+	$(if $(strip $(CMD)),,$(error usage: make shell-exec CMD='...'))
 	podman run $(SHELL_RUN_FLAGS) bash -c 'cd /work && $(CMD)'
 
 clean: ## Remove Gradle build outputs from every checkout

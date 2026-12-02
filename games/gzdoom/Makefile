@@ -145,7 +145,7 @@ shell: image ## Interactive shell in the builder container
 	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) bash
 
 shell-exec: image ## Batch twin of shell: make shell-exec CMD='...' | SCRIPT=<path under /work>
-	@[ -n "$(SCRIPT)$(CMD)" ] || { echo "usage: make shell-exec CMD='...' | SCRIPT=<path under /work>" >&2; exit 2; }
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under /work>))
 	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) \
 	  bash -c 'cd /work && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
 

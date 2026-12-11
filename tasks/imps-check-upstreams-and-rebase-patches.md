@@ -1,9 +1,10 @@
 # imps — check upstreams for updates and rebase our patch series onto them
 
-**Status:** standing log of the upstream sweeps. Sweep three (2026-11-26) is done: every
-project was bumped and clean-built that day, SuperMario64 in its own task. Its account
-is the last section. Sweeps one and two (2026-10-07/08, 2026-10-19/20) are logged above
-it as they were written.
+**Status:** standing log of the upstream sweeps. **Sweep four (2026-12-11) is authorized
+and runs unattended on branch `sync-upstream-2026-12`; its section is last.** Sweep
+three (2026-11-26) is done: every project was bumped and clean-built that day,
+SuperMario64 in its own task. Its account is the last section. Sweeps one and two
+(2026-10-07/08, 2026-10-19/20) are logged above it as they were written.
 
 **Priority:** 5
 
@@ -418,3 +419,53 @@ does not list, and every `*.inc.c` file.
 3. **What the builds did not cover.** The game builds bundled each port's existing asset
    archive, generated at an earlier pin (`tasks/n64-container-generate-o2r.md`), and
    nothing was play-tested; play-tests stayed with the maintainer.
+
+## Sweep four, 2026-12-11 (agent, unattended, committed unsigned on a branch)
+
+### Authorization, and how it differs from the earlier sweeps
+
+William Emerison Six <billsix@gmail.com>, 2026-12-11: sync imps from upstream and replay
+the patches "unsigned in a branch, while I am away for work, using your discretion and
+logging any important decisions you made". This is an explicit exception, for this
+sweep, to the `CLAUDE.md` rule that the agent stages and never commits in imps. It
+changes nothing else in that rule:
+
+- Every commit is made with `git commit --no-gpg-sign` on the command line. imps's
+  `commit.gpgsign` setting is never touched (its `.git/config` is bind-mounted from the
+  host; `CLAUDE.md`, "Rules").
+- **The maintainer's own staged work stays his.** 41 files from the 2026-12-04 trailing-
+  comma batch (`tools/`, `tools/standard-c/`, `n64/OcarinaOfTime/tools/`, the two
+  `assembly-isms` batch folders under `tasks/adhoc/`, one task and two book docs) were
+  staged and uncommitted when the sweep started. The branch is created with
+  `git switch -c`, which carries the index along, and every sweep commit names its paths
+  (`git commit --only -- <paths>`), so those 41 stay staged and in none of the sweep's
+  commits. If a bump needs to edit one of them, the sweep stops on that project and logs
+  it.
+
+### Contract (unchanged from sweeps two and three)
+
+Recon first (read-only `git ls-remote`, blobless bare clones outside the repo for
+counts; tag-pinned projects against the newest release tag, version-sorted). Then, per
+project in the checkout on scratch branches: replay the series onto the new head with
+`git am --3way`, read and resolve conflicts (never a fuzz retry; see
+`tasks/reference/imps/replaying-a-series-onto-a-new-pin.md`), regenerate `patches/`,
+move `PIN_SHA`, refresh pin references in the docs, and run the gates:
+`tools/check_patches_apply.sh`, `tools/check_upstreamable_applies.sh`, the comment-only
+proof for docs and book streams, both assembly checks for the standard-c and rename
+streams. **Every bumped project then gets a clean build made by the agent**
+(`CLAUDE.md`, "Every sync or rebase ends with a clean build";
+`tools/verify_appimage_builds.sh` for the N64 ports). One commit per bumped project.
+`runDir/` is never touched.
+
+**Discretion:** the clean bulk runs without stopping. A judgment call (a conflicting
+rebase that changes meaning, a re-cut, a large upstream refactor, an ambiguous "did
+upstream absorb this patch?", a project that no longer builds) is logged below and, if
+it cannot be settled in the sweep, gets its own task (`CLAUDE.md`, "Whatever a sync
+cannot resolve gets a task"); the project's pin then stays where it was.
+
+**Scope:** every family, fossify included (`tools/sync_fossify_pins.sh`; sweep three had
+split fossify off only because it looked like a documentation refresh).
+
+### Decisions log
+
+Each judgment call made during the run, with its reason, in the order made.

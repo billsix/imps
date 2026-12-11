@@ -6,9 +6,13 @@ ROM-derived, near-1:1), a C++ port layer (`src/port/`), and the **libultraship**
 \+ **Torch** asset extractor as submodules.
 
 Managed by imps: `Ghostship/` here is a pristine clone of
-https://github.com/HarbourMasters/Ghostship, pinned by `fetch.sh` at `aefb89b8` (tip of
-upstream `develop` as of 2026-10-27; bumped from `40eef138` on 2026-11-26 — 53 game-tree
-patches + the libultraship doc-region lane; the replay needed real work, recorded in
+https://github.com/HarbourMasters/Ghostship, pinned by `fetch.sh` at `74828c56` (tip of
+upstream `develop` on 2026-12-10; bumped from `aefb89b8` on 2026-12-11 in sweep four,
+`../../tasks/imps-check-upstreams-and-rebase-patches.md`: every stream replays with no
+conflict, upstream changed three files and no gitlink, and a from-scratch AppImage build
+is verified, a 15 MB x86-64 ELF). Before that, `aefb89b8` (2026-10-27 develop) was
+bumped from `40eef138` on 2026-11-26 — 53 game-tree patches + the libultraship
+doc-region lane; that replay needed real work, recorded in
 `../../tasks/archive/mario64/2026/11/26/mario64-bump-pin-port-cheats-to-feature-registry.md`),
 with the maintainer's patches applied by `apply.sh`. Not a fork; the patch series is the
 whole delta. The pin was chosen deliberately modern because upstream had merged the
@@ -64,7 +68,9 @@ else) and apply last.
   at a pin bump replay AND re-run the gate. **At `aefb89b8` (2026-11-26): 104 of 104
   touched files identical** — 47 through `../../tools/asmdiff_tree.sh` and the 57
   `*.inc.c` files one by one through `../../tools/asmdiff.sh`, because the tree gate
-  skips included files.
+  skips included files. It holds at `74828c56` without a re-run: upstream changed no
+  `.c` file, header, CMake file or gitlink, so every input the gate compiles is the same
+  (sweep four, decision 5).
 - **All three cheats are in upstream's feature registry** (ported 2026-11-26): each has
   a row in `sDefs` (`src/port/features/Features.cpp`) and in the id table of
   `docs/romhacks/DESIGN.md`, and its listener reads the setting with

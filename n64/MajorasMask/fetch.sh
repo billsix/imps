@@ -21,12 +21,12 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
 UPSTREAM=https://github.com/HarbourMasters/2ship2harkinian.git
 
 # The pinned base commit: tip of upstream's 'develop' branch (unversioned — no tag).
-# Bumped to the develop HEAD of 2026-11-23 on 2026-11-26 (agent sweep,
-# ../../tasks/imps-check-upstreams-and-rebase-patches.md); the libultraship gitlink
-# is unchanged (7f9b86a5). AppImage build verified 2026-11-26; play-test pending
-# (the maintainer's).
-# (Was f1dda4c2, bumped 2026-10-19; before that e8757c14.)
-PIN_SHA=7e3d051be3f344df026d44f3dee140e76cf226a8
+# Bumped to the develop HEAD of 2026-12-01 on 2026-12-11 (agent sweep four,
+# ../../tasks/imps-check-upstreams-and-rebase-patches.md): both patches replay with
+# no conflict; the libultraship gitlink is unchanged (7f9b86a5). AppImage build
+# verified 2026-12-11; play-test pending (the maintainer's).
+# (Was 7e3d051b, bumped 2026-11-26; f1dda4c2, 2026-10-19; before that e8757c14.)
+PIN_SHA=99a989d7a697ee551b2ba8bcc12f6624ad2eabf0
 
 # If this run creates the checkout and then fails, remove it: a half-made one would
 # pass for a finished one. An existing checkout is never removed.

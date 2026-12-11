@@ -426,9 +426,9 @@ does not list, and every `*.inc.c` file.
 
 William Emerison Six <billsix@gmail.com>, 2026-12-11: sync imps from upstream and replay
 the patches "unsigned in a branch, while I am away for work, using your discretion and
-logging any important decisions you made". This is an explicit exception, for this
-sweep, to the `CLAUDE.md` rule that the agent stages and never commits in imps. It
-changes nothing else in that rule:
+logging any important decisions you made". The same day the maintainer made that the
+standing rule (`CLAUDE.md`, Rules: "Commits in imps follow the master conventions"),
+replacing the earlier stage-only rule. So:
 
 - Every commit is made with `git commit --no-gpg-sign` on the command line. imps's
   `commit.gpgsign` setting is never touched (its `.git/config` is bind-mounted from the

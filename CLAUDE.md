@@ -328,16 +328,22 @@ apps missing from the suite were added on 2026-10-08
   repo-locally in the checkout it manages** — never in the global gitconfig. For
   throwaway scratch clones, do the same by hand (`git config commit.gpgsign false`, or
   per-command `git -c commit.gpgsign=false`). These commits are scaffolding; the durable
-  product is the patch files. **This authorisation stops at the checkouts. imps itself
-  is NEVER configured unsigned** (William Emerison Six <billsix@gmail.com>, 2026-09-23):
-  commits in imps are the maintainer's, made on the host, signed with his key. Never run
-  `git config commit.gpgsign false` in the imps repo (its `.git/config` is bind-mounted,
-  so the override leaks to the host and silently unsigns his commits — that happened
-  between 2026-09-01 and 2026-09-23, 67 unsigned commits, found when he asked why
-  signing had stopped). If a session finds `commit.gpgsign=false` in `imps/.git/config`,
-  report it and leave it for the maintainer to unset; do not rely on it. The agent does
-  not commit in imps at all (it stages; see the master conventions), so it never needs
-  the override there.
+  product is the patch files. **This config authorisation stops at the checkouts. imps
+  itself is NEVER configured unsigned** (William Emerison Six <billsix@gmail.com>,
+  2026-09-23): never run `git config commit.gpgsign false` in the imps repo (its
+  `.git/config` is bind-mounted, so the override leaks to the host and silently unsigns
+  his commits — that happened between 2026-09-01 and 2026-09-23, 67 unsigned commits,
+  found when he asked why signing had stopped). If a session finds
+  `commit.gpgsign=false` in `imps/.git/config`, report it and leave it for the
+  maintainer to unset; do not rely on it.
+- **Commits in imps follow the master conventions, as in every other project** (William
+  Emerison Six <billsix@gmail.com>, 2026-12-11): the agent stages by default, and when
+  the maintainer authorizes committing (an away batch, a sync), it commits on a branch
+  named for the work, unsigned by a flag on each command (`git commit --no-gpg-sign`,
+  `git -c commit.gpgsign=false am`), and asks him to merge. A signature still means the
+  maintainer made the commit himself. Files he has staged and not committed stay out of
+  the agent's commits: commit named paths (`git commit --only -- <paths>`) rather than
+  the whole index.
 
 ## Families
 

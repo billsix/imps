@@ -1,6 +1,6 @@
 # Fedora-45 builder for the Luanti engine (+ the Mineclonia game it runs).
 #
-# Luanti (github.com/luanti-org/luanti @ 5.18.0) is the C++ engine; Mineclonia
+# Luanti (github.com/luanti-org/luanti @ 5.18.1) is the C++ engine; Mineclonia
 # (codeberg.org/mineclonia/mineclonia @ 0.124.1) is Lua + assets and needs no
 # build. This image carries only the toolchain and Luanti's build deps — the
 # sources are NOT baked in: the imps folder is bind-mounted by the Makefile at run

@@ -10,9 +10,9 @@ the maintainer to supply.
 
 ## Upstream + pins
 
-- **Luanti** (engine, built) — https://github.com/luanti-org/luanti, tag **`5.18.0`**
-  (`LUANTI_PIN_SHA=e8f12bf1b93245cfc479ea21787beb1ec472cce9`, latest stable, resolved
-  2026-11-07). LGPL-2.1+ code, CC BY-SA 3.0 media.
+- **Luanti** (engine, built) — https://github.com/luanti-org/luanti, tag **`5.18.1`**
+  (`LUANTI_PIN_SHA=d4692a50d06084b2ad422a8c6b050693563225af`, latest stable, resolved
+  2026-12-11; was 5.18.0, `e8f12bf1`). LGPL-2.1+ code, CC BY-SA 3.0 media.
 - **Mineclonia** (game, Lua + assets, not compiled) —
   https://codeberg.org/mineclonia/mineclonia, tag **`0.124.1`**
   (`MINECLONIA_PIN_SHA=7410cf18a231b4dd094bd90dc534951ef17b4275`, resolved 2026-11-07).
@@ -27,7 +27,8 @@ the maintainer to supply.
   `Dockerfile` installs the same set plus the Xvfb/mesa smoke deps. Keep the two in
   sync.
 - `./fetch.sh` — clone both repos into `checkout/{luanti,mineclonia}`, detach each at
-  its pin. Idempotent.
+  its pin, fetching first when an existing checkout lacks the pin (a pin bump).
+  Idempotent.
 - `./build.sh` — CMake/Ninja build of Luanti with **`RUN_IN_PLACE=TRUE`** into
   `bldInstall/<BUILD_TYPE>/`, then installs Mineclonia into its `games/` with
   `git archive` (a copy, without `.git`). RUN_IN_PLACE resolves data relative to the
@@ -50,8 +51,8 @@ every `run`.
   (`--server --gameid mineclonia`) in a throwaway world, waits for "listening on", and
   fails on any `ERROR[` line. Loading the server runs every Mineclonia Lua mod against
   the built engine, which is the compatibility check that matters at a pin bump. No
-  display is needed. Verified 2026-11-07: Luanti 5.18.0 + Mineclonia 0.124.1,
-  `SMOKE PASS`.
+  display is needed. Verified 2026-12-11 after a from-scratch container build: Luanti
+  5.18.1 + Mineclonia 0.124.1, `SMOKE PASS` (before that 2026-11-07, Luanti 5.18.0).
 - Nested gotcha: inside a nested sandbox, `make image`'s `RUN dnf` can die with
   `pasta failed … Couldn't open network namespace`. Run that one build by hand with
   `podman build --network=host -t mineclonia-builder:latest -f Dockerfile .`

@@ -469,3 +469,53 @@ split fossify off only because it looked like a documentation refresh).
 ### Decisions log
 
 Each judgment call made during the run, with its reason, in the order made.
+
+1. **Recon (2026-12-11, read-only).** Moved: BanjoKazooie `f757b547` → `6b39bbad`
+   (6 commits, 41 files), MajorasMask `7e3d051b` → `99a989d7` (6, 17), OcarinaOfTime
+   `64df9cb8` → `9757ed67` (34, 46; project version 9.3.2), SuperMario64 `aefb89b8` →
+   `74828c56` (3, 3), and Luanti for `games/mineclonia` 5.18.0 → 5.18.1 (`d4692a50`).
+   Current: PaperMario (1.0.3), ripgrep (16.0.0), dash (v0.5.13.6), GZDoom (g4.14.2)
+   and ZMusic (1.3.0), Mineclonia (0.124.1), and all 18 fossify repos (each at its
+   newest release tag, so `tools/sync_fossify_pins.sh` has nothing to move). The
+   standalone libultraship carrier stays out, as in sweep three: its pin tracks the
+   reference-doc crawl, not an upstream head. No new commit upstream is the
+   maintainer's: none of the four ports absorbed a patch.
+2. **One replay script for every port**, `tasks/adhoc/imps-sweep-four/replay_project.sh`,
+   instead of sweep three's two (`replay_independent_streams.sh` handled only streams
+   on the bare pin; `replay_ordered_streams.sh` generated every stream from the pin,
+   which would add prerequisite lines to an upstreamable unit). It cuts each stream the
+   way the current files were cut, read from their footers: the streams in `ORDER`
+   stack, an upstreamable stacked stream takes the stream below as `--base`, a personal
+   one keeps `--base=<pin>`; every other upstreamable stream is replayed alone on the
+   bare pin. It fetches with `--no-recurse-submodules`: BanjoKazooie's recursive fetch
+   failed because the Torch commit at the new pin is not on the old Torch remote.
+3. **BanjoKazooie's `fetch.sh` now runs `git submodule sync --recursive`** before
+   `submodule update`, as PaperMario's does. Upstream moved Torch from
+   HarbourMasters/Torch to the JiggyIndustries fork (`7f5d55f9` → `d4b40a0d`); without
+   the sync an existing checkout, the maintainer's included, keeps fetching from the
+   old remote and cannot check the new commit out. A fresh clone was never affected.
+4. **OcarinaOfTime's rename stream conflicted once**, at patch 148 of 490
+   (`func_80A9CB18` → `EnKz_UpdateTextId`): upstream wrapped the call site's condition
+   in `GameInteractor_Should(VB_KING_ZORA_1PT0, …)`. A pure-rename conflict, resolved
+   with `tools/resolve_rename_conflicts.py` through
+   `tasks/adhoc/imps-sweep-four/recut_rename_stream.sh` (sweep three's loop, with its
+   log path made a parameter): upstream's new condition is kept and the call renamed.
+   Read and checked by hand afterwards. The other 489 and both other streams replayed
+   with no conflict.
+5. **SuperMario64's standard-c codegen check was not re-run.** Upstream changed three
+   files (`src/port/Engine.cpp`, `src/port/interpolation/FrameInterpolation.cpp`, a
+   font), no `.c` file, no header, no CMake file and no gitlink. The gate compiles only
+   the `.c` files that differ between the pin and the standard-c tip, so every input it
+   would compile is the same as at the 2026-11-26 run (104 of 104 identical), and so is
+   its result. The comment-only proof for the book stream was re-run: proven.
+6. **OcarinaOfTime's gates at `9757ed67`**: `check_upstreamable_applies` (3 units),
+   `check_patches_apply` (527 from the bare pin) and `check_renames.py all` (487 rename
+   commits, 3,781 renames, every one total) green. Assembly check 1,
+   `tools/asmdiff_tree.sh 9757ed67 <standard-c tip>` against a tree configured in the
+   session's scratch directory with the checkout at the standard-c tip: **486 of 486
+   identical, 0 skipped**. Assembly check 2, `tools/asmdiff_across_renames.py` from the
+   standard-c tip to the rename tip: **479 of 487 identical, 0 differ, 0 error, 8 not
+   built**, the same result as sweep three. Upstream moved the libultraship gitlink
+   `da6daf1a` → `ed401ba3`, the project version to 9.3.2, and linuxdeploy's download in
+   `CMake/Packaging.cmake`; nothing the drift table derives from (`generate-builds.yml`,
+   `linux-build-deps/dnf.txt`) changed.

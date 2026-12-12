@@ -257,7 +257,7 @@ broader hotspots.
   `func_800F8F88`→`Audio_UpdateActiveSounds` (sole caller `Audio_Update`); `D_801333D0`→
   `sBgmMutedChannels`, `D_801333F8`→`sSfxSwapTablesInitialized`, `D_80133340`→`sSfxDebugName`,
   `D_80133344`→`sSfxDistOverPrintMsg`. **HELD:** `D_801333F0` (savestate `_copy` entanglement,
-  see Q3); `D_80133390`/`D_80133398` ("SEQ H"/"    L" seq-cmd debug labels — trivial, low-value
+  see Q3); `D_80133390`/`D_80133398` (`"SEQ H"`/`"    L"` seq-cmd debug labels — trivial, low-value
   names, left as-is).
 
 - **2026-07-31 batch 2 — 8 more `code_*` files, 33 symbols.** All renames global word-boundary

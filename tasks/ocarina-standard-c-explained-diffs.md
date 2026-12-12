@@ -1,35 +1,44 @@
 # OcarinaOfTime: the assembly-ism rewrites deliberately left OUT of `standard-c` (codegen changes)
 
-**Status:** proposed — needs go-ahead (per item or group, after the identical set has been reviewed
-and played; William Emerison Six <billsix@gmail.com> asked for the deliberate omissions to be their
-own task, 2026-09-22 — the SM64 twin is `tasks/mario64-standard-c-explained-diffs.md`)
-**Priority:** 5 · **Difficulty:** 5 (each item is small; none can be proven by the gate, so every
-one needs the maintainer's in-game oracle)
+**Status:** proposed — needs go-ahead (per item or group, after the identical set has
+been reviewed and played; William Emerison Six <billsix@gmail.com> asked for the
+deliberate omissions to be their own task, 2026-09-22 — the SM64 twin is
+`tasks/mario64-standard-c-explained-diffs.md`)
+
+**Priority:** 5 · **Difficulty:** 5 (each item is small; none can be proven by the gate,
+so every one needs the maintainer's in-game oracle)
+
 **Project key:** ocarina
-**Depends on:** `tasks/archive/ocarina/2026/09/23/ocarina-de-disassemble-ugly-c.md` (the stream; this is its explained-diff list).
+
+**Depends on:** `tasks/archive/ocarina/2026/09/23/ocarina-de-disassemble-ugly-c.md` (the
+stream; this is its explained-diff list).
 
 ## BLUF
 
-Everything from the OoT assembly-isms catalogue that is behaviour-preserving **by argument** but
-changes the generated code, so the `standard-c` rule ("byte-identical assembly or it does not go
-in") excluded it — each reverted by the gate during the first cut. Done = each item lands as its own
-commit in a separate stream `patches/standard-c-explained/` (listed in `ORDER` after `standard-c`,
-before `personal`) with the quoted asm hunks and the argument in the message, verified in-game, or
-is declined here with a reason.
+Everything from the OoT assembly-isms catalogue that is behaviour-preserving **by
+argument** but changes the generated code, so the `standard-c` rule ("byte-identical
+assembly or it does not go in") excluded it — each reverted by the gate during the first
+cut. Done = each item lands as its own commit in a separate stream
+`patches/standard-c-explained/` (listed in `ORDER` after `standard-c`, before
+`personal`) with the quoted asm hunks and the argument in the message, verified in-game,
+or is declined here with a reason.
 
 ## Context
 
-- Why the split exists and what "explained" means: `tasks/reference/mario64/assembly-isms-in-the-decomp.md`
-  ("What the first cut found"); the gate: `ASMDIFF_PROJECT=OcarinaOfTime ASMDIFF_BUILD=<soh-build>
-  bash tools/asmdiff.sh <file> HEAD` prints the differing hunks.
-- Keep this a separate stream: the identical set is upstream-shaped as-is; these are a harder sell
-  and must be droppable independently. Any stream added here sits UNDER `personal` (the rename
-  stream), so its patches are written against the pin tree + `standard-c`.
+- Why the split exists and what "explained" means:
+  `tasks/reference/mario64/assembly-isms-in-the-decomp.md` ("What the first cut found");
+  the gate:
+  `ASMDIFF_PROJECT=OcarinaOfTime ASMDIFF_BUILD=<soh-build> bash tools/asmdiff.sh <file> HEAD`
+  prints the differing hunks.
+- Keep this a separate stream: the identical set is upstream-shaped as-is; these are a
+  harder sell and must be droppable independently. Any stream added here sits UNDER
+  `personal` (the rename stream), so its patches are written against the pin tree +
+  `standard-c`.
 
 ## The list (all reverted during the first cut, 2026-09-22; the deferred-file lists are under `tasks/adhoc/ocarina-assembly-isms/data/` — `batch_bool_deferred.txt`, `batch_emptyif_deferred.txt`)
 
 | # | site | rewrite | why codegen differs | risk |
-|---|---|---|---|---|
+| -- | -- | -- | -- | -- |
 | 1 | `soh/src/code/db_camera.c` three `goto block_2` → `block_2: return 1;` | `return 1;` at each site | GCC stops tail-merging the three returns (72 asm lines) | none; equivalent by inspection |
 | 2 | `ovl_Boss_Dodongo/z_boss_dodongo.c` `if (limbIndex == 6 \|\| 7) goto block_1; block_1:` (jump to the next statement) | delete the block | the empty conditional jump anchors a basic block; removing it re-lays out the whole TU (418 lines) | none |
 | 3 | `ovl_En_Ma3/z_en_ma3.c` `s16* timerSecondsPtr = &gSaveContext.timerSeconds; …timerSeconds = …timerSeconds; …timerSeconds = *timerSecondsPtr;` | delete the pointer and both self-stores | the store through the pointer after the `HIGH_SCORE` write survives at -O2 (`movw %dx, gSaveContext+5100`): 6 lines | none in a single-threaded game (stores back the value just read); the comment said "weirdness necessary to match" |
@@ -51,47 +60,51 @@ is declined here with a reason.
 
 ## Plan
 
-- [ ] Maintainer picks the first group (recommend #1, #2, #4, #5, #6–#8: no invariant needed —
-      pure layout/instruction-selection diffs, plus one UB removal).
-- [ ] Per item: commit on `imps-standard-c-explained` at the tip of the applied `standard-c`
-      stream; message = rule + quoted hunks + argument; export to `patches/standard-c-explained/`;
-      `ORDER` = `standard-c`, `standard-c-explained`, `personal`; `tools/check_patches_apply.sh
-      OcarinaOfTime` (the rename stream must still apply on top).
-- [ ] Maintainer host build + play of the affected area per group; record the verdict here.
+- [ ] Maintainer picks the first group (recommend #1, #2, #4, #5, #6–#8: no invariant
+  needed — pure layout/instruction-selection diffs, plus one UB removal).
+- [ ] Per item: commit on `imps-standard-c-explained` at the tip of the applied
+  `standard-c` stream; message = rule + quoted hunks + argument; export to
+  `patches/standard-c-explained/`; `ORDER` = `standard-c`, `standard-c-explained`,
+  `personal`; `tools/check_patches_apply.sh     OcarinaOfTime` (the rename stream must
+  still apply on top).
+- [ ] Maintainer host build + play of the affected area per group; record the verdict
+  here.
 
 ## Open questions
 
 1. Start with the no-invariant group (#1, #2, #4–#8)? Recommendation: yes.
 
----
+______________________________________________________________________
 
 # Accepted IN the stream: cleanups that diverged at the 9.3.0 pin bump (2026-10-08)
 
-**This is the opposite case from the list above, and it is NOT part of this doc's task.** The 18
-items above were kept OUT of `standard-c` because their codegen differed on the first cut. The 8
-files below are rewrites that ARE in `standard-c`: they were byte-identical at the original pin
-(`acdbc651d`) and passed the gate 486/486, but when the stream was replayed onto the **9.3.0 pin
-(`ecd889c2`)** they stopped being byte-identical — upstream changed the surrounding functions enough
-that GCC's register allocator / instruction scheduler now takes a different but **equivalent** path.
+**This is the opposite case from the list above, and it is NOT part of this doc's
+task.** The 18 items above were kept OUT of `standard-c` because their codegen differed
+on the first cut. The 8 files below are rewrites that ARE in `standard-c`: they were
+byte-identical at the original pin (`acdbc651d`) and passed the gate 486/486, but when
+the stream was replayed onto the **9.3.0 pin (`ecd889c2`)** they stopped being
+byte-identical — upstream changed the surrounding functions enough that GCC's register
+allocator / instruction scheduler now takes a different but **equivalent** path.
 
-**Decision (William Emerison Six <billsix@gmail.com>, 2026-10-08): keep them, document them here.**
-So the OoT `standard-c` invariant *at 9.3.0* is "byte-identical assembly **OR** a behavior-equivalent
-diff explained here", not strictly byte-identical. The rationale: each source change is exactly the
-catalogued cleanup, cleanly applied — `git diff ecd889c2..<standard-c tip>` over these files shows
-only the cleanup hunks, with **no reverted upstream code** — and none of the diffs changes the
-computed result. Every one is instruction reordering, register/stack reallocation, an equivalent
-instruction encoding, a comparison operand-order swap (from the Yoda-comparison rewrite), or a
-narrower-but-equivalent load.
+**Decision (William Emerison Six <billsix@gmail.com>, 2026-10-08): keep them, document
+them here.** So the OoT `standard-c` invariant *at 9.3.0* is "byte-identical assembly
+**OR** a behavior-equivalent diff explained here", not strictly byte-identical. The
+rationale: each source change is exactly the catalogued cleanup, cleanly applied —
+`git diff ecd889c2..<standard-c tip>` over these files shows only the cleanup hunks,
+with **no reverted upstream code** — and none of the diffs changes the computed result.
+Every one is instruction reordering, register/stack reallocation, an equivalent
+instruction encoding, a comparison operand-order swap (from the Yoda-comparison
+rewrite), or a narrower-but-equivalent load.
 
 **Re-gate (needs a build):**
 `ASMDIFF_PROJECT=OcarinaOfTime ASMDIFF_BUILD=<Shipwright/build-cmake> bash tools/asmdiff_tree.sh ecd889c2 <standard-c tip>`
-→ 486 files, 478 identical, these 8 differ (run 2026-10-08 nested in `soh-builder`, gcc-11).
-**At the next pin bump this set can shrink or grow** as upstream code moves — re-run it and update
-this section (a NEW divergence here that is not a clean reschedule is a real regression to fix, not
-to document away).
+→ 486 files, 478 identical, these 8 differ (run 2026-10-08 nested in `soh-builder`,
+gcc-11). **At the next pin bump this set can shrink or grow** as upstream code moves —
+re-run it and update this section (a NEW divergence here that is not a clean reschedule
+is a real regression to fix, not to document away).
 
 | file | standard-c cleanup(s) that triggered it | asm Δ lines | mechanism — all behavior-equivalent |
-|---|---|---|---|
+| -- | -- | -- | -- |
 | `soh/src/code/audio_heap.c` | drop unused `s32 pad1[4]`/`pad2`/`pad[4]` (0026); `goto fail`→`return NULL` (0015); `== false`→`!` (0001) | 1212 | removing the unused stack fillers shrinks the frame → GCC re-allocates slots/registers across the whole TU; a layout cascade, no value change |
 | `soh/src/code/z_message_PAL.c` | drop `s32 pad`/`u16 pad1` in 4 functions (0026); `(uintptr_t)`→`(u8*)` memcpy arg (0022); `eventInf[0] & 0xF`→`GET_EVENTINF_HORSES_STATE()` (0021); delete empty `if (temp_s2) {}` (0003) | 2878 | same frame-shrink cascade across several large functions; the macro/cast changes are type-equivalent |
 | `soh/src/code/audio_synthesis.c` | `== false`→`!` (0001); empty-arm delete (0012); `s32 pad` drop (0026) | 32 | instruction reorder + `testw`→`testb` on a value only tested for zero (same flags) |
@@ -104,16 +117,21 @@ to document away).
 ### Representative hunks (`<` = pin / pristine 9.3.0, `>` = with the standard-c cleanup)
 
 `z_en_wood02.c` — narrower-but-equal load of `this->unk_14C`:
+
 ```
 < 	movswl	400(%rbp), %eax      > 	movzbl	400(%rbp), %eax
 < 	movswl	400(%rbp), %ecx      > 	movzwl	400(%rbp), %ecx
 ```
+
 `z_en_torch2.c` — three instructions reordered, nothing added or removed:
+
 ```
 < movzbl sAlpha(%rip),%eax ; cvttss2sil %xmm0,%edx ; movb %dl,5+sInput(%rip)
 > cvttss2sil %xmm0,%eax ; movb %al,5+sInput(%rip) ; movzbl sAlpha(%rip),%eax
 ```
+
 `z_en_trap.c` — a float kept in a GPR instead of spilled to the stack:
+
 ```
 < movss %xmm0,4(%rsp) … movss 4(%rsp),%xmm1 ; mulss %xmm3,%xmm1
 > movd  %xmm0,%r12d   … movaps %xmm0,%xmm1 ; movd %r12d,%xmm0 ; mulss %xmm3,%xmm1

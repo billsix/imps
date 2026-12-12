@@ -1,7 +1,7 @@
 # Mineclonia (on Luanti) — pinned build
 
-A Minecraft-like survival game (Mineclonia 0.124.1) on the Luanti 5.18.0 engine,
-built from pinned upstream source. No patches.
+A Minecraft-like survival game (Mineclonia 0.124.1) on the Luanti 5.18.0 engine, built
+from pinned upstream source. No patches.
 
 ```sh
 sudo ./installdependencies.sh   # [HOST] Fedora build deps (once)

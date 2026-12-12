@@ -15,14 +15,13 @@ rm -rf 2ship2harkinian build-cmake bldInstall   # add runDir to also wipe saves 
 ./fetch.sh && ./apply.sh && ./build.sh && ./run.sh
 ```
 
-- Upstream: <https://github.com/HarbourMasters/2ship2harkinian>, pinned in
-  `fetch.sh` (`PIN_SHA`, tip of `develop` as of 2026-05-31).
-- `apply.sh` is optional — skip it for a pristine upstream build. It refuses
-  to run unless the checkout is exactly at the pin; `./fetch.sh` gets you
-  back there.
-- > `runDir/` holds your saves, config, and the extracted `mm.o2r`. On a
-  > first run (or after wiping `runDir/`) the game asks for a legally-acquired
-  > Majora's Mask ROM and re-extracts.
+- Upstream: <https://github.com/HarbourMasters/2ship2harkinian>, pinned in `fetch.sh`
+  (`PIN_SHA`, tip of `develop` as of 2026-05-31).
+- `apply.sh` is optional — skip it for a pristine upstream build. It refuses to run
+  unless the checkout is exactly at the pin; `./fetch.sh` gets you back there.
+- > `runDir/` holds your saves, config, and the extracted `mm.o2r`. On a first run (or
+  > after wiping `runDir/`) the game asks for a legally-acquired Majora's Mask ROM and
+  > re-extracts.
 - Patch details: `CLAUDE.md` here.
 
 ## Podman build → AppImage (alternative to the host build)
@@ -34,12 +33,12 @@ make run        # run the AppImage on the host, from runDir/ (same saves as run.
 ```
 
 - `make help` lists all targets (image-export/import, shell, clean, distclean).
-- Two builder variants: default `VARIANT=ci` mirrors upstream CI
-  (ubuntu 22.04 + gcc-12, `Dockerfile`); `VARIANT=2604` uses ubuntu 26.04
-  with the distro toolchain (`Dockerfile.ubuntu26.04`), e.g.
-  `make appimage VARIANT=2604`. Each gets its own image tag.
-- Builds whatever the checkout holds — run `./fetch.sh && ./apply.sh` first
-  for the patched build.
-- > The container build dir is `2ship2harkinian/build-cmake` (inside the
-  > checkout); the host build.sh uses the sibling `build-cmake/`. They don't
-  > clobber each other, and `make clean` touches only the container's.
+- Two builder variants: default `VARIANT=ci` mirrors upstream CI (ubuntu 22.04 + gcc-12,
+  `Dockerfile`); `VARIANT=2604` uses ubuntu 26.04 with the distro toolchain
+  (`Dockerfile.ubuntu26.04`), e.g. `make appimage VARIANT=2604`. Each gets its own image
+  tag.
+- Builds whatever the checkout holds — run `./fetch.sh && ./apply.sh` first for the
+  patched build.
+- > The container build dir is `2ship2harkinian/build-cmake` (inside the checkout); the
+  > host build.sh uses the sibling `build-cmake/`. They don't clobber each other, and
+  > `make clean` touches only the container's.

@@ -1,58 +1,57 @@
 # Mario 64 (Ghostship) graphics & math reference set — the map (L0)
 
-> **Provenance:** Ghostship pin `49c5312a`, libultraship submodule
-> `c151cc91` (1.3.1-544 fork). Built by the initiative
-> `tasks/mario64-graphics-refdocs.md`.
+> **Provenance:** Ghostship pin `49c5312a`, libultraship submodule `c151cc91` (1.3.1-544
+> fork). Built by the initiative `tasks/mario64-graphics-refdocs.md`.
 
-This is the **top level-of-detail (L0)** for a teaching-oriented reference
-set: it shows the Super Mario 64 PC port (Ghostship) as a worked source of
-graphics and applied-math examples for the topics the maintainer's courses
-(`modelviewprojection`, `geometricalgebra`) don't cover, or cover thinly —
-**each topic compared to how he teaches it.**
+This is the **top level-of-detail (L0)** for a teaching-oriented reference set: it shows
+the Super Mario 64 PC port (Ghostship) as a worked source of graphics and applied-math
+examples for the topics the maintainer's courses (`modelviewprojection`,
+`geometricalgebra`) don't cover, or cover thinly — **each topic compared to how he
+teaches it.**
 
 ## How to read this set — levels of detail
 
-Each topic is a **column of docs at decreasing detail**. Start at the
-capsule here; descend as far as you need:
+Each topic is a **column of docs at decreasing detail**. Start at the capsule here;
+descend as far as you need:
 
-- **L0 — capsule:** the paragraph in the table below. The whole topic in a
-  breath.
-- **L1 — orientation** (`<topic>-overview.md`, when present): ~1 page, no
-  code, the mental model.
-- **L2 — mechanism** (`<topic>.md`): the full `file:line`-anchored
-  algorithm and data flow.
-- **L3 — source:** the code itself; the later Sphinx pass adds
-  `doc-region` markers so a book can `literalinclude` the exact spans.
+- **L0 — capsule:** the paragraph in the table below. The whole topic in a breath.
+- **L1 — orientation** (`<topic>-overview.md`, when present): ~1 page, no code, the
+  mental model.
+- **L2 — mechanism** (`<topic>.md`): the full `file:line`-anchored algorithm and data
+  flow.
+- **L3 — source:** the code itself; the later Sphinx pass adds `doc-region` markers so a
+  book can `literalinclude` the exact spans.
 
-Docs are written deepest-first (L2), then summarized upward (each level
-~half the lines of the one below). The scheme is evolvable — see the
-umbrella's deviations log for changes.
+Docs are written deepest-first (L2), then summarized upward (each level ~half the lines
+of the one below). The scheme is evolvable — see the umbrella's deviations log for
+changes.
 
 ## Code-quality reference (not a topic capsule)
 
-- `assembly-isms-in-the-decomp.md` — the 20 patterns the matching-era decomp left in the C
-  (`goto`-as-`break`, `register`, stack-slot names, `== TRUE`, `& 0xFFFF` before an `s16`
-  store, double literals, …), why each exists, the rewrite, and the semantic rule that decides
-  whether the rewrite is behaviour-preserving; plus the assembly-diff proof gate and the
-  upstream posture. Companion to `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`. The gate and
-  the per-class rewrite tools now live in `tools/` — map: `tasks/reference/imps/standard-c-tooling.md`;
-  the OoT twin's findings: `tasks/reference/ocarina/assembly-isms-in-soh.md`.
+- `assembly-isms-in-the-decomp.md` — the 20 patterns the matching-era decomp left in the
+  C (`goto`-as-`break`, `register`, stack-slot names, `== TRUE`, `& 0xFFFF` before an
+  `s16` store, double literals, …), why each exists, the rewrite, and the semantic rule
+  that decides whether the rewrite is behaviour-preserving; plus the assembly-diff proof
+  gate and the upstream posture. Companion to
+  `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`. The gate
+  and the per-class rewrite tools now live in `tools/` — map:
+  `tasks/reference/imps/standard-c-tooling.md`; the OoT twin's findings:
+  `tasks/reference/ocarina/assembly-isms-in-soh.md`.
 
 ## Architecture docs (orientation — "where does X live")
 
-These predate this set and map the code, not the concepts. Read the
-relevant one alongside a topic doc: `architecture-overview.md`,
-`decomp-map.md`, `port-layer.md`, `libultraship-integration.md`,
-`asset-pipeline.md`, `frame-interpolation.md`, `build-system.md`.
+These predate this set and map the code, not the concepts. Read the relevant one
+alongside a topic doc: `architecture-overview.md`, `decomp-map.md`, `port-layer.md`,
+`libultraship-integration.md`, `asset-pipeline.md`, `frame-interpolation.md`,
+`build-system.md`.
 
 ## Topics — capsules and status
 
-Status: ⬜ not started · 🟡 L2 drafted · ✅ L2+L0 (+L1) done. Capsules are
-filled as each topic's L2 completes (the capsule is the halved summary of
-its L2).
+Status: ⬜ not started · 🟡 L2 drafted · ✅ L2+L0 (+L1) done. Capsules are filled as each
+topic's L2 completes (the capsule is the halved summary of its L2).
 
 | Topic (L2 doc) | Course gap | Status | Capsule (L0) |
-|---|---|---|---|
+| -- | -- | -- | -- |
 | `vectors-and-vector-math.md` | vs mvp Vector class | ✅ | A vector is a bare mutable C array (`Vec3f`=`f32[3]`), operated on in place with a dest-first convention. No named dot product or float subtract (both inlined for speed); `cross` and `normalize` exist, normalize unguarded against zero; every function ends with an unused `return &dest` kept only for ROM-matching. The coordinate-arithmetic pole opposite the course's immutable `Vector` class and gacalc's grade-1 multivectors. |
 | `matrices-and-linear-algebra.md` (+ `-overview.md` L1) | fixed-point matrices | ✅ | Every matrix has two forms: a float `Mat4` for math and an N64 fixed-point `Mtx` for drawing, bridged by `mtxf_to_mtx`/`guMtxF2L`. Storage is transposed from OpenGL/gacalc — row-vector, translation in the last ROW — so `mtxf_mul` computes only the affine 3×4 part. Matrices live in fixed-size pools at stable addresses so the frame interpolator can key on their pointers. Projection is built separately in fixed-point, never in `Mat4`. |
 | `transformations.md` | transform composition | ✅ | Transforms are built as local `Mat4`s (translate/scale/rotate-and-translate) and composed as `local · parent` on a matrix stack (`gMatStack[32]`) walked depth-first over the geo tree: each node pushes, makes a fixed-point twin, recurses, pops. Row-vector algebra fixes the child-then-parent order. It's the course's "lambda stack" of composed transforms made concrete over a whole scene. (L1 skipped — the mental model lives in the scene-graph doc.) |

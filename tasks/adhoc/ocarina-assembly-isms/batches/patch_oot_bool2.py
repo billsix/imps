@@ -27,59 +27,120 @@ def patch(rel: str, pairs: Pairs) -> None:
 A: str = "soh/src/overlays/actors"
 
 if group == "bool_inc":
-    patch(f"{A}/ovl_En_Clear_Tag/z_en_clear_tag.c", [
-        ("                isMaterialApplied++;\n", "                isMaterialApplied = true;\n", 5),
-    ])
+    patch(
+        f"{A}/ovl_En_Clear_Tag/z_en_clear_tag.c",
+        [
+            (
+                "                isMaterialApplied++;\n",
+                "                isMaterialApplied = true;\n",
+                5,
+            ),
+        ],
+    )
 elif group == "ternary_bool":
-    patch(f"{A}/ovl_En_Fr/z_en_fr.c", [
-        ("        this->isBelowWaterSurfaceCurrent = this->actor.world.pos.y <= waterSurface ? true : false;",
-         "        this->isBelowWaterSurfaceCurrent = this->actor.world.pos.y <= waterSurface;"),
-        ("        frog->isButterflyDrawn = frogIndex == frogIndexButterfly ? true : false;",
-         "        frog->isButterflyDrawn = frogIndex == frogIndexButterfly;"),
-    ])
-    patch(f"{A}/ovl_En_Hy/z_en_hy.c", [
-        ("                return !LINK_IS_ADULT ? false : true;", "                return LINK_IS_ADULT;"),
-    ])
-    patch(f"{A}/ovl_En_Ssh/z_en_ssh.c", [
-        ("    if (!!(acFlags & AC_HIT) == 0) {", "    if (!(acFlags & AC_HIT)) {"),
-    ])
-    patch(f"{A}/ovl_En_St/z_en_st.c", [
-        ("    if (!!(acFlags & AC_HIT) == 0) {", "    if (!(acFlags & AC_HIT)) {"),
-    ])
-    patch(f"{A}/ovl_En_Ko/z_en_ko.c", [
-        ("""    if (yawDiffAbs < 0x3FFC) {
+    patch(
+        f"{A}/ovl_En_Fr/z_en_fr.c",
+        [
+            (
+                "        this->isBelowWaterSurfaceCurrent = this->actor.world.pos.y <= waterSurface ? true : false;",
+                "        this->isBelowWaterSurfaceCurrent = this->actor.world.pos.y <= waterSurface;",
+            ),
+            (
+                "        frog->isButterflyDrawn = frogIndex == frogIndexButterfly ? true : false;",
+                "        frog->isButterflyDrawn = frogIndex == frogIndexButterfly;",
+            ),
+        ],
+    )
+    patch(
+        f"{A}/ovl_En_Hy/z_en_hy.c",
+        [
+            (
+                "                return !LINK_IS_ADULT ? false : true;",
+                "                return LINK_IS_ADULT;",
+            ),
+        ],
+    )
+    patch(
+        f"{A}/ovl_En_Ssh/z_en_ssh.c",
+        [
+            ("    if (!!(acFlags & AC_HIT) == 0) {", "    if (!(acFlags & AC_HIT)) {"),
+        ],
+    )
+    patch(
+        f"{A}/ovl_En_St/z_en_st.c",
+        [
+            ("    if (!!(acFlags & AC_HIT) == 0) {", "    if (!(acFlags & AC_HIT)) {"),
+        ],
+    )
+    patch(
+        f"{A}/ovl_En_Ko/z_en_ko.c",
+        [
+            (
+                """    if (yawDiffAbs < 0x3FFC) {
         result = true;
     } else {
         result = false;
     }
     return result;
-}""", """    return yawDiffAbs < 0x3FFC;
-}"""),
-        ("""    s16 yawDiffAbs;
+}""",
+                """    return yawDiffAbs < 0x3FFC;
+}""",
+            ),
+            (
+                """    s16 yawDiffAbs;
     s32 result;
 
-    yawDiff = this->actor.yawTowardsPlayer""", """    s16 yawDiffAbs;
+    yawDiff = this->actor.yawTowardsPlayer""",
+                """    s16 yawDiffAbs;
 
-    yawDiff = this->actor.yawTowardsPlayer"""),
-    ])
+    yawDiff = this->actor.yawTowardsPlayer""",
+            ),
+        ],
+    )
 elif group == "eq1_bitfield":
-    patch("soh/src/code/code_800EC960.c", [
-        ("        if (gAudioContext.notes[i].noteSubEu.bitField0.enabled == 1) {",
-         "        if (gAudioContext.notes[i].noteSubEu.bitField0.enabled) {"),
-    ])
-    patch("soh/src/code/audio_effects.c", [
-        ("        if (seqPlayer->channels[i]->enabled == 1) {", "        if (seqPlayer->channels[i]->enabled) {"),
-    ])
-    patch("soh/src/code/audio_load.c", [
-        ("    if (sample->isRelocated == 1) {", "    if (sample->isRelocated) {"),
-    ])
-    patch(f"{A}/ovl_Fishing/z_fishing.c", [
-        ("            if (this->isLoach == 1) {", "            if (this->isLoach) {"),
-        ("                    if (this->isLoach == 1) {", "                    if (this->isLoach) {"),
-    ])
+    patch(
+        "soh/src/code/code_800EC960.c",
+        [
+            (
+                "        if (gAudioContext.notes[i].noteSubEu.bitField0.enabled == 1) {",
+                "        if (gAudioContext.notes[i].noteSubEu.bitField0.enabled) {",
+            ),
+        ],
+    )
+    patch(
+        "soh/src/code/audio_effects.c",
+        [
+            (
+                "        if (seqPlayer->channels[i]->enabled == 1) {",
+                "        if (seqPlayer->channels[i]->enabled) {",
+            ),
+        ],
+    )
+    patch(
+        "soh/src/code/audio_load.c",
+        [
+            ("    if (sample->isRelocated == 1) {", "    if (sample->isRelocated) {"),
+        ],
+    )
+    patch(
+        f"{A}/ovl_Fishing/z_fishing.c",
+        [
+            (
+                "            if (this->isLoach == 1) {",
+                "            if (this->isLoach) {",
+            ),
+            (
+                "                    if (this->isLoach == 1) {",
+                "                    if (this->isLoach) {",
+            ),
+        ],
+    )
 elif group == "ossan_dead":
-    patch(f"{A}/ovl_En_Ossan/z_en_ossan.c", [
-        ("""    //! @bug This check will always evaluate to false, it should be || not &&
+    patch(
+        f"{A}/ovl_En_Ossan/z_en_ossan.c",
+        [
+            (
+                """    //! @bug This check will always evaluate to false, it should be || not &&
     if (this->actor.params > OSSAN_TYPE_MASK && this->actor.params < OSSAN_TYPE_KOKIRI) {
         Actor_Kill(&this->actor);
         osSyncPrintf(VT_COL(RED, WHITE));
@@ -89,8 +150,11 @@ elif group == "ossan_dead":
         return;
     }
 
-""", ""),
-    ])
+""",
+                "",
+            ),
+        ],
+    )
 else:
     sys.exit("unknown group " + group)
 print("done", group)

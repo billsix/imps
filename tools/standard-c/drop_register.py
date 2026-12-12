@@ -31,7 +31,9 @@ def rewrite_file(path: Path, strip: bool) -> int:
         if "register" in line and not REG_DECL.match(line):
             # not a declaration start: a comment/string mentioning the word — leave, but say so
             if REG_WORD.search(line) and not line.lstrip().startswith(COMMENT_STARTS):
-                print(f"{path}:{n}: SKIP (register not at declaration start): {line.strip()}")
+                print(
+                    f"{path}:{n}: SKIP (register not at declaration start): {line.strip()}"
+                )
             out.append(line)
             continue
         m: re.Match[str] | None = REG_DECL.match(line)

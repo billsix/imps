@@ -20,12 +20,17 @@ from pathlib import Path
 def find_scope(lines: list[str], func: str) -> tuple[int, int]:
     """Return (start, end) line indices, inclusive, of the definition or prototype of `func`."""
     head_re: re.Pattern[str] = re.compile(r"[A-Za-z_].*\b" + re.escape(func) + r"\(")
-    start: int | None = next((i for i, line in enumerate(lines) if head_re.match(line)), None)
+    start: int | None = next(
+        (i for i, line in enumerate(lines) if head_re.match(line)),
+        None,
+    )
     if start is None:
         sys.exit(f"no definition/prototype line for {func}")
     end: int = start
     while end < len(lines):
-        if lines[end].rstrip().endswith(";") and "{" not in "".join(lines[start : end + 1]):
+        if lines[end].rstrip().endswith(";") and "{" not in "".join(
+            lines[start : end + 1]
+        ):
             break  # prototype
         if lines[end] == "}":
             break
@@ -53,7 +58,9 @@ def main(argv: list[str]) -> None:
     end: int
     start, end = find_scope(lines, func)
 
-    pat: re.Pattern[str] = re.compile(r"\b(" + "|".join(re.escape(k) for k in pairs) + r")\b")
+    pat: re.Pattern[str] = re.compile(
+        r"\b(" + "|".join(re.escape(k) for k in pairs) + r")\b"
+    )
     seen: dict[str, int] = {k: 0 for k in pairs}
 
     def repl(m: re.Match[str]) -> str:
@@ -65,7 +72,9 @@ def main(argv: list[str]) -> None:
         lines[i] = pat.sub(repl, lines[i])
     missing: list[str] = [k for k, n in seen.items() if n == 0]
     if missing:
-        sys.exit(f"{path}:{func}: names not found in scope (lines {start + 1}-{end + 1}): {missing}")
+        sys.exit(
+            f"{path}:{func}: names not found in scope (lines {start + 1}-{end + 1}): {missing}"
+        )
     path.write_text("\n".join(lines))
     summary: str = ", ".join(f"{k}->{v} x{seen[k]}" for k, v in pairs.items())
     print(f"{path}:{func}: lines {start + 1}-{end + 1}: {summary}")

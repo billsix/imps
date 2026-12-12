@@ -11,9 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-SIMPLE: str = (
-    r"-?[A-Za-z_][A-Za-z_0-9]*(?:(?:->|\.)[A-Za-z_][A-Za-z_0-9]*|\[[^\]]*\]|\([^()]*\))*(?:\+\+|--)?"
-)
+SIMPLE: str = r"-?[A-Za-z_][A-Za-z_0-9]*(?:(?:->|\.)[A-Za-z_][A-Za-z_0-9]*|\[[^\]]*\]|\([^()]*\))*(?:\+\+|--)?"
 PAT: re.Pattern[str] = re.compile(
     r"(?<![A-Za-z_0-9.\]\)])(?P<lit>-?(?:0x[0-9A-Fa-f]+|[0-9]+(?:\.[0-9]*)?f?))\s*(?P<op><=|>=|<|>)\s*(?P<rhs>"
     + SIMPLE

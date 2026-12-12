@@ -65,7 +65,11 @@ def common_prefix_len(a: str, b: str) -> int:
     return n
 
 
-def ours_line_for(result: list[str], renamed_base: list[str], base_idx: int) -> int | None:
+def ours_line_for(
+    result: list[str],
+    renamed_base: list[str],
+    base_idx: int,
+) -> int | None:
     """Which line of OUR (renamed) side corresponds to base line `base_idx`: positional when the
     block sizes agree, otherwise the line sharing the longest prefix (a rewrite usually changes the
     tail of a statement, not its head); None when OUR side deleted the line."""
@@ -84,13 +88,20 @@ def ours_line_for(result: list[str], renamed_base: list[str], base_idx: int) -> 
 
 
 def resolve_block(
-    base: list[str], ours: list[str], theirs: list[str], pairs: list[tuple[str, str]]
+    base: list[str],
+    ours: list[str],
+    theirs: list[str],
+    pairs: list[tuple[str, str]],
 ) -> list[str] | None:
     """OURS with the renames applied, plus THEIR added lines (provenance comments) anchored to the line
     that follows them; None when THEIRS changed something that is not a rename or an addition."""
     renamed_base: list[str] = apply_renames(base, pairs)
     result: list[str] = apply_renames(ours, pairs)
-    sm: difflib.SequenceMatcher[str] = difflib.SequenceMatcher(a=renamed_base, b=theirs, autojunk=False)
+    sm: difflib.SequenceMatcher[str] = difflib.SequenceMatcher(
+        a=renamed_base,
+        b=theirs,
+        autojunk=False,
+    )
     tag: str
     i1: int
     i2: int

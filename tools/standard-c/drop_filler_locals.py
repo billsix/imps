@@ -14,7 +14,9 @@ import re
 import sys
 from pathlib import Path
 
-PAT: re.Pattern[str] = re.compile(r"^\s+UNUSED u8 [A-Za-z_0-9]*[fF]iller[A-Za-z_0-9]*\[[^\]]*\];\s*$")
+PAT: re.Pattern[str] = re.compile(
+    r"^\s+UNUSED u8 [A-Za-z_0-9]*[fF]iller[A-Za-z_0-9]*\[[^\]]*\];\s*$"
+)
 
 
 def rewrite_file(path: Path) -> int:

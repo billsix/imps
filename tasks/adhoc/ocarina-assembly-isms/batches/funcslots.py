@@ -2,6 +2,7 @@
 """funcslots.py FILE:FUNC [FILE:FUNC ...] — for each function print its slot-named declarations and
 up to N use lines per variable (assignments marked with '='), plus assignment count and whether the
 variable is read after the last loop-closing brace that follows an assignment inside a loop."""
+
 import re
 import sys
 
@@ -28,8 +29,20 @@ for spec in specs:
                 seen.append(m.group(1))
         for v in seen:
             pat = re.compile(r"\b%s\b" % v)
-            uses = [(s + 2 + k, ln) for k, ln in enumerate(body) if pat.search(ln.split("//")[0])]
-            assigns = sum(1 for _, ln in uses if re.search(r"\b%s\s*(\[[^\]]*\])?\s*(=[^=]|\+=|-=|\*=|/=|\+\+|--)" % v, ln) or re.search(r"(\+\+|--)\s*%s\b" % v, ln))
+            uses = [
+                (s + 2 + k, ln)
+                for k, ln in enumerate(body)
+                if pat.search(ln.split("//")[0])
+            ]
+            assigns = sum(
+                1
+                for _, ln in uses
+                if re.search(
+                    r"\b%s\s*(\[[^\]]*\])?\s*(=[^=]|\+=|-=|\*=|/=|\+\+|--)" % v,
+                    ln,
+                )
+                or re.search(r"(\+\+|--)\s*%s\b" % v, ln)
+            )
             print("  -- %s: %d refs, %d assigns" % (v, len(uses), assigns))
             for lineno, ln in uses[:MAXUSE]:
                 print("     %5d| %s" % (lineno, ln.strip()[:150]))

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Batch 3 — goto that is a keyword, and loops with the exit test hoisted into the body.
 usage: patch_batch3.py <checkout> <group>   (group: copt|load|koopa|gdmath|loops)"""
+
 import sys
 from pathlib import Path
 
@@ -22,8 +23,11 @@ def patch(rel, pairs):
 COPT = "src/audio/copt/seq_channel_layer_process_script_copt.inc.c"
 
 if group == "copt":
-    patch(COPT, [
-    ("""                    layer->playPercentage = sp3A;
+    patch(
+        COPT,
+        [
+            (
+                """                    layer->playPercentage = sp3A;
                     goto l1090;
 
                 case 0x40: // layer_note1 (play percentage, velocity)
@@ -41,7 +45,7 @@ if group == "copt":
             }
 l1090:
             cmdSemitone = cmd - (cmd & 0xc0);""",
-     """                    layer->playPercentage = sp3A;
+                """                    layer->playPercentage = sp3A;
                     break;
 
                 case 0x40: // layer_note1 (play percentage, velocity)
@@ -57,8 +61,10 @@ l1090:
                     layer->noteDuration = *((*state).pc++);
                     break;
             }
-            cmdSemitone = cmd - (cmd & 0xc0);"""),
-    ("""                    layer->playPercentage = sp3A;
+            cmdSemitone = cmd - (cmd & 0xc0);""",
+            ),
+            (
+                """                    layer->playPercentage = sp3A;
                     goto l1138;
 
                 case 0x40: // play note, type 1 (uses default play percentage)
@@ -71,7 +77,7 @@ l1090:
             }
 l1138:
 """,
-     """                    layer->playPercentage = sp3A;
+                """                    layer->playPercentage = sp3A;
                     break;
 
                 case 0x40: // play note, type 1 (uses default play percentage)
@@ -82,8 +88,10 @@ l1138:
                     sp3A = layer->playPercentage;
                     break;
             }
-"""),
-    ("""                                sp24 = temp_f2;
+""",
+            ),
+            (
+                """                                sp24 = temp_f2;
                                 freqScale = temp_f12;
                                 goto l13cc;
 
@@ -95,7 +103,7 @@ l1138:
                         }
 l13cc:
 """,
-     """                                sp24 = temp_f2;
+                """                                sp24 = temp_f2;
                                 freqScale = temp_f12;
                                 break;
 
@@ -105,76 +113,99 @@ l13cc:
                                 sp24 = temp_f12;
                                 break;
                         }
-"""),
-    ])
+""",
+            ),
+        ],
+    )
 
 elif group == "load":
-    patch("src/audio/load.c", [
-    ("""        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
+    patch(
+        "src/audio/load.c",
+        [
+            (
+                """        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
 #if defined(VERSION_EU)
             break;
 #else
             goto out1;
 #endif
         }""",
-     """        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
+                """        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
             break;
-        }"""),
-    ("""        gSampleDmaNumListItems++;
+        }""",
+            ),
+            (
+                """        gSampleDmaNumListItems++;
     }
 #if defined(VERSION_JP) || defined(VERSION_US)
 out1:
 #endif
 """,
-     """        gSampleDmaNumListItems++;
+                """        gSampleDmaNumListItems++;
     }
-"""),
-    ("""        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
+""",
+            ),
+            (
+                """        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
 #if defined(VERSION_EU)
             break;
 #else
             goto out2;
 #endif
         }""",
-     """        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
+                """        if (sSampleDmas[gSampleDmaNumListItems].buffer == NULL) {
             break;
-        }"""),
-    ("""        gSampleDmaNumListItems++;
+        }""",
+            ),
+            (
+                """        gSampleDmaNumListItems++;
     }
 #if defined(VERSION_JP) || defined(VERSION_US)
 out2:
 #endif
 """,
-     """        gSampleDmaNumListItems++;
+                """        gSampleDmaNumListItems++;
     }
-"""),
-    ])
+""",
+            ),
+        ],
+    )
 
 elif group == "koopa":
-    patch("src/game/behaviors/koopa.inc.c", [
-    ("""            cur_obj_set_model(MODEL_KOOPA_WITH_SHELL);
+    patch(
+        "src/game/behaviors/koopa.inc.c",
+        [
+            (
+                """            cur_obj_set_model(MODEL_KOOPA_WITH_SHELL);
             obj_mark_for_deletion(shell);
             goto end;
         }""",
-     """            cur_obj_set_model(MODEL_KOOPA_WITH_SHELL);
+                """            cur_obj_set_model(MODEL_KOOPA_WITH_SHELL);
             obj_mark_for_deletion(shell);
             return;
-        }"""),
-    ("""    } else if (cur_obj_init_anim_and_check_if_end(6)) {
+        }""",
+            ),
+            (
+                """    } else if (cur_obj_init_anim_and_check_if_end(6)) {
         o->oAction = KOOPA_UNSHELLED_ACT_RUN;
     }
 
 end:;
 }""",
-     """    } else if (cur_obj_init_anim_and_check_if_end(6)) {
+                """    } else if (cur_obj_init_anim_and_check_if_end(6)) {
         o->oAction = KOOPA_UNSHELLED_ACT_RUN;
     }
-}"""),
-    ])
+}""",
+            ),
+        ],
+    )
 
 elif group == "gdmath":
-    patch("src/goddard/gd_math.c", [
-    ("""    if (run < 0) {
+    patch(
+        "src/goddard/gd_math.c",
+        [
+            (
+                """    if (run < 0) {
         goto end;
     }
 
@@ -194,7 +225,7 @@ elif group == "gdmath":
 
 end:
     vec->x = tVec.x;""",
-     """    if (run >= 0) {
+                """    if (run >= 0) {
         if ((j = i + 1) >= 4) {
             j = 1;
         }
@@ -210,12 +241,17 @@ end:
         uVec.z = zHalf + zHalf;
     }
 
-    vec->x = tVec.x;"""),
-    ])
+    vec->x = tVec.x;""",
+            ),
+        ],
+    )
 
 elif group == "loops":
-    patch("src/game/print.c", [
-    ("""        // Increments the number of digits until length is long enough.
+    patch(
+        "src/game/print.c",
+        [
+            (
+                """        // Increments the number of digits until length is long enough.
         while (TRUE) {
             powBase = int_pow(base, numDigits);
 
@@ -225,13 +261,18 @@ elif group == "loops":
 
             numDigits++;
         }""",
-     """        // Increments the number of digits until length is long enough.
+                """        // Increments the number of digits until length is long enough.
         while ((powBase = int_pow(base, numDigits)) <= (u32) n) {
             numDigits++;
-        }"""),
-    ])
-    patch("src/game/macro_special_objects.c", [
-    ("""        offset = 0;
+        }""",
+            ),
+        ],
+    )
+    patch(
+        "src/game/macro_special_objects.c",
+        [
+            (
+                """        offset = 0;
         while (TRUE) {
             if (SpecialObjectPresets[offset].preset_id == presetID) {
                 break;
@@ -243,12 +284,14 @@ elif group == "loops":
             offset++;
         }
 """,
-     """        offset = 0;
+                """        offset = 0;
         while (SpecialObjectPresets[offset].preset_id != presetID) {
             offset++;
         }
-"""),
-    ("""        offset = 0;
+""",
+            ),
+            (
+                """        offset = 0;
 
         while (TRUE) {
             if (SpecialObjectPresets[offset].preset_id == presetID) {
@@ -257,13 +300,15 @@ elif group == "loops":
             offset++;
         }
 """,
-     """        offset = 0;
+                """        offset = 0;
 
         while (SpecialObjectPresets[offset].preset_id != presetID) {
             offset++;
         }
-"""),
-    ])
+""",
+            ),
+        ],
+    )
 else:
     sys.exit("unknown group " + group)
 print("done", group)

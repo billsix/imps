@@ -8,9 +8,9 @@ version = "0.0.1"
 release = "0.0.1"
 
 extensions = [
-    "sphinx.ext.graphviz",   # .. graphviz:: / .. digraph:: figures
+    "sphinx.ext.graphviz",  # .. graphviz:: / .. digraph:: figures
     "sphinx.ext.todo",
-    "myst_parser",           # allow Markdown sources alongside rST if needed
+    "myst_parser",  # allow Markdown sources alongside rST if needed
 ]
 myst_enable_extensions = ["colon_fence"]
 todo_include_todos = True

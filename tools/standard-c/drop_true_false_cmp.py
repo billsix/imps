@@ -15,20 +15,36 @@ from pathlib import Path
 
 SKIP: set[tuple[str, str]] = {
     # --- SuperMario64 (Ghostship) ---
-    ("src/game/behaviors/hoot.inc.c", "oInteractStatus == TRUE"),  # flags word; documented guard
-    ("src/game/behaviors/bowser.inc.c", "oBowserBitsJustJump == FALSE"),  # documented dead code, leave
+    (
+        "src/game/behaviors/hoot.inc.c",
+        "oInteractStatus == TRUE",
+    ),  # flags word; documented guard
+    (
+        "src/game/behaviors/bowser.inc.c",
+        "oBowserBitsJustJump == FALSE",
+    ),  # documented dead code, leave
     # --- OcarinaOfTime (Shipwright) — from reports/booleans-comments-whole-functions.md ---
-    ("soh/src/code/z_camera.c", "manualCamera == false"),  # SoH's own enhancement line, not decomp
+    (
+        "soh/src/code/z_camera.c",
+        "manualCamera == false",
+    ),  # SoH's own enhancement line, not decomp
     ("ovl_select/z_select.c", "lockUp == true"),  # SoH's own (enhanced warp copy)
     ("ovl_select/z_select.c", "lockDown == true"),  # SoH's own (enhanced warp copy)
-    ("soh/src/code/z_message_PAL.c", "noStop == false"),  # value test: one writer stores hudVisibilityMode
-    ("soh/src/code/z_eff_shield_particle.c", "lightDecay == true"),  # value test: copied from init params
-    ("soh/src/code/audio_heap.c", "(apply != false) && (apply == true)"),  # folds to == 1; leave
+    (
+        "soh/src/code/z_message_PAL.c",
+        "noStop == false",
+    ),  # value test: one writer stores hudVisibilityMode
+    (
+        "soh/src/code/z_eff_shield_particle.c",
+        "lightDecay == true",
+    ),  # value test: copied from init params
+    (
+        "soh/src/code/audio_heap.c",
+        "(apply != false) && (apply == true)",
+    ),  # folds to == 1; leave
 }
 # left operand: optional `!`, then identifier / member chain / calls / subscripts / parens, no bare binary ops
-SIMPLE_OPERAND: str = (
-    r"[A-Za-z_][A-Za-z_0-9]*(?:(?:->|\.)[A-Za-z_][A-Za-z_0-9]*|\[[^\]]*\]|\([^()]*(?:\([^()]*\)[^()]*)*\))*"
-)
+SIMPLE_OPERAND: str = r"[A-Za-z_][A-Za-z_0-9]*(?:(?:->|\.)[A-Za-z_][A-Za-z_0-9]*|\[[^\]]*\]|\([^()]*(?:\([^()]*\)[^()]*)*\))*"
 OPERAND: str = r"(?:\(\s*[^()]*?(?:\([^()]*\))?[^()]*?\s*\)|!?" + SIMPLE_OPERAND + r")"
 PAT: re.Pattern[str] = re.compile(
     r"(?P<lhs>" + OPERAND + r")\s*(?P<op>==|!=)\s*(?P<rhs>TRUE|FALSE|true|false)\b"
@@ -48,7 +64,9 @@ def replacement(m: re.Match[str]) -> str:
     lhs: str = m.group("lhs")
     op: str = m.group("op")
     rhs: str = m.group("rhs")
-    positive: bool = (op == "==" and rhs.upper() == "TRUE") or (op == "!=" and rhs.upper() == "FALSE")
+    positive: bool = (op == "==" and rhs.upper() == "TRUE") or (
+        op == "!=" and rhs.upper() == "FALSE"
+    )
     if positive:
         return lhs
     if lhs.startswith("!"):
@@ -103,7 +121,9 @@ def rewrite_file(path: Path) -> int:
         m0: re.Match[str] | None = PAT.search(code)
         assert m0 is not None
         if binary_operator_before(code[: m0.start()]):
-            print(f"{path}:{i + 1}: REVIEW (binary operator before operand): {line.strip()}")
+            print(
+                f"{path}:{i + 1}: REVIEW (binary operator before operand): {line.strip()}"
+            )
             continue
         comment: str = line[len(code) :]
         lines[i] = new + comment

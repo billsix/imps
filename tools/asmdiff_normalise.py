@@ -17,7 +17,9 @@ LABEL_DEF_RE: re.Pattern[str] = re.compile(r"^(\.L[A-Z]*[0-9]+):\s*$")
 FILE_DIRECTIVE_RE: re.Pattern[str] = re.compile(r"^\s*\.file\s")
 IDENT_DIRECTIVE_RE: re.Pattern[str] = re.compile(r"^\s*\.ident")
 TMP_SOURCE_RE: re.Pattern[str] = re.compile(r"(/[^\"]*)?\.asmdiff_tmp_[0-9]+\.c")
-SOURCE_PATH_RE: re.Pattern[str] = re.compile(r"/[^\"]*/(?:Ghostship|Shipwright)/(?:soh/)?src/[^\":]*\.c")
+SOURCE_PATH_RE: re.Pattern[str] = re.compile(
+    r"/[^\"]*/(?:Ghostship|Shipwright)/(?:soh/)?src/[^\":]*\.c"
+)
 SOURCE_LINE_RE: re.Pattern[str] = re.compile(r"SRC:[0-9]+")
 
 

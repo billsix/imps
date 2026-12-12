@@ -33,7 +33,9 @@ def fold(m: re.Match[str]) -> str:
     # a lone identifier or member read is not known to be 0/1 — only fold comparisons and logic
     if not re.search(r"==|!=|<|>|&&|\|\||^!", cond):
         return m.group(0)
-    print(f"  folded: if ({cond}) return {m.group('t')} … return {m.group('f')}  ->  return {cond};")
+    print(
+        f"  folded: if ({cond}) return {m.group('t')} … return {m.group('f')}  ->  return {cond};"
+    )
     return f"{m.group('ind')}return {cond};\n"
 
 

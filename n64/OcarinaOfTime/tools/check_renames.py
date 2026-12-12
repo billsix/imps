@@ -43,24 +43,38 @@ USAGE
 
 Exits non-zero on any failure, so it works as a gate.
 """
+
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from renames_common import (ADDR_RE, CITED_RE, CHECKOUT, INLINE_TAG_RE,
-                            SHORT_TAG_CITE_RE,
-                            MARKERS, SOURCE_PATHS, code_part, git,
-                            is_comment_only, is_marker_line, pin_sha,
-                            rename_range, renamed_symbols)
+from renames_common import (
+    ADDR_RE,
+    CITED_RE,
+    CHECKOUT,
+    INLINE_TAG_RE,
+    SHORT_TAG_CITE_RE,
+    MARKERS,
+    SOURCE_PATHS,
+    code_part,
+    git,
+    is_comment_only,
+    is_marker_line,
+    pin_sha,
+    rename_range,
+    renamed_symbols,
+)
 
 SUBJECT_RE = re.compile(r"^soh: rename (\S+) -> (\S+)$")
 # "defined in" -- the file NAMES the unit, it does not bound it; a unit's
 # renames reach every caller. The older "in <file>" spelling is still
 # accepted so this check works against pre-2026-09-08 patch sets.
-GROUP_RE = re.compile(r"^soh: name the (\d+) address-named symbols "
-                      r"(?:defined )?in (\S+)$")
+GROUP_RE = re.compile(
+    r"^soh: name the (\d+) address-named symbols "
+    r"(?:defined )?in (\S+)$"
+)
 FILE_GROUP_RE = re.compile(r"^soh: rename (\d+) address-named source files\b")
 ENTRY_RE = re.compile(r"^  \* (\S+) -> (\S+)$", re.M)
 
@@ -72,7 +86,7 @@ def claimed_renames(sha, subject):
     anything that is not part of the series).
     """
     if FILE_GROUP_RE.match(subject):
-        return None                      # paths, not symbols -- see below
+        return None  # paths, not symbols -- see below
     single = SUBJECT_RE.match(subject)
     if single:
         return None if single.group(1).endswith(".c") else [single.groups()]
@@ -82,16 +96,16 @@ def claimed_renames(sha, subject):
     body = git("show", "-s", "--format=%B", sha)
     pairs = ENTRY_RE.findall(body)
     if len(pairs) != int(group.group(1)):
-        raise ValueError(f"subject claims {group.group(1)} symbols but the "
-                         f"body lists {len(pairs)}")
+        raise ValueError(
+            f"subject claims {group.group(1)} symbols but the body lists {len(pairs)}"
+        )
     return pairs
 
 
 def _address_names_in_code(rev):
     """Address-names live in real code at `rev`, ignoring provenance comments
     (which quote the old name and would mask every completed rename)."""
-    output = git("grep", "-hnE", ADDR_RE.pattern, rev, "--", *SOURCE_PATHS,
-                 check=False)
+    output = git("grep", "-hnE", ADDR_RE.pattern, rev, "--", *SOURCE_PATHS, check=False)
     names = set()
     for line in output.splitlines():
         names.update(ADDR_RE.findall(code_part(line)))
@@ -155,7 +169,7 @@ def check_declarations():
             total += 1
             if INLINE_TAG_RE.search(line):
                 continue
-            if any(is_marker_line(a) for a in lines[max(0, index - 3):index]):
+            if any(is_marker_line(a) for a in lines[max(0, index - 3) : index]):
                 continue
             # A prototype split across several lines carries its name on the
             # FIRST line, which ends in ',' -- appending a "//" tag there would
@@ -195,8 +209,10 @@ def check_declarations():
 def check_series():
     """Every rename is claimed by its commit message, and each is total."""
     failures = []
-    log = [ln.split(" ", 1) for ln in
-           git("log", "--reverse", "--format=%H %s", rename_range()).splitlines()]
+    log = [
+        ln.split(" ", 1)
+        for ln in git("log", "--reverse", "--format=%H %s", rename_range()).splitlines()
+    ]
     symbol_commits = 0
     renames = 0
     for sha, subject in log:
@@ -229,8 +245,7 @@ def check_series():
         introduced, retired = added - removed, removed - added
         # An address name must only ever LEAVE the code, never arrive.
         if introduced:
-            failures.append(f"{subject}: introduces address names "
-                            f"{sorted(introduced)}")
+            failures.append(f"{subject}: introduces address names {sorted(introduced)}")
         # ...and exactly the ones the message claims must leave. Compare only
         # against the claimed names ADDR_RE can actually see: SoH adds its own
         # derivatives of an address name (func_808C1554_Raw,
@@ -239,8 +254,9 @@ def check_series():
         # they are renamed. The totality loop below still holds them to account.
         addr_olds = {o for o in olds if ADDR_RE.fullmatch(o)}
         if retired and retired != addr_olds:
-            failures.append(f"{subject}: retires {sorted(retired)}, "
-                            f"claimed {sorted(addr_olds)}")
+            failures.append(
+                f"{subject}: retires {sorted(retired)}, claimed {sorted(addr_olds)}"
+            )
         # every new name the message claims must actually appear in the diff
         joined = "\n".join(added_text)
         for new in sorted(news):
@@ -249,12 +265,21 @@ def check_series():
 
         # totality: each old name must survive only inside comments
         for old in sorted(olds):
-            for line in git("grep", "-lw", old, "HEAD", "--", *SOURCE_PATHS,
-                            check=False).splitlines():
+            for line in git(
+                "grep",
+                "-lw",
+                old,
+                "HEAD",
+                "--",
+                *SOURCE_PATHS,
+                check=False,
+            ).splitlines():
                 path = line.split(":", 1)[1] if ":" in line else line
                 text = git("show", f"HEAD:{path}", check=False)
-                if any(re.search(rf"\b{re.escape(old)}\b", code_part(l))
-                       for l in text.splitlines()):
+                if any(
+                    re.search(rf"\b{re.escape(old)}\b", code_part(l))
+                    for l in text.splitlines()
+                ):
                     failures.append(f"{subject}: {old} still live in {path}")
 
     print(f"  commits on the series   : {len(log)}")
@@ -263,14 +288,15 @@ def check_series():
     for failure in failures:
         print(f"  FAIL {failure}")
     if not failures:
-        print("  OK  every rename is claimed by its commit, and every "
-              "rename is total")
+        print("  OK  every rename is claimed by its commit, and every rename is total")
     return not failures
 
 
-CHECKS = {"traceable": check_traceable,
-          "declarations": check_declarations,
-          "series": check_series}
+CHECKS = {
+    "traceable": check_traceable,
+    "declarations": check_declarations,
+    "series": check_series,
+}
 
 
 def main(argv):

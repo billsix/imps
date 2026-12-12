@@ -8,18 +8,32 @@ Modes (argv[1]):
              function; flags those whose initialiser contains a call `(`.
   slots    - functions ranked by number of sp<hex>/temp_/phi_/new_var declarations.
 """
+
 import os
 import re
 import sys
 from collections import Counter, defaultdict
 import subprocess
-_ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip() + "/"
+
+_ROOT = (
+    subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    + "/"
+)
 
 SRC = _ROOT + "n64/OcarinaOfTime/Shipwright/soh/src"
 DIRS = ["code", "overlays", "boot", "libultra", "buffers"]
 
-FUNC_OPEN = re.compile(r"^[A-Za-z_][A-Za-z_0-9 \*]*[\s\*]([A-Za-z_][A-Za-z_0-9]*)\s*\([^;]*\)\s*\{\s*$")
-FUNC_OPEN2 = re.compile(r"^([A-Za-z_][A-Za-z_0-9]*)\s*\(")  # continuation lines "void f(\n...) {" handled loosely
+FUNC_OPEN = re.compile(
+    r"^[A-Za-z_][A-Za-z_0-9 \*]*[\s\*]([A-Za-z_][A-Za-z_0-9]*)\s*\([^;]*\)\s*\{\s*$"
+)
+FUNC_OPEN2 = re.compile(
+    r"^([A-Za-z_][A-Za-z_0-9]*)\s*\("
+)  # continuation lines "void f(\n...) {" handled loosely
 STRUCT_OPEN = re.compile(r"^(typedef\s+)?(struct|union)\b[^;]*\{\s*$")
 STRUCT_CLOSE = re.compile(r"^\}\s*[A-Za-z_0-9]*\s*;")
 FUNC_CLOSE = re.compile(r"^\}\s*$")
@@ -59,12 +73,21 @@ def functions(lines):
         m = FUNC_OPEN.match(lines[i])
         if not m:
             # multi-line signature: "ret name(args,\n   more) {"
-            if re.match(r"^[A-Za-z_][A-Za-z_0-9 \*]*[\s\*][A-Za-z_][A-Za-z_0-9]*\s*\([^;{]*$", lines[i]):
+            if re.match(
+                r"^[A-Za-z_][A-Za-z_0-9 \*]*[\s\*][A-Za-z_][A-Za-z_0-9]*\s*\([^;{]*$",
+                lines[i],
+            ):
                 j = i
-                while j < n and not lines[j].rstrip().endswith("{") and not lines[j].rstrip().endswith(";"):
+                while (
+                    j < n
+                    and not lines[j].rstrip().endswith("{")
+                    and not lines[j].rstrip().endswith(";")
+                ):
                     j += 1
                 if j < n and lines[j].rstrip().endswith("{"):
-                    name = re.search(r"([A-Za-z_][A-Za-z_0-9]*)\s*\(", lines[i]).group(1)
+                    name = re.search(r"([A-Za-z_][A-Za-z_0-9]*)\s*\(", lines[i]).group(
+                        1
+                    )
                     k = j + 1
                     while k < n and not FUNC_CLOSE.match(lines[k]):
                         k += 1
@@ -85,7 +108,10 @@ def in_struct_spans(lines):
     spans = []
     i = 0
     while i < len(lines):
-        if STRUCT_OPEN.match(lines[i]) or re.match(r"^\s+(typedef\s+)?(struct|union)\b[^;]*\{\s*$", lines[i]):
+        if STRUCT_OPEN.match(lines[i]) or re.match(
+            r"^\s+(typedef\s+)?(struct|union)\b[^;]*\{\s*$",
+            lines[i],
+        ):
             j = i + 1
             depth = 1
             while j < len(lines) and depth > 0:
@@ -156,7 +182,10 @@ def mode_pads():
     c = Counter(e[0] for e in struct_member)
     for k, v in c.most_common(40):
         print("  %6d %s" % (v, k))
-    with open(os.path.join(os.path.dirname(__file__), "pads_local_unref.txt"), "w") as fh:
+    with open(
+        os.path.join(os.path.dirname(__file__), "pads_local_unref.txt"),
+        "w",
+    ) as fh:
         for e in local_unref:
             fh.write("%s:%d:%s [%s]\n" % e)
     with open(os.path.join(os.path.dirname(__file__), "pads_struct.txt"), "w") as fh:
@@ -186,7 +215,10 @@ def mode_deadinit():
                 if word_uses(rest, var) == 0:
                     call = "(" in init
                     hits.append((rel(p), s + 1 + k + 1, ln.strip(), name, call))
-    print("dead-after-init locals: %d (with call initialiser: %d)" % (len(hits), sum(1 for h in hits if h[4])))
+    print(
+        "dead-after-init locals: %d (with call initialiser: %d)"
+        % (len(hits), sum(1 for h in hits if h[4]))
+    )
     for h in hits:
         if h[4]:
             print("  CALL", h[0], h[1], h[2], "[in %s]" % h[3])
@@ -204,7 +236,11 @@ def mode_slots():
         lines = open(p, errors="replace").read().split("\n")
         for name, s, e in functions(lines):
             body = lines[s + 1 : e]
-            decls = [(s + 2 + k, SLOT_DECL.match(ln).group(1)) for k, ln in enumerate(body) if SLOT_DECL.match(ln)]
+            decls = [
+                (s + 2 + k, SLOT_DECL.match(ln).group(1))
+                for k, ln in enumerate(body)
+                if SLOT_DECL.match(ln)
+            ]
             if decls:
                 per_func.append((len(decls), rel(p), s + 1, name, decls))
                 per_dir[rel(p).split("/")[2]] += len(decls)
@@ -212,7 +248,10 @@ def mode_slots():
                 for lineno, v in decls:
                     if v.startswith(("temp_", "phi_", "new_var")):
                         tp[rel(p)].append((lineno, v, name))
-    print("functions with slot-named declarations: %d; declarations: %d" % (len(per_func), sum(x[0] for x in per_func)))
+    print(
+        "functions with slot-named declarations: %d; declarations: %d"
+        % (len(per_func), sum(x[0] for x in per_func))
+    )
     print("--- per dir ---")
     for k, v in per_dir.most_common():
         print("  %6d %s" % (v, k))
@@ -221,13 +260,18 @@ def mode_slots():
         print("  %6d %s" % (v, k))
     print("--- top functions ---")
     for n, f, ln, name, decls in sorted(per_func, reverse=True)[:60]:
-        print("  %3d %s:%d %s  %s" % (n, f, ln, name, " ".join(v for _, v in decls)[:120]))
+        print(
+            "  %3d %s:%d %s  %s" % (n, f, ln, name, " ".join(v for _, v in decls)[:120])
+        )
     print("--- temp_/phi_/new_var declarations per file ---")
     for f, lst in sorted(tp.items(), key=lambda kv: -len(kv[1]))[:25]:
         print("  %4d %s" % (len(lst), f))
     with open(os.path.join(os.path.dirname(__file__), "slot_funcs.txt"), "w") as fh:
         for n, f, ln, name, decls in sorted(per_func, reverse=True):
-            fh.write("%3d %s:%d %s %s\n" % (n, f, ln, name, " ".join("%d:%s" % d for d in decls)))
+            fh.write(
+                "%3d %s:%d %s %s\n"
+                % (n, f, ln, name, " ".join("%d:%s" % d for d in decls))
+            )
 
 
 LOCAL_DECL = re.compile(
@@ -250,15 +294,34 @@ def mode_deadassign():
                 if not m:
                     continue
                 var = m.group(1)
-                if var in ("pad", "padding") or var.startswith("pad") or "->" in ln or "(" in ln:
+                if (
+                    var in ("pad", "padding")
+                    or var.startswith("pad")
+                    or "->" in ln
+                    or "(" in ln
+                ):
                     continue
                 pat = re.compile(r"\b%s\b" % re.escape(var))
-                refs = [(j, l2) for j, l2 in enumerate(body) if j != k and pat.search(l2.split("//")[0])]
+                refs = [
+                    (j, l2)
+                    for j, l2 in enumerate(body)
+                    if j != k and pat.search(l2.split("//")[0])
+                ]
                 if not refs:
                     continue
-                assign = re.compile(r"^\s*%s\s*=\s*[^=].*\(.*\)\s*;\s*(//.*)?$" % re.escape(var))
+                assign = re.compile(
+                    r"^\s*%s\s*=\s*[^=].*\(.*\)\s*;\s*(//.*)?$" % re.escape(var)
+                )
                 if all(assign.match(l2) for _, l2 in refs):
-                    hits.append((rel(p), s + 1 + k + 1, ln.strip(), name, [(s + 2 + j, l2.strip()) for j, l2 in refs]))
+                    hits.append(
+                        (
+                            rel(p),
+                            s + 1 + k + 1,
+                            ln.strip(),
+                            name,
+                            [(s + 2 + j, l2.strip()) for j, l2 in refs],
+                        )
+                    )
     print("locals assigned only from call expressions and never read: %d" % len(hits))
     for h in hits:
         print("  %s:%d %s [in %s]" % (h[0], h[1], h[2], h[3]))
@@ -267,4 +330,9 @@ def mode_deadassign():
 
 
 if __name__ == "__main__":
-    {"pads": mode_pads, "deadinit": mode_deadinit, "slots": mode_slots, "deadassign": mode_deadassign}[sys.argv[1]]()
+    {
+        "pads": mode_pads,
+        "deadinit": mode_deadinit,
+        "slots": mode_slots,
+        "deadassign": mode_deadassign,
+    }[sys.argv[1]]()

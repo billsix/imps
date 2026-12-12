@@ -57,7 +57,9 @@ COS_NAMES: frozenset[str] = frozenset({"docs", "book"})
 
 
 def git(
-    repo: Path, *args: str, inherit: bool = False
+    repo: Path,
+    *args: str,
+    inherit: bool = False,
 ) -> subprocess.CompletedProcess[str]:
     """Run ``git -C <repo> <args>``; capture output unless ``inherit`` lets it stream through."""
     return subprocess.run(
@@ -198,7 +200,12 @@ class Gate:
             self.status = 1
 
     def check_unit(
-        self, repo: Path, pin: str, patchbase: Path, lang: str, label: str
+        self,
+        repo: Path,
+        pin: str,
+        patchbase: Path,
+        lang: str,
+        label: str,
     ) -> None:
         """Prove every populated comment-only stream in ``patchbase`` is comment-only.
 
@@ -225,7 +232,11 @@ class Gate:
             return
 
         symref: subprocess.CompletedProcess[str] = git(
-            repo, "symbolic-ref", "--quiet", "--short", "HEAD"
+            repo,
+            "symbolic-ref",
+            "--quiet",
+            "--short",
+            "HEAD",
         )
         prev_ref: str = (
             symref.stdout.strip()
@@ -251,7 +262,11 @@ class Gate:
                     continue
                 if (
                     git(
-                        repo, "am", "--3way", "-q", *patch_files(patchbase, other)
+                        repo,
+                        "am",
+                        "--3way",
+                        "-q",
+                        *patch_files(patchbase, other),
                     ).returncode
                     != 0
                 ):
@@ -271,7 +286,11 @@ class Gate:
             git(repo, "checkout", "-q", "-b", "cos-after")
             if (
                 git(
-                    repo, "am", "--3way", "-q", *patch_files(patchbase, stream)
+                    repo,
+                    "am",
+                    "--3way",
+                    "-q",
+                    *patch_files(patchbase, stream),
                 ).returncode
                 != 0
             ):
@@ -344,7 +363,9 @@ def main(argv: list[str]) -> int:
             gate.check_unit(proj / co, pin, proj / "patches", lang, name)
             if any((proj / "patches-libultraship").glob("*/*.patch")):
                 lus_pin: str = git(
-                    proj / co, "rev-parse", f"{pin}:libultraship"
+                    proj / co,
+                    "rev-parse",
+                    f"{pin}:libultraship",
                 ).stdout.strip()
                 if lus_pin:
                     gate.check_unit(

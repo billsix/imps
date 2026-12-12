@@ -265,8 +265,8 @@ _SELF_TESTS = {
         ),
         (
             "byte string and byte char",
-            'let b = b"xy"; let c = b\'\\n\'; // note\n',
-            'let b = b"xy"; let c = b\'\\n\';\n',
+            "let b = b\"xy\"; let c = b'\\n'; // note\n",
+            "let b = b\"xy\"; let c = b'\\n';\n",
         ),
     ],
     "kotlin": [
@@ -342,11 +342,17 @@ def self_test(lang: str) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(add_help=True, description=__doc__)
     ap.add_argument("--lang", required=True, choices=("rust", "kotlin"))
-    ap.add_argument("--allow-line-shift", action="store_true",
-                    help="accepted for parity with prove_comment_only.sh; "
-                         "always in effect here (whitespace is collapsed)")
-    ap.add_argument("--self-test", action="store_true",
-                    help="run the built-in tricky-case suite and exit")
+    ap.add_argument(
+        "--allow-line-shift",
+        action="store_true",
+        help="accepted for parity with prove_comment_only.sh; "
+        "always in effect here (whitespace is collapsed)",
+    )
+    ap.add_argument(
+        "--self-test",
+        action="store_true",
+        help="run the built-in tricky-case suite and exit",
+    )
     ap.add_argument("repo", nargs="?")
     ap.add_argument("ref_a", nargs="?")
     ap.add_argument("ref_b", nargs="?")

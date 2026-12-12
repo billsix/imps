@@ -23,7 +23,9 @@ ENTRY: re.Pattern[str] = re.compile(
 def find_function(lines: list[str], func: str) -> tuple[int, int] | None:
     """(start, end) of the function definition `func` — start = the line with `func(` at column 0
     context (a definition, not a call), end = the matching `}` line."""
-    head: re.Pattern[str] = re.compile(r"^[A-Za-z_][A-Za-z_0-9 *]*\b" + re.escape(func) + r"\(")
+    head: re.Pattern[str] = re.compile(
+        r"^[A-Za-z_][A-Za-z_0-9 *]*\b" + re.escape(func) + r"\("
+    )
     i: int
     for i, line in enumerate(lines):
         if head.match(line) and not line.rstrip().endswith(";"):
@@ -50,7 +52,10 @@ def rewrite_file(path: Path, entries: list[tuple[str, str]]) -> int:
         start: int
         end: int
         start, end = span
-        hit: int | None = next((k for k in range(start, end + 1) if lines[k].strip() == decl), None)
+        hit: int | None = next(
+            (k for k in range(start, end + 1) if lines[k].strip() == decl),
+            None,
+        )
         if hit is None:
             print(f"{path}: REVIEW {decl!r} not found in {func}")
             continue
@@ -72,7 +77,9 @@ def main(argv: list[str]) -> None:
         m: re.Match[str] | None = ENTRY.match(raw.strip())
         if not m or not m.group("path").startswith(prefix):
             continue
-        by_file.setdefault(m.group("path"), []).append((m.group("decl"), m.group("func")))
+        by_file.setdefault(m.group("path"), []).append(
+            (m.group("decl"), m.group("func"))
+        )
     total: int = 0
     rel: str
     entries: list[tuple[str, str]]

@@ -148,7 +148,12 @@ def main(argv: list[str]) -> int:
         die(f"interrupted 'git am' -- run: git -C {repo} am --abort", 1)
     if (
         git(
-            repo, "cat-file", "-e", f"{pin}^{{commit}}", check=False, quiet_fail=True
+            repo,
+            "cat-file",
+            "-e",
+            f"{pin}^{{commit}}",
+            check=False,
+            quiet_fail=True,
         ).returncode
         != 0
     ):
@@ -168,7 +173,12 @@ def main(argv: list[str]) -> int:
             print(f"    apply unit stream: patches/{stream}/")
             if (
                 git(
-                    repo, "am", "--3way", *patches, check=False, inherit=True
+                    repo,
+                    "am",
+                    "--3way",
+                    *patches,
+                    check=False,
+                    inherit=True,
                 ).returncode
                 != 0
             ):

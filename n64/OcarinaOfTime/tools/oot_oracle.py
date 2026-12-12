@@ -40,6 +40,7 @@ Run from the imps repo root:
 With no arguments it does every SoH file that still has an un-named definition.
 Fetches are cached under .cache/ so re-runs are free.
 """
+
 import difflib
 import os
 import re
@@ -63,7 +64,7 @@ ORACLE_TSV = os.path.join(PROJECT, "oracle.tsv")
 # for instance, exist at the 2022 revision but not at main's paths).
 REVISIONS = (
     "main",
-    "fa1ea37d5428c66bf783039117568bc3c5f4b645",   # 2022-05-31, nearer SoH
+    "fa1ea37d5428c66bf783039117568bc3c5f4b645",  # 2022-05-31, nearer SoH
 )
 RAW = "https://raw.githubusercontent.com/zeldaret/oot/{rev}/"
 
@@ -73,7 +74,8 @@ RAW = "https://raw.githubusercontent.com/zeldaret/oot/{rev}/"
 # the four Skin_DrawImpl wrappers in z_skin.c, 2026-09-07). Accept both shapes.
 DEF_RE = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_ \t\*]*?\b([A-Za-z_][A-Za-z0-9_]*)\s*"
-    r"\((?:[^;]*\)\s*\{?|[^;)]*,)\s*$")
+    r"\((?:[^;]*\)\s*\{?|[^;)]*,)\s*$"
+)
 ADDR_RE = re.compile(r"^(func_[0-9A-Fa-f]{6,8}|D_[0-9A-Fa-f]{6,8})$")
 KEYWORDS = {"if", "for", "while", "switch", "return", "else", "do", "sizeof"}
 
@@ -82,7 +84,7 @@ def soh_to_oot(path):
     """Map a SoH source path to its oot counterpart. oot moved the audio code
     out of src/code/ into src/audio/; everything else is a straight strip of the
     leading `soh/`."""
-    p = path[len("soh/"):] if path.startswith("soh/") else path
+    p = path[len("soh/") :] if path.startswith("soh/") else path
     # oot reorganised the audio code out of src/code/ into src/audio/, split
     # into game/ (the game-facing API) and internal/ (the synthesis engine).
     # Verified against the live repo tree 2026-09-07 -- an earlier guess of
@@ -116,7 +118,7 @@ def fetch(oot_path, rev="main"):
         with urllib.request.urlopen(url, timeout=30) as response:
             text = response.read().decode("utf-8", "replace")
     except Exception:
-        text = ""                      # cache the miss so we do not refetch
+        text = ""  # cache the miss so we do not refetch
     open(cached, "w", encoding="utf-8").write(text)
     return text or None
 
@@ -135,7 +137,7 @@ def functions(text, bodies=False):
             end = index + 1
             while end < len(lines) and not lines[end].startswith("}"):
                 end += 1
-            blobs.append("\n".join(lines[index:end + 1]))
+            blobs.append("\n".join(lines[index : end + 1]))
     return (names, blobs) if bodies else names
 
 
@@ -143,14 +145,15 @@ def functions(text, bodies=False):
 # before the first "=" or ";". Covers `static s16 D_80A65F38[] = {`, `u8 D_x;`.
 DATA_RE = re.compile(
     r"^(?:static\s+|extern\s+|const\s+)*[A-Za-z_][A-Za-z0-9_]*\s[^;()=]*?"
-    r"\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\]\s*)*\s*(?:=|;)")
+    r"\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\]\s*)*\s*(?:=|;)"
+)
 
 
 def data_symbols(text, bodies=False):
     """Data symbols defined in `text`, in source (= address) order."""
     names, blobs, lines = [], [], text.splitlines()
     for index, line in enumerate(lines):
-        if DEF_RE.match(line):            # a function, not data
+        if DEF_RE.match(line):  # a function, not data
             continue
         match = DATA_RE.match(line)
         if not match or match.group(1) in KEYWORDS:
@@ -158,10 +161,13 @@ def data_symbols(text, bodies=False):
         names.append(match.group(1))
         if bodies:
             end = index
-            while (end < len(lines) and not lines[end].rstrip().endswith(";")
-                   and end - index < 400):
+            while (
+                end < len(lines)
+                and not lines[end].rstrip().endswith(";")
+                and end - index < 400
+            ):
                 end += 1
-            blobs.append("\n".join(lines[index:end + 1]))
+            blobs.append("\n".join(lines[index : end + 1]))
     return (names, blobs) if bodies else names
 
 
@@ -169,9 +175,24 @@ COMMENT_RE = re.compile(r"//.*?$|/\*.*?\*/", re.S | re.M)
 IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 NUM_RE = re.compile(r"\b(0[xX][0-9a-fA-F]+|\d+\.?\d*[fFuUlL]*)\b")
 # Keywords carry the control flow; everything else is a name we blank out.
-STRUCT_KEEP = {"if", "else", "for", "while", "do", "switch", "case", "break",
-               "continue", "return", "goto", "default", "sizeof", "static",
-               "const", "void"}
+STRUCT_KEEP = {
+    "if",
+    "else",
+    "for",
+    "while",
+    "do",
+    "switch",
+    "case",
+    "break",
+    "continue",
+    "return",
+    "goto",
+    "default",
+    "sizeof",
+    "static",
+    "const",
+    "void",
+}
 
 
 def structure_similarity(a, b):
@@ -183,12 +204,13 @@ def structure_similarity(a, b):
     -> `CS_INDEX_0`), which wrecks a text match while leaving control flow,
     operators and call shape untouched. Those survive here.
     """
+
     def norm(text):
         t = COMMENT_RE.sub(" ", text).split("{", 1)[-1]
         t = NUM_RE.sub("N", t)
-        t = IDENT_RE.sub(lambda m: m.group(0) if m.group(0) in STRUCT_KEEP
-                         else "X", t)
+        t = IDENT_RE.sub(lambda m: m.group(0) if m.group(0) in STRUCT_KEEP else "X", t)
         return re.sub(r"\s+", "", t)
+
     na, nb = norm(a), norm(b)
     if not na or not nb:
         return 0.0
@@ -204,10 +226,12 @@ def body_similarity(a, b):
     and compare what is left. Identifiers may legitimately differ, since oot has
     renamed things SoH has not, which is why the threshold is not 1.0.
     """
+
     def norm(text):
         text = COMMENT_RE.sub(" ", text)
-        text = text.split("{", 1)[-1]          # drop the signature line
+        text = text.split("{", 1)[-1]  # drop the signature line
         return re.sub(r"\s+", "", text)
+
     na, nb = norm(a), norm(b)
     if not na or not nb:
         return 0.0
@@ -233,15 +257,18 @@ def align(soh_fns, oot_fns):
         if gap_a and len(gap_a) == len(gap_b):
             for offset in range(len(gap_a)):
                 mapping[prev_a + offset] = gap_b[offset]
-        for offset in range(size):     # the anchors themselves
+        for offset in range(size):  # the anchors themselves
             mapping[a + offset] = oot_fns[b + offset]
         prev_a, prev_b = a + size, b + size
     return mapping
 
 
 def git(*args):
-    return subprocess.run(("git", "-C", CHECKOUT) + args,
-                          capture_output=True, text=True).stdout
+    return subprocess.run(
+        ("git", "-C", CHECKOUT) + args,
+        capture_output=True,
+        text=True,
+    ).stdout
 
 
 def soh_files_with_unnamed():
@@ -253,13 +280,18 @@ def soh_files_with_unnamed():
     2026-09-07 while working out an honest progress denominator). Match any
     address name, and let the per-kind alignment sort out what is there.
     """
-    out = git("grep", "-lE", r"\b(func_|D_)[0-9A-Fa-f]{8}\b",
-              "HEAD", "--", "soh/src")
+    out = git("grep", "-lE", r"\b(func_|D_)[0-9A-Fa-f]{8}\b", "HEAD", "--", "soh/src")
     return sorted(l.split(":", 1)[1] for l in out.split() if ":" in l)
 
 
-VERDICT_RANK = {"ADOPT": 0, "ADOPT_STRUCT": 1, "BOTH": 2,
-                "MISMATCH": 3, "UNSAFE": 4, "NOFILE": 5}
+VERDICT_RANK = {
+    "ADOPT": 0,
+    "ADOPT_STRUCT": 1,
+    "BOTH": 2,
+    "MISMATCH": 3,
+    "UNSAFE": 4,
+    "NOFILE": 5,
+}
 
 
 def emit(kind, extract, path, soh_text, oot_text, rows, stats):
@@ -290,20 +322,25 @@ def emit(kind, extract, path, soh_text, oot_text, rows, stats):
             # Confirm the two really are the same symbol before adopting the
             # name: positional alignment is a lead, not proof.
             j = oot_index.get(oot_name)
-            score = (body_similarity(soh_bodies[index], oot_bodies[j])
-                     if j is not None and index < len(soh_bodies) else 0.0)
+            score = (
+                body_similarity(soh_bodies[index], oot_bodies[j])
+                if j is not None and index < len(soh_bodies)
+                else 0.0
+            )
             if score >= 0.80:
                 verdict = "ADOPT"
             else:
                 # Second tier: same shape, different names/constants?
-                struct = (structure_similarity(soh_bodies[index], oot_bodies[j])
-                          if j is not None and index < len(soh_bodies) else 0.0)
+                struct = (
+                    structure_similarity(soh_bodies[index], oot_bodies[j])
+                    if j is not None and index < len(soh_bodies)
+                    else 0.0
+                )
                 verdict = "ADOPT_STRUCT" if struct >= 0.92 else "MISMATCH"
                 if verdict == "ADOPT_STRUCT":
                     score = struct
         stats[verdict] = stats.get(verdict, 0) + 1
-        rows.append((path, kind, index, soh_name, oot_name, verdict,
-                     f"{score:.2f}"))
+        rows.append((path, kind, index, soh_name, oot_name, verdict, f"{score:.2f}"))
 
 
 def main(argv):
@@ -329,8 +366,7 @@ def main(argv):
                 emit(kind, extract, path, soh_text, oot_text, candidate, {})
             for row in candidate:
                 key = (row[1], row[3])
-                if (key not in best
-                        or VERDICT_RANK[row[5]] < VERDICT_RANK[best[key][5]]):
+                if key not in best or VERDICT_RANK[row[5]] < VERDICT_RANK[best[key][5]]:
                     best[key] = row
         if not seen_any:
             stats["NOFILE"] = stats.get("NOFILE", 0) + 1

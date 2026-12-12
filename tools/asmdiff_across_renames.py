@@ -48,7 +48,8 @@ REPO_ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
 NORMALISER: pathlib.Path = REPO_ROOT / "tools" / "asmdiff_normalise.py"
 IDENTIFIER: re.Pattern[str] = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 FILE_RENAME_LINE: re.Pattern[str] = re.compile(
-    r"^\s*\*\s+(\S+\.c)\s+->\s+(\S+\.c)\s*$", re.MULTILINE
+    r"^\s*\*\s+(\S+\.c)\s+->\s+(\S+\.c)\s*$",
+    re.MULTILINE,
 )
 # `-c <source>`: the recorded command names its own source file as -c's value; it is replaced below.
 DROPPED_FLAGS_WITH_VALUE: frozenset[str] = frozenset({"-o", "-c", "-MF", "-MT"})
@@ -67,10 +68,14 @@ class Project:
 
 PROJECTS: dict[str, Project] = {
     "OcarinaOfTime": Project(
-        REPO_ROOT / "n64/OcarinaOfTime/Shipwright", "Shipwright", "soh"
+        REPO_ROOT / "n64/OcarinaOfTime/Shipwright",
+        "Shipwright",
+        "soh",
     ),
     "SuperMario64": Project(
-        REPO_ROOT / "n64/SuperMario64/Ghostship", "Ghostship", "src"
+        REPO_ROOT / "n64/SuperMario64/Ghostship",
+        "Ghostship",
+        "src",
     ),
 }
 
@@ -121,7 +126,10 @@ def file_rename_map(patch_directory: pathlib.Path) -> dict[str, str]:
 
 
 def changed_files(
-    project: Project, before: str, after: str, file_renames: dict[str, str]
+    project: Project,
+    before: str,
+    after: str,
+    file_renames: dict[str, str],
 ) -> list[tuple[str, str | None, str | None]]:
     """The C and C++ source files that differ, as (label, path before, path after); a side is None when absent.
 
@@ -244,7 +252,9 @@ def compare_one(
     ) or commands.get(f"{project.checkout}/{path_after}")
     if recorded is None:
         return Result(
-            "SKIP", label, "not compiled (no compile command; an included file?)"
+            "SKIP",
+            label,
+            "not compiled (no compile command; an included file?)",
         )
     stem: str = label.replace("/", "__")
     outputs: tuple[pathlib.Path, pathlib.Path] = (
@@ -252,7 +262,10 @@ def compare_one(
         scratch / f"{stem}.after.s",
     )
     for worktree, source, output in zip(
-        worktrees, (path_before, path_after), outputs, strict=True
+        worktrees,
+        (path_before, path_after),
+        outputs,
+        strict=True,
     ):
         error: str = compile_to_assembly(
             recorded["command"],
@@ -295,7 +308,10 @@ def main() -> int:
     )
     parser.add_argument("--project", choices=sorted(PROJECTS), required=True)
     parser.add_argument(
-        "--build", type=pathlib.Path, required=True, help="configured cmake tree"
+        "--build",
+        type=pathlib.Path,
+        required=True,
+        help="configured cmake tree",
     )
     parser.add_argument(
         "--patches",
@@ -304,7 +320,10 @@ def main() -> int:
         help="the rename stream's patch directory",
     )
     parser.add_argument(
-        "--log", type=pathlib.Path, default=None, help="write one line per file here"
+        "--log",
+        type=pathlib.Path,
+        default=None,
+        help="write one line per file here",
     )
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("before")
@@ -335,7 +354,9 @@ def main() -> int:
         )
         try:
             for worktree, ref in zip(
-                worktrees, (arguments.before, arguments.after), strict=True
+                worktrees,
+                (arguments.before, arguments.after),
+                strict=True,
             ):
                 git(project.checkout, "worktree", "add", "--detach", str(worktree), ref)
             with concurrent.futures.ThreadPoolExecutor(
@@ -344,7 +365,12 @@ def main() -> int:
                 results = list(
                     pool.map(
                         lambda entry: compare_one(
-                            entry, project, commands, renames, worktrees, scratch
+                            entry,
+                            project,
+                            commands,
+                            renames,
+                            worktrees,
+                            scratch,
                         ),
                         files,
                     )

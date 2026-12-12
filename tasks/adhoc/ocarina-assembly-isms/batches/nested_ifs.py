@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
 """Find `if (A) { if (B) { if (C) { <stmts> } } }` chains: each `if` is the ONLY statement in
 its parent's block and has no else — i.e. a single `&&` chain. Reports depth>=3 and depth==2."""
+
 import os, re, sys
 import subprocess
-_ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip() + "/"
+
+_ROOT = (
+    subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    + "/"
+)
 ROOT = _ROOT + "n64/OcarinaOfTime/Shipwright/soh/src/"
 DIRS = ["code", "overlays", "boot", "libultra", "buffers"]
-if_re = re.compile(r'^(\s*)if \(.*\) \{\s*$')
+if_re = re.compile(r"^(\s*)if \(.*\) \{\s*$")
 res = {2: [], 3: []}
 for d in DIRS:
     for dp, _, fns in os.walk(ROOT + d):
@@ -39,14 +49,21 @@ for d in DIRS:
                     # then the next non-blank must be the parent's closing `}` (not `} else`)
                     inner_ind = m2.group(1)
                     e = k + 1
-                    while e < n and not (src[e].startswith(inner_ind + "}") and not src[e].startswith(inner_ind + " ")):
+                    while e < n and not (
+                        src[e].startswith(inner_ind + "}")
+                        and not src[e].startswith(inner_ind + " ")
+                    ):
                         e += 1
                     if e >= n or src[e].strip() != "}":
                         break
                     f = e + 1
                     while f < n and src[f].strip() == "":
                         f += 1
-                    if f >= n or src[f].strip() != "}" or not src[f].startswith(cur_ind + "}"):
+                    if (
+                        f >= n
+                        or src[f].strip() != "}"
+                        or not src[f].startswith(cur_ind + "}")
+                    ):
                         break
                     depth += 1
                     j = k
@@ -55,7 +72,10 @@ for d in DIRS:
                     res[3].append((p.replace(ROOT, "soh/src/"), i + 1, depth))
                 elif depth == 2:
                     res[2].append((p.replace(ROOT, "soh/src/"), i + 1, depth))
-print("## depth>=3 single-statement nested ifs (no else, inner if is the only statement) [%d]" % len(res[3]))
+print(
+    "## depth>=3 single-statement nested ifs (no else, inner if is the only statement) [%d]"
+    % len(res[3])
+)
 for p, l, d in sorted(res[3]):
     print("%s:%d depth=%d" % (p, l, d))
 print("## depth==2 count: %d" % len(res[2]))

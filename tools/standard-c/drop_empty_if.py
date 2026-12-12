@@ -13,12 +13,16 @@ import re
 import sys
 from pathlib import Path
 
-ONE_LINE: re.Pattern[str] = re.compile(r"^(?P<indent>\s*)if \((?P<cond>.*)\) \{\s*\}\s*$")
+ONE_LINE: re.Pattern[str] = re.compile(
+    r"^(?P<indent>\s*)if \((?P<cond>.*)\) \{\s*\}\s*$"
+)
 OPEN_LINE: re.Pattern[str] = re.compile(r"^(?P<indent>\s*)if \((?P<cond>.*)\) \{\s*$")
 CLOSE_LINE: re.Pattern[str] = re.compile(r"^\s*\}\s*$")
 ELSE_LINE: re.Pattern[str] = re.compile(r"^\s*(\}\s*)?else\b")
 # a condition is a pure read iff none of these appear in it
-SIDE_EFFECT: re.Pattern[str] = re.compile(r"\+\+|--|(?<![=!<>])=(?!=)|[A-Za-z_][A-Za-z_0-9]*\s*\(")
+SIDE_EFFECT: re.Pattern[str] = re.compile(
+    r"\+\+|--|(?<![=!<>])=(?!=)|[A-Za-z_][A-Za-z_0-9]*\s*\("
+)
 
 
 def pure_read(cond: str) -> bool:
@@ -42,9 +46,16 @@ def rewrite_file(path: Path) -> int:
                 i += 1
                 continue
         m2: re.Match[str] | None = OPEN_LINE.match(line)
-        if m2 and pure_read(m2.group("cond")) and i + 1 < len(lines) and CLOSE_LINE.match(lines[i + 1]):
+        if (
+            m2
+            and pure_read(m2.group("cond"))
+            and i + 1 < len(lines)
+            and CLOSE_LINE.match(lines[i + 1])
+        ):
             nxt2: str = lines[i + 2] if i + 2 < len(lines) else ""
-            if not ELSE_LINE.match(nxt2) and not lines[i + 1].strip().startswith("} else"):
+            if not ELSE_LINE.match(nxt2) and not lines[i + 1].strip().startswith(
+                "} else"
+            ):
                 print(f"{path}:{i + 1}: deleted: {line.strip()} }}")
                 n += 1
                 i += 2

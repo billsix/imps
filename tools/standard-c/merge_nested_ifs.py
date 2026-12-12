@@ -35,7 +35,11 @@ def find_chain(lines: list[str], i: int) -> list[int] | None:
         if nxt >= len(lines):
             break
         m2: re.Match[str] | None = IF_LINE.match(lines[nxt])
-        if m2 and len(m2.group("ind")) == len(m.group("ind")) + 4 and balanced(m2.group("cond")):
+        if (
+            m2
+            and len(m2.group("ind")) == len(m.group("ind")) + 4
+            and balanced(m2.group("cond"))
+        ):
             chain.append(nxt)
             continue
         break
@@ -57,7 +61,9 @@ def rewrite_file(path: Path, min_depth: int) -> int:
     merged: int = 0
     i: int = 0
     while i < len(lines):
-        chain: list[int] | None = find_chain(lines, i) if IF_LINE.match(lines[i]) else None
+        chain: list[int] | None = (
+            find_chain(lines, i) if IF_LINE.match(lines[i]) else None
+        )
         if chain is None or len(chain) < min_depth:
             i += 1
             continue
@@ -78,7 +84,10 @@ def rewrite_file(path: Path, min_depth: int) -> int:
                     break
             if ok and (
                 not CLOSE_LINE.match(lines[cl[0]])
-                or (cl[0] + 1 < len(lines) and lines[cl[0] + 1].lstrip().startswith("else"))
+                or (
+                    cl[0] + 1 < len(lines)
+                    and lines[cl[0] + 1].lstrip().startswith("else")
+                )
             ):
                 ok = False
         if not ok:
@@ -95,7 +104,9 @@ def rewrite_file(path: Path, min_depth: int) -> int:
             ln[4 * (depth - 1) :] if ln.startswith(" " * (4 * (depth - 1))) else ln
             for ln in lines[chain[-1] + 1 : cl2[-1]]
         ]
-        print(f"{path}:{chain[0] + 1}: merged {depth} nested ifs -> {head.strip()[:100]}")
+        print(
+            f"{path}:{chain[0] + 1}: merged {depth} nested ifs -> {head.strip()[:100]}"
+        )
         lines[chain[0] : cl2[0] + 1] = [head] + body + [f"{ind}}}"]
         merged += 1
         i = chain[0] + 1

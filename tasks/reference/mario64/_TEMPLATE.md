@@ -1,12 +1,10 @@
 # Reference: <TOPIC> — <one-line what-it-is>
 
-> **Provenance:** authored <DATE> against Ghostship pin `49c5312a` (GitHub
-> develop tip 2026-09-01) and its libultraship submodule `c151cc91`
-> (1.3.1-544, the KiritoDv fork). `file:line` anchors are valid at this
-> pin; a pin bump must re-verify them. This is a **teaching** doc in the
-> mario64 graphics/math set — see the map at
-> [`README.md`](README.md) and the umbrella task
-> `tasks/mario64-graphics-refdocs.md`.
+> **Provenance:** authored <DATE> against Ghostship pin `49c5312a` (GitHub develop tip
+> 2026-09-01) and its libultraship submodule `c151cc91` (1.3.1-544, the KiritoDv fork).
+> `file:line` anchors are valid at this pin; a pin bump must re-verify them. This is a
+> **teaching** doc in the mario64 graphics/math set — see the map at
+> [`README.md`](README.md) and the umbrella task `tasks/mario64-graphics-refdocs.md`.
 
 <!--
   HOUSE STYLE — delete this comment block when filling the template.
@@ -48,19 +46,19 @@
 
 ## TL;DR
 
-<2-4 sentences: the mechanism in a breath. This is denser than the L0
-capsule; the L0 in README.md is written by halving this further.>
+\<2-4 sentences: the mechanism in a breath. This is denser than the L0 capsule; the L0
+in README.md is written by halving this further.>
 
-## <mechanism sections, file:line-anchored>
+## \<mechanism sections, file:line-anchored>
 
 ...
 
 ## How this relates to the course
 
-<Name the mvp chapter / gacalc concept. State: same idea / differs how /
-fills which gap. This section is the whole point of the doc.>
+\<Name the mvp chapter / gacalc concept. State: same idea / differs how / fills which
+gap. This section is the whole point of the doc.>
 
 ## Candidate doc-region spans (for the later Sphinx pass — not yet added)
 
-- `<path>` around `<function>`: region name `<name>` — <why it's a good
-  literalinclude for the book>.
+- `<path>` around `<function>`: region name `<name>` — \<why it's a good literalinclude
+  for the book>.

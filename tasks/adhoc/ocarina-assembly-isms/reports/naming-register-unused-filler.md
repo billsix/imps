@@ -1,79 +1,98 @@
 # Assembly-isms survey (OoT / Ship of Harkinian) — naming / `register` / `UNUSED` / filler classes
 
 Repo: `n64/OcarinaOfTime/Shipwright`, branch `imps-standard-c` at the pristine pin
-`acdbc651d` ("Fix compat issues loading pre-9.1 saves on 9.2+ (#7132)"). Anchors are `soh/src/...:line`
-as the files are now; `include/` means `soh/include/`. Reader report, 2026-09-22. Everything asserted
-about "never referenced" comes from a grep or the classifier script quoted in section 7; everything
-asserted about a name comes from reading the function (the slot-sample dumps are reproducible with
-the same script). Sister report for shape: `tasks/adhoc/mario64-assembly-isms/reports/naming-register-unused-filler.md`.
+`acdbc651d` ("Fix compat issues loading pre-9.1 saves on 9.2+ (#7132)"). Anchors are
+`soh/src/...:line` as the files are now; `include/` means `soh/include/`. Reader report,
+2026-09-22. Everything asserted about "never referenced" comes from a grep or the
+classifier script quoted in section 7; everything asserted about a name comes from
+reading the function (the slot-sample dumps are reproducible with the same script).
+Sister report for shape:
+`tasks/adhoc/mario64-assembly-isms/reports/naming-register-unused-filler.md`.
 
 ## 0. Build facts that decide every verdict below
 
 - Compile line for a decomp file (`build-cmake/build.ninja`, `z_camera.c.o`):
   `-O2 -DNDEBUG -std=gnu2x -fno-fast-math -ffp-contract=off -Wall -Wextra ... -Wno-unused-variable ... -w`.
-  The trailing **`-w` silences every warning**, so an unused local never warns here; that is why the tree
-  carries `(void)x; // suppresses set but unused warning` lines from a build that did warn. `-O2` means
-  GCC drops an unreferenced local entirely — a deleted `s32 pad;` cannot change the `.s`.
-- **`soh/src/libultra/io/` and `soh/src/libultra/os/` are not compiled**: `soh/CMakeLists.txt:191-193`
-  filter them out of the source glob, and `grep -c "libultra/io/\|libultra/os/" build-cmake/build.ninja`
-  is 0. Every `register` declaration in the tree lives there (section 1), so the asm gate cannot say
-  anything about them — an IDENTICAL result on an uncompiled file is meaningless.
-- SoH's own lines (`CVarGetInteger`, `GameInteractor_Should`, `#region SOH`) are interleaved in decomp
-  bodies. Two of the rename sites below touch such a line (called out in §2 and §5); those are CARE.
-- The census regexes (`discover.sh`) over-count one class and miss another: `filler_fields` counts every
-  `this->unk_XX` member *access* (12 883 of its 11 789 distinct lines are that family) and only counts a
-  `pad` when it is an array (`pad*[`), so the 1 167 bare `s32 pad;` locals — the actual patch surface — are
-  not in `filler_fields.txt` at all. The corrected worklist is saved as
-  `data/filler_function_local_unreferenced.txt` (1 717 lines, format `path:line:decl [function]`).
+  The trailing **`-w` silences every warning**, so an unused local never warns here;
+  that is why the tree carries `(void)x; // suppresses set but unused warning` lines
+  from a build that did warn. `-O2` means GCC drops an unreferenced local entirely — a
+  deleted `s32 pad;` cannot change the `.s`.
+- **`soh/src/libultra/io/` and `soh/src/libultra/os/` are not compiled**:
+  `soh/CMakeLists.txt:191-193` filter them out of the source glob, and
+  `grep -c "libultra/io/\|libultra/os/" build-cmake/build.ninja` is 0. Every `register`
+  declaration in the tree lives there (section 1), so the asm gate cannot say anything
+  about them — an IDENTICAL result on an uncompiled file is meaningless.
+- SoH's own lines (`CVarGetInteger`, `GameInteractor_Should`, `#region SOH`) are
+  interleaved in decomp bodies. Two of the rename sites below touch such a line (called
+  out in §2 and §5); those are CARE.
+- The census regexes (`discover.sh`) over-count one class and miss another:
+  `filler_fields` counts every `this->unk_XX` member *access* (12 883 of its 11 789
+  distinct lines are that family) and only counts a `pad` when it is an array (`pad*[`),
+  so the 1 167 bare `s32 pad;` locals — the actual patch surface — are not in
+  `filler_fields.txt` at all. The corrected worklist is saved as
+  `data/filler_function_local_unreferenced.txt` (1 717 lines, format
+  `path:line:decl [function]`).
 
 ## 1. `register` — 56 census hits → 48 declarations, 0 compiled
 
 | class | census → real | verdict | sites | rewrite | why behaviour-preserving |
-|---|---|---|---|---|---|
+| -- | -- | -- | -- | -- | -- |
 | `register` | 56 → 48 declarations (8 are comments) | **LEAVE** (unprovable), or argue-by-hand | `libultra/io/*.c` 27, `libultra/os/*.c` 21 — files listed below; `code/` 0, `overlays/` 0, `boot/` 0 | delete the keyword | GCC ignores `register` for allocation; its only semantics is forbidding `&x`, and no declared name has its address taken — but the files are not in the build, so the gate is silent |
 
-Declarations per file (all `register` lines are top-of-function locals, no comment/string hits among them):
-`io/cartrominit.c:6-12` (7), `io/driverominit.c:6-8` (3), `io/viswapcontext.c:4,5,11` (3), `io/visetxscale.c:4-5` (2),
-`io/epiread.c:4`, `io/epiwrite.c:4`, `io/pirawdma.c:4`, `io/si.c:4`, `io/sp.c:4`, `io/spsetpc.c:4`, `io/viblack.c:5`,
-`io/vigetcurrframebuf.c:4`, `io/visetevent.c:6`, `io/visetmode.c:4`, `io/visetspecial.c:4`, `io/visetyscale.c:4` (1 each);
-`os/destroythread.c:4-6` (3), `os/dequeuethread.c:4-5` (2), `os/sendmesg.c:4-5` (2), `os/stopthread.c:4-5` (2), and one each in
-`os/createthread.c:10`, `gettime.c:7`, `jammesg.c:4`, `recvmesg.c:4`, `resetglobalintmask.c:4`, `seteventmesg.c:9`,
-`setglobalintmask.c:4`, `sethwintrroutine.c:5`, `setthreadpri.c:4`, `startthread.c:4`, `stoptimer.c:4`, `yieldthread.c:4`.
-Names: `prevInt` ×24, `status` ×5, `a`/`ret`/`s2` ×2, the rest once.
+Declarations per file (all `register` lines are top-of-function locals, no
+comment/string hits among them): `io/cartrominit.c:6-12` (7), `io/driverominit.c:6-8`
+(3), `io/viswapcontext.c:4,5,11` (3), `io/visetxscale.c:4-5` (2), `io/epiread.c:4`,
+`io/epiwrite.c:4`, `io/pirawdma.c:4`, `io/si.c:4`, `io/sp.c:4`, `io/spsetpc.c:4`,
+`io/viblack.c:5`, `io/vigetcurrframebuf.c:4`, `io/visetevent.c:6`, `io/visetmode.c:4`,
+`io/visetspecial.c:4`, `io/visetyscale.c:4` (1 each); `os/destroythread.c:4-6` (3),
+`os/dequeuethread.c:4-5` (2), `os/sendmesg.c:4-5` (2), `os/stopthread.c:4-5` (2), and
+one each in `os/createthread.c:10`, `gettime.c:7`, `jammesg.c:4`, `recvmesg.c:4`,
+`resetglobalintmask.c:4`, `seteventmesg.c:9`, `setglobalintmask.c:4`,
+`sethwintrroutine.c:5`, `setthreadpri.c:4`, `startthread.c:4`, `stoptimer.c:4`,
+`yieldthread.c:4`. Names: `prevInt` ×24, `status` ×5, `a`/`ret`/`s2` ×2, the rest once.
 
-Comment-only hits (not declarations): `code/audio_heap.c:1037`, `code/z_collision_check.c:1225,1303,1383`, `code/z_debug.c:222`,
-`libultra/io/vimgr.c:89`, `overlays/misc/ovl_kaleido_scope/z_kaleido_scope_PAL.c:1972,3747`.
+Comment-only hits (not declarations): `code/audio_heap.c:1037`,
+`code/z_collision_check.c:1225,1303,1383`, `code/z_debug.c:222`,
+`libultra/io/vimgr.c:89`,
+`overlays/misc/ovl_kaleido_scope/z_kaleido_scope_PAL.c:1972,3747`.
 
-Address-taken check: for every declared name, `grep -nE "&\s*NAME\b"` in its file. One hit,
-`libultra/os/dequeuethread.c:12 a2 = &a3->next;` — that is the address of a member *through* `a3`, not `&a3`; legal
-for a `register` pointer, so even here deletion is a no-op.
+Address-taken check: for every declared name, `grep -nE "&\s*NAME\b"` in its file. One
+hit, `libultra/os/dequeuethread.c:12 a2 = &a3->next;` — that is the address of a member
+*through* `a3`, not `&a3`; legal for a `register` pointer, so even here deletion is a
+no-op.
 
-**Look-alikes that are NOT safe / not worth it:** nothing in the compiled tree. If the maintainer still wants the
-keyword gone for C++17-cleanliness, say in the commit message that the files are uncompiled under this CMake
-and that the rule was applied by hand (the mario64 doc's "uncompiled regions cannot be proven, only argued").
-Recommended: skip the class for OoT.
+**Look-alikes that are NOT safe / not worth it:** nothing in the compiled tree. If the
+maintainer still wants the keyword gone for C++17-cleanliness, say in the commit message
+that the files are uncompiled under this CMake and that the rule was applied by hand
+(the mario64 doc's "uncompiled regions cannot be proven, only argued"). Recommended:
+skip the class for OoT.
 
 ## 2. Stack-slot / `temp_` / `phi_` / `new_var` names — 10 087 census hits → 1 988 declarations in 748 functions
 
-Census family split (all hits, incl. uses): `sp<hex>` 7 955, `phi_*` 3 187, `temp_*` 2 069, `new_var*` 55.
-Declarations (the classifier's `SLOT_DECL`, section 7): 1 988 in 748 functions; per directory
-**overlays 1 446, code 532, libultra 10** (libultra's are in `gu/` which *is* compiled). `sp<hex>` never appears
-as a *parameter* in OoT (regex over every definition line: 0 hits) — unlike SM64.
+Census family split (all hits, incl. uses): `sp<hex>` 7 955, `phi_*` 3 187, `temp_*` 2
+069, `new_var*` 55. Declarations (the classifier's `SLOT_DECL`, section 7): 1 988 in 748
+functions; per directory **overlays 1 446, code 532, libultra 10** (libultra's are in
+`gu/` which *is* compiled). `sp<hex>` never appears as a *parameter* in OoT (regex over
+every definition line: 0 hits) — unlike SM64.
 
-Hot files by declaration count: `code/z_camera.c` 173, `overlays/actors/ovl_player_actor/z_player.c` 170,
-`ovl_Demo_Gt/z_demo_gt.c` 75, `code/z_eff_blure.c` 72, `ovl_Boss_Ganon2/z_boss_ganon2.c` 59, `ovl_Boss_Va/z_boss_va.c` 59,
-`ovl_Boss_Mo/z_boss_mo.c` 46, `ovl_Boss_Fd/z_boss_fd.c` 42, `code/z_actor.c` 40, `ovl_Boss_Dodongo/z_boss_dodongo.c` 39,
-`ovl_Boss_Ganon/z_boss_ganon.c` 38, `ovl_Fishing/z_fishing.c` 38, `ovl_En_Sw/z_en_sw.c` 35, `ovl_En_Zl3/z_en_zl3.c` 35.
-`temp_`/`phi_`/`new_var` declarations: 721 total; hottest `code/z_camera.c` 53, `z_boss_ganon2.c` 39, `z_en_zl3.c` 27,
-`z_demo_gt.c` 19, `code/code_800EC960.c` 16, `z_en_zf.c` 16.
+Hot files by declaration count: `code/z_camera.c` 173,
+`overlays/actors/ovl_player_actor/z_player.c` 170, `ovl_Demo_Gt/z_demo_gt.c` 75,
+`code/z_eff_blure.c` 72, `ovl_Boss_Ganon2/z_boss_ganon2.c` 59, `ovl_Boss_Va/z_boss_va.c`
+59, `ovl_Boss_Mo/z_boss_mo.c` 46, `ovl_Boss_Fd/z_boss_fd.c` 42, `code/z_actor.c` 40,
+`ovl_Boss_Dodongo/z_boss_dodongo.c` 39, `ovl_Boss_Ganon/z_boss_ganon.c` 38,
+`ovl_Fishing/z_fishing.c` 38, `ovl_En_Sw/z_en_sw.c` 35, `ovl_En_Zl3/z_en_zl3.c` 35.
+`temp_`/`phi_`/`new_var` declarations: 721 total; hottest `code/z_camera.c` 53,
+`z_boss_ganon2.c` 39, `z_en_zl3.c` 27, `z_demo_gt.c` 19, `code/code_800EC960.c` 16,
+`z_en_zf.c` 16.
 
 ### 2a. The 48 sampled functions (20 in `code/`, 28 in `overlays/`) — verdict per function
 
-"mechanical" = every slot in the function is an ordinary well-scoped variable whose role is fixed by its uses;
-the proposed names are examples, not a spec. Line = declaration line.
+"mechanical" = every slot in the function is an ordinary well-scoped variable whose role
+is fixed by its uses; the proposed names are examples, not a spec. Line = declaration
+line.
 
 | function | slots | verdict | names I would use / what must stay |
-|---|---|---|---|
+| -- | -- | -- | -- |
 | `code/z_eff_blure.c:611 EffectBlure_DrawElemHermiteInterpolation` | 33 | mechanical | `sp1EC/sp1E4` → `p1Cur/p2Cur` (Vec3s), `sp1CC/sp1C0` → `p1CurF/p2CurF`, `sp18C/sp180` → `p1Next/p2Next`, `sp1B4/sp1A8/sp174/sp168` → `tangent1Start…` (Hermite tangents), `sp1A4/sp1A0/sp19C/sp198` → `color1Cur/color2Cur/color1Next/color2Next`, `sp158/sp14C` → `p1Offset/p2Offset`, `spE0` → `interp`; `temp_f28..f26` already carry `// t`, `// t^2` comments → `t, t2, t3, h11, h10, h00, h01` |
 | `code/z_camera.c:3221 Camera_KeepOn1` | 23 | mechanical, slow | `spD8` → `eyeNextAtDir`? no: `spC0` = at→eye, `spB8` = at→eyeNext, `spD8` = adjusted sph, `spC8` = player→target sph, `spD0` = at→target sph, `sp8C` → `eyeColChk`, `sp88` → `skipCollision`, `sp80` → `useAltAtOffset`, `spE2` (8 assigns, one meaning: yaw diff) → `yawDiff`, `spE8` (6 assigns) → `swingRate`. Every assignment keeps one meaning; needs a full read |
 | `code/z_eff_spark.c:134 EffectSpark_Draw` | 20 | mechanical | 16 `u8 sp1D3..sp1C4` are `colorN.r/g/b/a` lerps → `r0,g0,b0,a0 … a3` (or four `Color_RGBA8`), `sp12C/spEC/spAC/sp6C` → `mtx/translate/scale/billboard` |
@@ -124,58 +143,68 @@ the proposed names are examples, not a spec. Line = declaration line.
 | `ovl_En_Zl3/z_en_zl3.c:541 func_80B54360` | 6 | CARE | `temp_t3` = `unk_25C[arg2]` at `:546`, then an angle difference at `:551` — **two meanings**; `phi_v0` → `vel`, `phi_t5` (7 assigns, one meaning) → `neighborVel`, `temp_v1/temp_t0/temp_t2` → `diff/diff16/diffCopy` |
 | `ovl_En_Zl2/z_en_zl2.c:233 func_80B4EE38` | 3 | mechanical | `phi_v0` → `index` (walks `unk_1AC[]` chain), `temp_v1` → `target`, `phi_a3` → `angleDiff` |
 
-Tally over the 48: **37 mechanical, 11 CARE, 0 must-stay-as-is**. Of the ~330 sampled declarations, the ones that
-cannot be given one name are the eight two-meaning slots (`new_var2`, `sp90`, `sp54`, `temp_f4_2`, `phi_f16`,
-`phi_f0`×2, `temp_t3`) — they need a *second* variable, not a name — plus five loop-carried `phi_` groups that
-are renamable but not restructurable. Nine declarations are dead (never referenced): `temp_f0_2`, `temp_f6`,
-`temp_f18`, `temp_f2_2`, `temp_a0`, `temp_a1`, and the write-only `spB0`(×2), `sp64` — same class as §4.
+Tally over the 48: **37 mechanical, 11 CARE, 0 must-stay-as-is**. Of the ~330 sampled
+declarations, the ones that cannot be given one name are the eight two-meaning slots
+(`new_var2`, `sp90`, `sp54`, `temp_f4_2`, `phi_f16`, `phi_f0`×2, `temp_t3`) — they need
+a *second* variable, not a name — plus five loop-carried `phi_` groups that are
+renamable but not restructurable. Nine declarations are dead (never referenced):
+`temp_f0_2`, `temp_f6`, `temp_f18`, `temp_f2_2`, `temp_a0`, `temp_a1`, and the
+write-only `spB0`(×2), `sp64` — same class as §4.
 
-Per-directory estimate of the mechanical fraction: **`code/` ~85 %** (camera code carries the two-meaning slots
-and the 200-line functions; effects/actor/audio files are near 100 %); **`overlays/` ~80 %** (boss/cutscene
-files are pure Vec3f/angle temporaries; `z_player.c` and `z_kaleido_*` carry the SoH-hook and loop-carried
-cases). Note `ovl_En_Jsjutan` and `z_eff_blure.c` already carry the names as trailing comments — those are
-free.
+Per-directory estimate of the mechanical fraction: **`code/` ~85 %** (camera code
+carries the two-meaning slots and the 200-line functions; effects/actor/audio files are
+near 100 %); **`overlays/` ~80 %** (boss/cutscene files are pure Vec3f/angle
+temporaries; `z_player.c` and `z_kaleido_*` carry the SoH-hook and loop-carried cases).
+Note `ovl_En_Jsjutan` and `z_eff_blure.c` already carry the names as trailing comments —
+those are free.
 
 ### 2b. Look-alikes that are NOT safe (class 2)
 
-- **Two-meaning slots** (list above): a rename that picks the first meaning is a *wrong name*, and the
-  compiler cannot tell. Fix is two variables; gate result stays IDENTICAL only if both stay in registers the
-  same way — read the diff.
-- **Loop-carried `phi_`** (`z_vr_box.c:232-258`, `z_kaleido_collect.c:318/372`, `z_en_zf.c:1528-1533`,
-  `z_boss_ganon2.c` `temp_s4`): the value is read after the loop that stepped it. Renaming is fine; a helper
-  that "moves the declaration into the `for`" is a behaviour change.
-- **Locals whose address goes into a SoH hook**: `z_player.c:13175 GameInteractor_Should(VB_CLIMB, true, &sp80,
-  &sp84)`. Rename forces an edit of a SoH line; either accept and say so, or skip the function.
-- **Shadowing**: `-w` hides `-Wshadow`, so renaming `sp24` to a name already used at file scope (`sZeroVec`,
-  `sLurePos` in `z_fishing.c`) compiles silently and changes which object is read. Compile the touched file once
-  with `-Wshadow -Werror` in addition to the gate.
-- **`sp110`/`sp111` in `DbCamera_Update:502-503`**: two adjacent `char` locals used as one 2-byte string
-  (`&sp110` passed to `func_8006376C`). Do not "clean up" into a `char[2]` — that is a layout change the gate
-  will show; if you must, keep it as a rename only.
-- **`f32` holding a cast `s16`** (`BossMo_Core:2179-2180`): the `(s16)` inside the assignment is the point; a name
-  like `pitch` is right, changing the type is not.
-- The `if (sp150) { // Needed for matching` at `z_boss_fd.c:789` belongs to the matching-comment class; renaming
-  `sp150` does not license deleting the `if`.
+- **Two-meaning slots** (list above): a rename that picks the first meaning is a *wrong
+  name*, and the compiler cannot tell. Fix is two variables; gate result stays IDENTICAL
+  only if both stay in registers the same way — read the diff.
+- **Loop-carried `phi_`** (`z_vr_box.c:232-258`, `z_kaleido_collect.c:318/372`,
+  `z_en_zf.c:1528-1533`, `z_boss_ganon2.c` `temp_s4`): the value is read after the loop
+  that stepped it. Renaming is fine; a helper that "moves the declaration into the
+  `for`" is a behaviour change.
+- **Locals whose address goes into a SoH hook**:
+  `z_player.c:13175 GameInteractor_Should(VB_CLIMB, true, &sp80, &sp84)`. Rename forces
+  an edit of a SoH line; either accept and say so, or skip the function.
+- **Shadowing**: `-w` hides `-Wshadow`, so renaming `sp24` to a name already used at
+  file scope (`sZeroVec`, `sLurePos` in `z_fishing.c`) compiles silently and changes
+  which object is read. Compile the touched file once with `-Wshadow -Werror` in
+  addition to the gate.
+- **`sp110`/`sp111` in `DbCamera_Update:502-503`**: two adjacent `char` locals used as
+  one 2-byte string (`&sp110` passed to `func_8006376C`). Do not "clean up" into a
+  `char[2]` — that is a layout change the gate will show; if you must, keep it as a
+  rename only.
+- **`f32` holding a cast `s16`** (`BossMo_Core:2179-2180`): the `(s16)` inside the
+  assignment is the point; a name like `pitch` is right, changing the type is not.
+- The `if (sp150) { // Needed for matching` at `z_boss_fd.c:789` belongs to the
+  matching-comment class; renaming `sp150` does not license deleting the `if`.
 
 ## 3. `argN` parameters — 1 767 census hits → 172 definitions in `code/`, 240 in `overlays/`
 
-Census per directory (all hits, incl. uses): overlays 1 005, code 744, libultra 17, boot 1. Definition lines
-with an `argN` parameter: `code/` 172 (157 single-line + 15 wrapped signatures), `overlays/` 240. Headers: 145
-`argN` lines in `.h`, of which 6 are **struct fields** `include/z64audio.h:706-708, 733-735` (`u8 arg0/arg1/arg2`
-in the two endianness arms of the audio command union — wire format, never rename; same rule as SM64's
-`audio/internal.h:829-837`), 1 is a comment (`ovl_En_Fish/z_en_fish.h:23`), and ~138 are prototypes in
-`include/functions.h`. Hot files: `z_player.c` 55 definitions, `code/z_actor.c` ~45, `z_en_zl3.c` 24, `z_en_zl2.c` 17,
-`code/code_800EC960.c` ~40, `code/audio_synthesis.c` 17, `code/z_camera.c` 13, `z_en_ru1.c` 10.
+Census per directory (all hits, incl. uses): overlays 1 005, code 744, libultra 17, boot
+1\. Definition lines with an `argN` parameter: `code/` 172 (157 single-line + 15 wrapped
+signatures), `overlays/` 240. Headers: 145 `argN` lines in `.h`, of which 6 are **struct
+fields** `include/z64audio.h:706-708, 733-735` (`u8 arg0/arg1/arg2` in the two
+endianness arms of the audio command union — wire format, never rename; same rule as
+SM64's `audio/internal.h:829-837`), 1 is a comment (`ovl_En_Fish/z_en_fish.h:23`), and
+~138 are prototypes in `include/functions.h`. Hot files: `z_player.c` 55 definitions,
+`code/z_actor.c` ~45, `z_en_zl3.c` 24, `z_en_zl2.c` 17, `code/code_800EC960.c` ~40,
+`code/audio_synthesis.c` 17, `code/z_camera.c` 13, `z_en_ru1.c` 10.
 
-Verdict for the class: **DO for the ~110 `code/` functions marked with a name below, CARE for the rest**; the
-rename is compiler-checked (a missed use is a compile error) and codegen-identical. Every function with a
-`functions.h` prototype must have the prototype edited in the same patch — `grep -n "\bNAME\s*(" include/*.h`.
+Verdict for the class: **DO for the ~110 `code/` functions marked with a name below,
+CARE for the rest**; the rename is compiler-checked (a missed use is a compile error)
+and codegen-identical. Every function with a `functions.h` prototype must have the
+prototype edited in the same patch — `grep -n "\bNAME\s*(" include/*.h`.
 
 ### 3a. `code/` — every definition (h = has a prototype in `include/functions.h` with the same `argN` name; "—" = none)
 
 | site | params | proposal / reason to leave | h |
-|---|---|---|---|
-| `fault.c:1088 Fault_HangupFaultClient` | `arg0, arg1` (const char*) | `msg1, msg2` (printed as two lines under `#if 0`) | h |
+| -- | -- | -- | -- |
+| `fault.c:1088 Fault_HangupFaultClient` | `arg0, arg1` (const char\*) | `msg1, msg2` (printed as two lines under `#if 0`) | h |
 | `fault.c:1099 Fault_AddHungupAndCrashImpl` | same | `msg1, msg2` | h |
 | `irqmgr.c:166 IrqMgr_ThreadEntry` / `audioMgr.c:53 AudioMgr_ThreadEntry` / `graph.c:509 Graph_ThreadEntry` | `void* arg0` | `arg` (cast to `this`/`audioMgr` on the next line; unused in Graph). `osCreateThread` fixes the *type*, not the name | h |
 | `z_effect.c:99 Effect_Add` | `u8 arg3, u8 arg4` | leave: stored into `status->unk_02/unk_01` (unnamed fields; callers pass `0, 1`) | h |
@@ -195,7 +224,7 @@ rename is compiler-checked (a missed use is a compile error) and codegen-identic
 | `audio_synthesis.c:228 func_800DB4E4`, `:272 func_800DB828`, `:502 func_800DC164` | `s32 arg1, s16 arg3` | `arg3` → `bufIndex` (the siblings at `:452/:466/:494` already say `bufIndex` for the same `items[curFrame][…]` index); `arg1` is a sample count used only in `:272` (`(unk_18 << 0xF) / arg1`) → leave | — |
 | `audio_synthesis.c:307 AudioSynth_MaybeMixRingBuffer1` | `s32 arg2` | `bufIndex` (forwarded to `LoadRingBuffer1AtTemp`) | — |
 | `audio_synthesis.c:322 AudioSynth_ClearBuffer` | `arg1, arg2` | `dmem, size` (`aClearBuffer(cmd, dmem, count)`) | — |
-| `audio_synthesis.c:335 AudioSynth_Mix` / `:379 EnvSetup1` / `:415 UnkCmd19` / `:431 UnkCmd3` | `arg1..arg4` | CARE: pure macro forwarders (`aMix(cmd, arg1, arg2, arg3, arg4)`); name only from the RSP ABI macro parameter list in `include/ultra64/abi.h` — verify order there before renaming; UnkCmd* leave | — |
+| `audio_synthesis.c:335 AudioSynth_Mix` / `:379 EnvSetup1` / `:415 UnkCmd19` / `:431 UnkCmd3` | `arg1..arg4` | CARE: pure macro forwarders (`aMix(cmd, arg1, arg2, arg3, arg4)`); name only from the RSP ABI macro parameter list in `include/ultra64/abi.h` — verify order there before renaming; UnkCmd\* leave | — |
 | `audio_synthesis.c:386 AudioSynth_LoadBuffer` | `s32 arg1, s32 arg2, uintptr_t arg3` | `dmem, size, addr` (`aLoadBuffer(cmd, arg3, arg1, arg2)` = addr, dmem, count) | — |
 | `audio_synthesis.c:390 AudioSynth_SaveBuffer` | same | `dmem, size, addr` (`aSaveBuffer(cmd, arg1, arg3, arg2)`) | — |
 | `audio_synthesis.c:452/466/494 AudioSynth_LoadRingBuffer1/2, MaybeLoadRingBuffer2` | `s32 arg1` | unreferenced / forwarded → leave | — |
@@ -249,7 +278,7 @@ rename is compiler-checked (a missed use is a compile error) and codegen-identic
 | `z_camera.c:1291 Camera_CalcDefaultYaw` | `f32 arg3` | leave (not read in the sampled lines) | — |
 | `z_camera.c:1321 func_80046E20` | `f32 arg3, f32* arg4` | `swingUpdateRate` (`anim->swingUpdateRate = arg3`, `:1409`), `outDistRatio` (`*arg4 = temp_f0 > minDist ? 1 : temp_f0/minDist`) | — |
 | `z_camera.c:8107 Camera_AddQuake` | `s32 arg1` | unreferenced → leave/`unused` | h |
-| `z_camera.c:8167/8200/8205 func_8005AC48/ACFC/AD1C` | `s16 arg1` | `flags` (set / `|=` / `&= ~` on `camera->unk_14C`) — CARE, field unnamed | h ×3 |
+| `z_camera.c:8167/8200/8205 func_8005AC48/ACFC/AD1C` | `s16 arg1` | `flags` (set / \` | =`/`&= ~`on`camera->unk_14C\`) — CARE, field unnamed |
 | `z_camera.c:8210 Camera_ChangeDoorCam` / `:8286 Camera_SetCameraData` | `f32 arg3` / `UNK_TYPE arg6` | leave | h / h |
 | `z_debug.c:77 func_8006375C` | `s32 arg0, s32 arg1` | `x, y` (empty body; sibling `func_8006376C(u8 x, u8 y, …)`) | h |
 | `z_eff_ss_dead.c:3/29/60/86 func_80026230/400/690/860` | `s16 arg2, s16 arg3` | `frame, duration` (`Math_CosS((0x8000 / duration) * frame)`) | h ×4 |
@@ -308,7 +337,7 @@ rename is compiler-checked (a missed use is a compile error) and codegen-identic
 ### 3b. `overlays/` — the 30 hottest definitions
 
 | site | params | proposal | header |
-|---|---|---|---|
+| -- | -- | -- | -- |
 | `z_player.c:1699 func_80832594` | `s32 arg1, s32 arg2` | CARE: `av2 += arg1 + …`; callers `(0\|1, 100)` → `baseIncrement, limit`?? read the rest | — |
 | `z_player.c:3138 func_80835644` | `Actor* arg2` | `heldActor` (both callers) | — |
 | `z_player.c:3710 func_80836AB8` | `s32 arg1` | `useFocusRot` (`if (arg1) yaw = focus.rot.y`) | — |
@@ -333,26 +362,34 @@ rename is compiler-checked (a missed use is a compile error) and codegen-identic
 
 ### 3c. Look-alikes that are NOT safe (class 3)
 
-- **`include/z64audio.h:706-708, 733-735`** — `u8 arg0/arg1/arg2` are struct fields in an endianness-ordered union
-  (the audio command word). Never rename; they are the wire format.
-- **Header prototypes with a different name than the definition** — `functions.h:452-453` (`arg4` vs
-  `exchangeItemId`), `:490` (`actorB`), `:447-448` (`arg0` for `Actor_GetFocus/GetWorld` whose definitions I did
-  not read). A rename must reconcile both or the diff reads as a lie.
-- **Parameters reassigned in the body** — `AudioSeq_SetChannelPriorities:188 arg1 = arg1 >> 4`,
-  `z_view.c:278/651 arg1 = (view->flags & arg1) | (arg1 >> 4)`, `func_800F4414:4479 arg2 = 2.0f`,
-  `ActorShadow_DrawFoot:170 arg6 *= …`, `func_80074CE8:1747 arg1 = 0`. Fine to rename, but the name must cover
-  the post-assignment meaning.
-- **Chains that share one value** — `Skin_*` (5), `func_800F3F84…func_800F45D0` (6), `func_80035BFC…func_80037D98`
-  (7), `Camera_CalcAtFor*`/`func_800458D4`/`func_80045B08`: rename all or none, in one patch.
-- **Unused `UNK_TYPE`/`argN` parameters** (`Sched_Init`, `func_80095AA0`, `Camera_AddQuake`, `OnePointCutscene_Noop`,
-  `func_800C08AC`, `AudioLoad_AsyncLoad*`): renaming to `unused` is harmless; *removing* one changes a signature
-  that a pointer or a prototype may fix — leave.
-- **Callback typedefs** `arg3_800FC868` etc. (`code_800FC620.c`): the *typedef* is address-named — rename stream.
+- **`include/z64audio.h:706-708, 733-735`** — `u8 arg0/arg1/arg2` are struct fields in
+  an endianness-ordered union (the audio command word). Never rename; they are the wire
+  format.
+- **Header prototypes with a different name than the definition** —
+  `functions.h:452-453` (`arg4` vs `exchangeItemId`), `:490` (`actorB`), `:447-448`
+  (`arg0` for `Actor_GetFocus/GetWorld` whose definitions I did not read). A rename must
+  reconcile both or the diff reads as a lie.
+- **Parameters reassigned in the body** —
+  `AudioSeq_SetChannelPriorities:188 arg1 = arg1 >> 4`,
+  `z_view.c:278/651 arg1 = (view->flags & arg1) | (arg1 >> 4)`,
+  `func_800F4414:4479 arg2 = 2.0f`, `ActorShadow_DrawFoot:170 arg6 *= …`,
+  `func_80074CE8:1747 arg1 = 0`. Fine to rename, but the name must cover the
+  post-assignment meaning.
+- **Chains that share one value** — `Skin_*` (5), `func_800F3F84…func_800F45D0` (6),
+  `func_80035BFC…func_80037D98` (7),
+  `Camera_CalcAtFor*`/`func_800458D4`/`func_80045B08`: rename all or none, in one patch.
+- **Unused `UNK_TYPE`/`argN` parameters** (`Sched_Init`, `func_80095AA0`,
+  `Camera_AddQuake`, `OnePointCutscene_Noop`, `func_800C08AC`, `AudioLoad_AsyncLoad*`):
+  renaming to `unused` is harmless; *removing* one changes a signature that a pointer or
+  a prototype may fix — leave.
+- **Callback typedefs** `arg3_800FC868` etc. (`code_800FC620.c`): the *typedef* is
+  address-named — rename stream.
 
 ## 4. Fillers / padding — 11 789 census hits → 1 717 function-local dead declarations + ~1 300 layout-fixed members
 
-The census regex counts `pad*[` arrays (281), `unk_[0-9A-F]{2,4}` **accesses** (12 883, mostly `this->unk_XXX`),
-`UNK_TYPE` (27) — and misses every bare `s32 pad;`. Re-census, both halves:
+The census regex counts `pad*[` arrays (281), `unk_[0-9A-F]{2,4}` **accesses** (12 883,
+mostly `this->unk_XXX`), `UNK_TYPE` (27) — and misses every bare `s32 pad;`. Re-census,
+both halves:
 
 ```
 # (a) struct members named as fillers, headers + .c struct bodies
@@ -362,68 +399,83 @@ grep -rnE '^\s*(/\*[^*]*\*/\s*)?(char|u8|s8|u16|s16|u32|s32)\s+(unk_[0-9A-Fa-f]+
 grep -rnE '^\s+(UNUSED\s+)?(s8|u8|s16|u16|s32|u32|s64|u64|f32|char|Vec3f|Vec3s)\s+\**(pad|padding|unk_pad|filler)[A-Za-z_0-9]*(\[[^]]*\])*\s*;' --include=*.c soh/src/code soh/src/overlays soh/src/boot soh/src/libultra soh/src/buffers | wc -l   # 1762
 ```
 
-The 1 762 from (b) were then classified per enclosing function by `classify.py pads` (section 7), which checks
-whether the declared name occurs again inside the same function body:
+The 1 762 from (b) were then classified per enclosing function by `classify.py pads`
+(section 7), which checks whether the declared name occurs again inside the same
+function body:
 
 | bucket | count | verdict |
-|---|---|---|
+| -- | -- | -- |
 | function-local, name never referenced again | **1 717** (overlays 1 476, code 238, boot 3) | **DO** — delete the line |
 | function-local, flagged "referenced" | 37 | 20 are a *second* `s32 pad;` in a nested block of the same function (`game.c:183/194`, `z_lights.c:415/431`, `z_demo_6k.c:571/583`, `z_demo_gt.c:47/53, 1196/1203`, `z_en_xc.c:498/506, 678/685`, `z_fishing.c:5200/5761`, `z_player.c:11776/11906`, `z_boss_mo.c:2297/2390`) → **DO** both; **14 are real variables named `pad`** → **LEAVE** (list below); 3 in `ucode_disas.c` (`:447, :1127, :1312`) → CARE (the word `pad` also names RDP-command bitfields at `:260-316`, so grep cannot separate them; by reading, the three locals are unreferenced) |
 | struct members in `.c` struct bodies | 8 (`ucode_disas.c:260-316`, RDP command bitfields) + 31 (`/* 0x.. */` offset-commented `unk_XX` in overlay/actor structs) | **LEAVE** — layout |
 | struct members in headers | 1 242 lines (`include/z64.h` 58 arrays, `z64audio.h` 24, `z64save.h` 16, `z64player.h` 10, overlay `.h` ~60) | **LEAVE** |
 
-**The 14 locals named `pad` that ARE used** (deleting any breaks the build, so the gate would catch it, but a
-scripted "delete `s32 pad;`" must exclude them): `audio_seqplayer.c:1003 pad1` (`:1430-1432`, a script-read S16),
-`:1011 pad2` (`:1374-1376`); `z_camera.c:1270 f32 pad` (`:1285-1286`, an interpolation factor), `:2148 f32 pad2`
-(`:2235-2236`), `:3487 s32 pad` (`:3603-3606`, a triangular-number divisor), `:6027 s32 pad` (`:6205-6224`, a frame
-delta); `z_vr_box.c:157 u32 pad42C`, `:158 s32 pad428` (loop accumulators, 10 refs each); `z_boss_mo.c:488 f32 padEC`
-(`:1112`); `z_boss_sst.c:2811 s32 pad` (`:2859-2860`); `z_boss_va.c:3339 pad8C`, `:3342 pad78`, `:3343 pad74`
-(`:3365-3370`, sin/cos); `z_en_torch2.c:253 u32 pad54` (`:594-599`, a button-diff mask). These are *misnamed
-variables*, i.e. class-2 work (`pad` → `interpFactor`, `frameDelta`, `sinYaw`, `buttonDiff`…), not deletions.
+**The 14 locals named `pad` that ARE used** (deleting any breaks the build, so the gate
+would catch it, but a scripted "delete `s32 pad;`" must exclude them):
+`audio_seqplayer.c:1003 pad1` (`:1430-1432`, a script-read S16), `:1011 pad2`
+(`:1374-1376`); `z_camera.c:1270 f32 pad` (`:1285-1286`, an interpolation factor),
+`:2148 f32 pad2` (`:2235-2236`), `:3487 s32 pad` (`:3603-3606`, a triangular-number
+divisor), `:6027 s32 pad` (`:6205-6224`, a frame delta); `z_vr_box.c:157 u32 pad42C`,
+`:158 s32 pad428` (loop accumulators, 10 refs each); `z_boss_mo.c:488 f32 padEC`
+(`:1112`); `z_boss_sst.c:2811 s32 pad` (`:2859-2860`); `z_boss_va.c:3339 pad8C`,
+`:3342 pad78`, `:3343 pad74` (`:3365-3370`, sin/cos); `z_en_torch2.c:253 u32 pad54`
+(`:594-599`, a button-diff mask). These are *misnamed variables*, i.e. class-2 work
+(`pad` → `interpFactor`, `frameDelta`, `sinYaw`, `buttonDiff`…), not deletions.
 
-Shapes of the 1 717 (top): `s32 pad;` 1 167, `s32 pad[2];` 129, `s32 pad2;` 125, `s32 pad[3];` 47, `s32 pad1;` 46,
-`s16 pad;` 20, `s32 pad[4];` 17, `s32 pad3;` 14, `s32 pad1[3];` 12, `s16 pad2;` 11, `f32 pad;` 9, `u16 pad;` 7,
-`char pad[4];` 3, `char pad[0x1C];` 1 (`code_8006C510.c:4`), `Vec3f pad;` 2. Hot files: `z_demo_gt.c` 48,
-`code/z_camera.c` 47, `z_en_ru1.c` 33, `z_en_zl3.c` 31, `code/z_draw.c` 27, `z_en_xc.c` 27, `z_boss_mo.c` 22,
-`z_player.c` 22, `z_boss_ganon.c` 21, `z_en_nb.c` 20, `z_boss_ganon2.c` 18.
+Shapes of the 1 717 (top): `s32 pad;` 1 167, `s32 pad[2];` 129, `s32 pad2;` 125,
+`s32 pad[3];` 47, `s32 pad1;` 46, `s16 pad;` 20, `s32 pad[4];` 17, `s32 pad3;` 14,
+`s32 pad1[3];` 12, `s16 pad2;` 11, `f32 pad;` 9, `u16 pad;` 7, `char pad[4];` 3,
+`char pad[0x1C];` 1 (`code_8006C510.c:4`), `Vec3f pad;` 2. Hot files: `z_demo_gt.c` 48,
+`code/z_camera.c` 47, `z_en_ru1.c` 33, `z_en_zl3.c` 31, `code/z_draw.c` 27, `z_en_xc.c`
+27, `z_boss_mo.c` 22, `z_player.c` 22, `z_boss_ganon.c` 21, `z_en_nb.c` 20,
+`z_boss_ganon2.c` 18.
 
-Twenty read by hand (every 86th line of the worklist), all a bare declaration among other locals, none
-referenced: `PreRender.c:364`, `z_camera.c:652`, `z_en_item00.c:1341`, `z_bg_bowl_wall.c:77`, `z_bg_ingate.c:40`,
-`z_bg_mori_rakkatenjo.c:148`, `z_bg_vb_sima.c:36`, `z_boss_mo.c:484` (one of six `pad11C..pad108`), `z_demo_gj.c:1118`,
-`z_demo_sa.c:357`, `z_en_daiku.c:482` (the function's next line is a SoH `GameInteractor_Should` — the deletion does
-not touch it), `z_en_fish.c:322`, `z_en_heishi2.c:621`, `z_en_ko.c:1276`, `z_en_nwc.c:257`, `z_en_ru1.c:1025`,
-`z_en_test.c:1367`, `z_en_yukabyun.c:120`, `z_fishing.c:2936`, `z_oceff_wipe2.c:68`.
+Twenty read by hand (every 86th line of the worklist), all a bare declaration among
+other locals, none referenced: `PreRender.c:364`, `z_camera.c:652`,
+`z_en_item00.c:1341`, `z_bg_bowl_wall.c:77`, `z_bg_ingate.c:40`,
+`z_bg_mori_rakkatenjo.c:148`, `z_bg_vb_sima.c:36`, `z_boss_mo.c:484` (one of six
+`pad11C..pad108`), `z_demo_gj.c:1118`, `z_demo_sa.c:357`, `z_en_daiku.c:482` (the
+function's next line is a SoH `GameInteractor_Should` — the deletion does not touch it),
+`z_en_fish.c:322`, `z_en_heishi2.c:621`, `z_en_ko.c:1276`, `z_en_nwc.c:257`,
+`z_en_ru1.c:1025`, `z_en_test.c:1367`, `z_en_yukabyun.c:120`, `z_fishing.c:2936`,
+`z_oceff_wipe2.c:68`.
 
-Why the deletion is behaviour-preserving: an unreferenced automatic object has no observable effect; at `-O2`
-GCC never allocates it, so the frame, the spills and the `.s` are unchanged (SM64 proved this class IDENTICAL
-across ~250 sites). There is no stack-layout contract in a PC port and no `alloca`/inline-asm in these files.
+Why the deletion is behaviour-preserving: an unreferenced automatic object has no
+observable effect; at `-O2` GCC never allocates it, so the frame, the spills and the
+`.s` are unchanged (SM64 proved this class IDENTICAL across ~250 sites). There is no
+stack-layout contract in a PC port and no `alloca`/inline-asm in these files.
 
-Why the header/struct fillers must stay: `SaveManager.cpp:1343 memcpy(saveContext, &gSaveContext, sizeof(gSaveContext))`
-and `soh/Enhancements/savestates.cpp:445/463` copy `SaveContext` bytewise (the `z64save.h:305-334 char unk_XX[N]`
-fillers are inside the on-disk/in-savestate image); `savestates.cpp:426-447` also `memcpy`s the whole system heap,
-`AudioContext`, `gActiveSeqs`, `gGameInfo`, `sEffectContext` — every actor/effect/audio struct layout is
-savestate-visible via `sysHeapCopy`; `ucode_disas.c:260-316` fillers are RDP command bit positions; and `z64.h`/
-overlay-`.h` `/* 0x.. */ char unk_XX[N]` members carry the decomp's offset annotations that the `unk_names` rename
-stream indexes by. None of these is a patch target here.
+Why the header/struct fillers must stay:
+`SaveManager.cpp:1343 memcpy(saveContext, &gSaveContext, sizeof(gSaveContext))` and
+`soh/Enhancements/savestates.cpp:445/463` copy `SaveContext` bytewise (the
+`z64save.h:305-334 char unk_XX[N]` fillers are inside the on-disk/in-savestate image);
+`savestates.cpp:426-447` also `memcpy`s the whole system heap, `AudioContext`,
+`gActiveSeqs`, `gGameInfo`, `sEffectContext` — every actor/effect/audio struct layout is
+savestate-visible via `sysHeapCopy`; `ucode_disas.c:260-316` fillers are RDP command bit
+positions; and `z64.h`/ overlay-`.h` `/* 0x.. */ char unk_XX[N]` members carry the
+decomp's offset annotations that the `unk_names` rename stream indexes by. None of these
+is a patch target here.
 
 ### Look-alikes that are NOT safe (class 4)
 
-- The 14 real `pad` variables above; `ucode_disas.c` where `pad` is also a bitfield name.
-- `s32 pad;` **inside a struct body in a `.c`** (31 offset-commented lines; the classifier separates them by the
-  enclosing `typedef struct`/`struct {` span).
-- A filler whose *initialiser* has side effects — none found (all 1 717 are bare declarations; the 5 `Vec3f pad`
-  /`char pad[...]` have no initialiser).
-- Deleting a pad that is the **only** declaration line in a block leaves an empty `{ }` or a stranded blank —
-  cosmetic, but keep the file's hand style.
+- The 14 real `pad` variables above; `ucode_disas.c` where `pad` is also a bitfield
+  name.
+- `s32 pad;` **inside a struct body in a `.c`** (31 offset-commented lines; the
+  classifier separates them by the enclosing `typedef struct`/`struct {` span).
+- A filler whose *initialiser* has side effects — none found (all 1 717 are bare
+  declarations; the 5 `Vec3f pad` /`char pad[...]` have no initialiser).
+- Deleting a pad that is the **only** declaration line in a block leaves an empty `{ }`
+  or a stranded blank — cosmetic, but keep the file's hand style.
 
 ## 5. `UNUSED` and side-effecting dead locals — 1 census hit → 0 uses; 0 side-effecting dead locals found
 
-`UNUSED` is defined (`include/attributes.h:8 #define UNUSED __attribute__((unused))`; `include/macros.h:26` has it
-commented out) but **never used in `soh/src`** — the single census hit is a commented-out struct line,
+`UNUSED` is defined (`include/attributes.h:8 #define UNUSED __attribute__((unused))`;
+`include/macros.h:26` has it commented out) but **never used in `soh/src`** — the single
+census hit is a commented-out struct line,
 `ovl_En_Go2/z_en_go2.h:30 // /* 0x00 */ UNUSED`. What OoT uses instead:
 
 | idiom | count | where | verdict |
-|---|---|---|---|
+| -- | -- | -- | -- |
 | `s32 pad;` locals | 1 717 | §4 | DO (delete) |
 | `(void)x; // suppresses set but unused warning` | 4 | `code_800FC620.c:76 (void)relocCnt`, `z_camera.c:2775 (void)spB0`, `:3977`, `:5168 (void)sceneCamRot` | DO: delete the `(void)` line *with* the assignment and declaration it protects (`z_camera.c:2691/2774/2775`; `3975-3977`; `5166-5168`) — the assigned expressions (`*eye`, `BGCAM_ROT(sceneCamData)`) are pure reads |
 | locals literally named `unused`, `unusedN`, `unusedZeroVecN`, `zeroVec // unused` with a constant initialiser | ~20 | `z_kankyo.c:1647,1924-1925`, `z_effect_soft_sprite_old_init.c:656-657`, `z_boss_dodongo.c:783-784`, `z_boss_va.c:3217,3989`, `z_en_ba.c:484`, `z_en_fd.c:720-721`, `z_en_go.c:629-630`, `z_en_kz.c:405,431`, `z_en_insect.c:418`, `z_en_mb.c:1494`, `z_bg_breakwall.c:138`, `z_en_dha.c:193`, `z_en_niw.c:892`, … | DO (delete): constant aggregate initialisers, no side effects; the `static` ones (`z_en_insect.c:418`, `z_en_mb.c:1494`) are `.data` objects GCC already drops |
@@ -432,34 +484,47 @@ commented out) but **never used in `soh/src`** — the single census hit is a co
 | write-only locals filled by a pure out-param call | 2 | `z_camera.c:3662/3809 spB0`, `:6584/6610 sp64` (`OLib_Vec3fDiffToVecSphGeo(&x, …)` is a pure computation into `x`) | DO (delete call + declaration); **not** `Camera_Normal3:1989 sp8C` — `func_80046E20` has other side effects and needs a valid pointer |
 | a local initialised or assigned from a side-effecting call and never read (the SM64 `UNUSED f32 sp30 = random_float();` trap) | **0 found** | scanned by `classify.py deadinit` (declaration-with-initialiser never referenced again: 95 hits, all constant initialisers or SoH/port lines) and `classify.py deadassign` (declared, then only ever assigned from a call: 0 real hits — the 8 reported are `return x;` lines the regex mistook for declarations) | nothing to rewrite to a bare statement |
 
-Two candidates from reading that turn out to be **read**: `func_800F4010:4397 sp24 = func_800F3F84(arg2)` is read at
-`:4415`; `Camera_Special5:6639 temp_f0_2 = Rand_ZeroOne()` is read at `:6641-6642`. Keep both as they are (rename per §2).
+Two candidates from reading that turn out to be **read**:
+`func_800F4010:4397 sp24 = func_800F3F84(arg2)` is read at `:4415`;
+`Camera_Special5:6639 temp_f0_2 = Rand_ZeroOne()` is read at `:6641-6642`. Keep both as
+they are (rename per §2).
 
-Lines the scans flagged that are **SoH/port code — do not touch**: `z_map_mark.c:123 s32 Top_MC_Margin = CVarGetInteger(…)`,
-`z_kaleido_item.c:874 s16 Bottom_HUD_Margin = CVarGetInteger(…)`, `z_parameter.c:3942-3943, 4098, 4130, 6526`,
-`z_en_bom_chu.c:492 CVarGetColor24`, `z_en_mag.c:528 ResourceMgr_GetGameVersion`, `graph.c:470 uint64_t freq = GetFrequency()`
-(port `RunFrame`), the five `GetItemEntry getItemEntry = (GetItemEntry)GET_ITEM_NONE;` (a cast, not a call, and SoH).
+Lines the scans flagged that are **SoH/port code — do not touch**:
+`z_map_mark.c:123 s32 Top_MC_Margin = CVarGetInteger(…)`,
+`z_kaleido_item.c:874 s16 Bottom_HUD_Margin = CVarGetInteger(…)`,
+`z_parameter.c:3942-3943, 4098, 4130, 6526`, `z_en_bom_chu.c:492 CVarGetColor24`,
+`z_en_mag.c:528 ResourceMgr_GetGameVersion`,
+`graph.c:470 uint64_t freq = GetFrequency()` (port `RunFrame`), the five
+`GetItemEntry getItemEntry = (GetItemEntry)GET_ITEM_NONE;` (a cast, not a call, and
+SoH).
 
-Caveat on scope: both scans see one-line declarations/assignments only; a dead value produced by a multi-line
-statement or through a pointer would be missed. The §2 sample (48 functions, every slot's uses listed) found none.
+Caveat on scope: both scans see one-line declarations/assignments only; a dead value
+produced by a multi-line statement or through a pointer would be missed. The §2 sample
+(48 functions, every slot's uses listed) found none.
 
 ## 6. Recommended batch order for these classes
 
-1. **Function-local `pad` deletions, `code/` first (238), then `overlays/` (1 476)** — driven by
-   `data/filler_function_local_unreferenced.txt`, minus the 14 real variables and the 3 `ucode_disas.c` lines;
-   plus the 20 nested-scope duplicates. Expect IDENTICAL on every file. One patch per directory (or per 20 files).
-2. **The `unused`/`(void)`/dead-`temp_` deletions of §5** (~45 lines, ~30 files) — same argument, same gate.
-3. **`argN` → names in `code/`**, in file groups that share a `functions.h` edit: `z_actor.c` (knockback ×5, quake ×3,
-   track ×4, `Actor_ProjectPos`, `Actor_CullingVolumeTest`, `Actor_OfferTalk*` incl. the header mismatch),
-   `code_800EC960.c` (the seqId/fadeTimer/ioPort set), `audio_synthesis.c` (`bufIndex`, `dmem/size/addr`),
-   `z_camera.c` (`CalcAtFor*`, `CalcDefaultPitch`, `func_80046E20`), `z_lib.c`/`z_quake.c`/`z_horse.c`/`z_eff_ss_dead.c`.
-   Then the 30 overlay ones (only `func_80838940` has a header).
-4. **Rename the 14 real `pad` variables and the in-file-commented slots** (`z_en_jsjutan.c`, `z_eff_blure.c:728-734`) —
-   zero-judgement renames.
-5. **Stack-slot renames, `code/` effects/actor/audio files** (`z_eff_blure.c`, `z_eff_spark.c`, `z_actor.c`,
-   `z_player_lib.c`, `code_800F9280.c`) — mechanical; then the camera files with the two-meaning splits called out
-   above (each split is a separate hunk with its own explanation); then overlays boss-by-boss.
-6. **`register`**: skip (uncompiled), or a single argued patch if C++17-cleanliness of `libultra/` is wanted.
+1. **Function-local `pad` deletions, `code/` first (238), then `overlays/` (1 476)** —
+   driven by `data/filler_function_local_unreferenced.txt`, minus the 14 real variables
+   and the 3 `ucode_disas.c` lines; plus the 20 nested-scope duplicates. Expect
+   IDENTICAL on every file. One patch per directory (or per 20 files).
+2. **The `unused`/`(void)`/dead-`temp_` deletions of §5** (~45 lines, ~30 files) — same
+   argument, same gate.
+3. **`argN` → names in `code/`**, in file groups that share a `functions.h` edit:
+   `z_actor.c` (knockback ×5, quake ×3, track ×4, `Actor_ProjectPos`,
+   `Actor_CullingVolumeTest`, `Actor_OfferTalk*` incl. the header mismatch),
+   `code_800EC960.c` (the seqId/fadeTimer/ioPort set), `audio_synthesis.c` (`bufIndex`,
+   `dmem/size/addr`), `z_camera.c` (`CalcAtFor*`, `CalcDefaultPitch`, `func_80046E20`),
+   `z_lib.c`/`z_quake.c`/`z_horse.c`/`z_eff_ss_dead.c`. Then the 30 overlay ones (only
+   `func_80838940` has a header).
+4. **Rename the 14 real `pad` variables and the in-file-commented slots**
+   (`z_en_jsjutan.c`, `z_eff_blure.c:728-734`) — zero-judgement renames.
+5. **Stack-slot renames, `code/` effects/actor/audio files** (`z_eff_blure.c`,
+   `z_eff_spark.c`, `z_actor.c`, `z_player_lib.c`, `code_800F9280.c`) — mechanical; then
+   the camera files with the two-meaning splits called out above (each split is a
+   separate hunk with its own explanation); then overlays boss-by-boss.
+6. **`register`**: skip (uncompiled), or a single argued patch if C++17-cleanliness of
+   `libultra/` is wanted.
 
 ## 7. Exact commands and scripts used
 
@@ -490,12 +555,14 @@ grep -rn 'define UNUSED' soh/include                                  # attribut
 grep -rnE '^\s+\(void\)\s*[A-Za-z_]' --include=*.c soh/src/code soh/src/overlays soh/src/boot   # 7 (3 are freopen in main.c)
 ```
 
-`classify.py` (scratchpad, 230 lines; not saved in the repo — reproduce from this description): walks every
-`.c/.h` under the five census dirs; finds column-0 function definitions (`ret name(...) {` … `^}$`, wrapped
-signatures handled) and `typedef struct`/`struct {` spans; mode `pads` matches
-`^\s+(UNUSED\s+)?(static\s+)?(const\s+)?[type]\s+\**((pad|padding|unk_pad|filler)\w*)(\[...\])*\s*;` and counts
-whole-word occurrences of the name in the enclosing function body with `//` comments stripped (≤1 ⇒ unreferenced);
-mode `slots` counts declarations matching `^\s+[type]\s+\**(sp[0-9A-F]{1,3}|temp_\w+|phi_\w+|new_var\d*)\b\s*(\[..\])?\s*(=|;|,)`
-per function; modes `deadinit`/`deadassign` are described in §5. `funcslots.py FILE:FUNC …` prints, per slot-named
-variable in a function, its reference count, assignment count and up to N use lines — the evidence behind every row
-of §2a.
+`classify.py` (scratchpad, 230 lines; not saved in the repo — reproduce from this
+description): walks every `.c/.h` under the five census dirs; finds column-0 function
+definitions (`ret name(...) {` … `^}$`, wrapped signatures handled) and
+`typedef struct`/`struct {` spans; mode `pads` matches
+`^\s+(UNUSED\s+)?(static\s+)?(const\s+)?[type]\s+\**((pad|padding|unk_pad|filler)\w*)(\[...\])*\s*;`
+and counts whole-word occurrences of the name in the enclosing function body with `//`
+comments stripped (≤1 ⇒ unreferenced); mode `slots` counts declarations matching
+`^\s+[type]\s+\**(sp[0-9A-F]{1,3}|temp_\w+|phi_\w+|new_var\d*)\b\s*(\[..\])?\s*(=|;|,)`
+per function; modes `deadinit`/`deadassign` are described in §5.
+`funcslots.py FILE:FUNC …` prints, per slot-named variable in a function, its reference
+count, assignment count and up to N use lines — the evidence behind every row of §2a.

@@ -310,6 +310,11 @@ apps missing from the suite were added on 2026-10-08
 
 ## Rules
 
+- **Markdown is wrapped at 88 columns by mdformat** (`.mdformat.toml`). imps has no
+  repo-level `make format`, so before committing a Markdown change run
+  `bash tools/format-markdown.sh` from the root (`tools/install-mdformat.sh` installs
+  the pinned mdformat). Method: `tasks/reference/soft-line-length.md` in
+  github.com/billsix/runClaudeInContainer.
 - Scripts start with `cd "$(dirname "$0")"` and use only relative paths — runnable from
   anywhere, no hardcoded home/host paths.
 - Moving a pin is a deliberate act: after any pin bump, re-verify the patch series

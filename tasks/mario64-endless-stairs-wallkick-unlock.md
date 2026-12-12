@@ -3,7 +3,9 @@
 **Status:** proposed — **investigation DONE (step 1 complete, see Findings).** Feasible; exactly one small
 cheat-agnostic decomp edit + two event listeners. **No implementation until the maintainer (William Emerison Six <billsix@gmail.com>) reviews these findings,
 commits the updated task, and gives the go-ahead.**
+
 **CVar (proposed):** `CVAR_CHEAT("EndlessStairsWallKickUnlock")` — a checkbox.
+
 **Hard requirement:** implement via the port **EventSystem** — a listener gated on the CVar, **not**
 inline `CVarGetInteger` in the decomp. Model after the accepted `bills/highjump` / `bills/infiniteJump`
 branches (CVar check + event data mutation in `PortEnhancements.cpp`). See `wiki/EventSystem.md` and

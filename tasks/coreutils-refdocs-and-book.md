@@ -4,7 +4,9 @@
 <billsix@gmail.com> away; asked me to make the task + research). One of FOUR sibling documentation-only
 initiatives — see [ripgrep](ripgrep-refdocs-and-book.md) for the shared recipe + family decision,
 plus [dash](dash-refdocs-and-book.md), [Fossify](fossify-refdocs-and-book.md).
+
 **Priority:** 7
+
 **Difficulty:** 8 (breadth: ~107 utilities — the challenge is documenting PATTERNS + `uucore`, not 107 programs)
 
 ## BLUF

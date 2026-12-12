@@ -1,10 +1,15 @@
 # SM64 refdocs — Step 7: engine systems (collision, animation, scene graph, sound)
 
 **Status:** done — 2026-09-06 (scene-graph & animation L2+L1+L0; collision & sound L2+L0). Archived same day.
+
 **Priority:** 4
+
 **Difficulty:** 6
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** `mario64-graphics-refdocs-step-1-foundation.md`
+
 **Next:** `mario64-graphics-refdocs-step-8-sibling-games.md`
 
 ## BLUF

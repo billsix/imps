@@ -4,7 +4,9 @@
 AppImages are build-verified (Results table). Go-ahead 2026-10-26 (William Emerison Six
 <billsix@gmail.com>: "go ahead with your recommendations"). The streams were later reorganized under the
 `upstreamable-<slug>` convention (`tasks/archive/imps/2026/10/27/imps-upstreamable-stream-reorg.md`).
+
 **Priority:** 5 **Difficulty:** 6
+
 **Created:** 2026-10-24 (William Emerison Six <billsix@gmail.com>). Requested: "for all of the n64
 projects, make a patch that is intended to be upstreamed that looks at the CICD for making the linux
 appimage, and make a Dockerfile/Makefile (using the normal contract) that includes a 'make appimage'

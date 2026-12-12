@@ -3,7 +3,9 @@
 **Status:** done 2026-10-27 (staged; the maintainer committed the work, then squashes). Core work
 complete and gated; the Tier-2 doc sweep was split into its own task
 (`tasks/imps-tier2-stream-rename-doc-sweep.md`).
+
 **Priority:** 2
+
 **Difficulty:** 5
 
 ## BLUF

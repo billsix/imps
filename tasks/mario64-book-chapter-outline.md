@@ -4,8 +4,11 @@
 spine is the BLACK BOX; links open the white-box detail chapters (click for
 depth). (2) Granularity fine for now. (3) Ch9 (lighting) placement fine.
 Authoring in this order. ALL chapters + appendices DRAFTED 2026-09-06.
+
 **Priority:** 3
+
 **Difficulty:** 4
+
 **Part of:** `mario64-sphinx-book.md` (umbrella)
 
 ## BLUF

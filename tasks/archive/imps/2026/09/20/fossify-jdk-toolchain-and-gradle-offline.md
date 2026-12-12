@@ -5,7 +5,9 @@ pins — upstream rot, see Outcome). Go-ahead + implementation 2026-09-20. Raise
 (William Emerison Six <billsix@gmail.com>) as follow-up #1 to the Fossify Phase-A carrier
 ([fossify-refdocs-and-book.md](../../../../../fossify-refdocs-and-book.md)). Two questions the maintainer asked, answered
 below with the fix each implies.
+
 **Priority:** 5
+
 **Difficulty:** 6 (the Gradle offline-bake is the hard, heavy part)
 
 ## BLUF

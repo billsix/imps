@@ -19,7 +19,9 @@ builds offline) and [generalize-comment-only-gate.md](archive/imps/2026/09/20/ge
 2026-09-19. One of FOUR sibling documentation-only initiatives — see [ripgrep](ripgrep-refdocs-and-book.md)
 for the shared recipe + family decision, plus [coreutils](coreutils-refdocs-and-book.md),
 [dash](dash-refdocs-and-book.md).
+
 **Priority:** 7
+
 **Difficulty:** 8 (breadth — 17 apps — plus a mid-flight Compose/Views migration, so "current architecture"
 is a moving target per app; the strong shared `Commons` core is what makes it tractable)
 

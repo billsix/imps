@@ -1,7 +1,9 @@
 # Infinite wall kicks (cheat)
 
 **Status:** proposed — needs feasibility research (step 1).
+
 **CVar (proposed):** `CVAR_CHEAT("InfiniteWallKicks")` (checkbox).
+
 **Hard requirement:** implement via the port **EventSystem** — a listener gated on the CVar,
 **not** inline `CVarGetInteger` in decomp. See `wiki/EventSystem.md` and
 `tasks/reference/mario64/port-layer.md`.

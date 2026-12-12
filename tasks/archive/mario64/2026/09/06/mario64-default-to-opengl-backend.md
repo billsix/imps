@@ -1,7 +1,9 @@
 # SuperMario64: default run.sh to the OpenGL renderer
 
 **Status:** done — implemented + verified 2026-09-06; archived same day.
+
 **Priority:** 2
+
 **Difficulty:** 2
 
 ## BLUF

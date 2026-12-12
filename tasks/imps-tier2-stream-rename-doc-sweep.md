@@ -1,7 +1,9 @@
 # Tier-2 sweep: update historical docs for the upstreamable-<slug> stream rename
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 6
+
 **Difficulty:** 3
 
 ## BLUF

@@ -1,10 +1,15 @@
 # SM64 refdocs — Step 5: textures, sampling & alternate assets
 
 **Status:** done — 2026-09-06 (textures, sampling, HD assets; all L2+L0). Archived same day.
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** `mario64-graphics-refdocs-step-1-foundation.md`
+
 **Next:** `mario64-graphics-refdocs-step-6-appearance.md`
 
 ## BLUF

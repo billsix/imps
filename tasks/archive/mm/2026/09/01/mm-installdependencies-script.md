@@ -7,7 +7,9 @@ Fedora list is missing all four required audio libraries
 (ogg/vorbis/opus/opusfile; "Could NOT find Ogg/Opus" at configure).
 That doc gap is now patch 0002 of the series (Ubuntu lines fixed too),
 an upstream-submission candidate. Archived same day.
+
 **Priority:** 3
+
 **Difficulty:** 2
 
 ## BLUF

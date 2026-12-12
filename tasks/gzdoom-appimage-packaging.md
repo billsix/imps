@@ -4,7 +4,9 @@
 of `tasks/gzdoom-port-and-cli-wad-patch.md` at the maintainer's request ("make the appimage thing a separate
 task; keep the Dockerfile and Makefile for now"). Secondary/optional — the native host scripts (that task's
 Phase A2) are the main build path; this is a convenience distributable on top.
+
 **Priority:** 7
+
 **Difficulty:** 5 (GZDoom's build does not emit an AppImage — it needs an added packaging step)
 
 ## BLUF

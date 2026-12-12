@@ -1,8 +1,11 @@
 # Mario 64 book: prose review & coordination
 
 **Status:** proposed — the maintainer drives this (his book, his voice)
+
 **Priority:** 3
+
 **Difficulty:** 5
+
 **Part of:** `mario64-sphinx-book.md` (umbrella)
 
 ## BLUF

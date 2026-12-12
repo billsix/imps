@@ -22,8 +22,10 @@ unattended, with authorisation to commit in the `Shipwright` checkout and export
 version control all of these patches, so I will lose nothing"). Decisions taken at start (the
 maintainer's answers, 2026-09-22): codegen-identical-only first cut (as SM64); rewrites that
 change codegen go to an explained-diff task; the rewrites apply FIRST, the renames on top.
+
 **Priority:** 4 · **Difficulty:** 8 (the rewrites are the same job as SM64's; the 488 rename
 patches sitting on top are what makes this hard) · **Project key:** ocarina
+
 **Started:** 2026-09-08 as a `proposed` stub (goal 3 of the rename effort); rewritten 2026-09-22
 into the working task, modelled on `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`.
 

@@ -4,7 +4,9 @@
 installdependencies.sh then full configure + GeneratePortO2R + complete
 build, all green on the first run (no package gaps — Lighthouse's doc
 list was already complete). Archived same day.
+
 **Priority:** 3
+
 **Difficulty:** 2
 
 ## BLUF

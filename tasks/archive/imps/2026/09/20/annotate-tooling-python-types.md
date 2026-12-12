@@ -5,7 +5,9 @@ sibling's follow-on). `tools/squash_series.py` annotated generously (globals + l
 `ruff check` + `ty check` clean; behavior preserved. Requested 2026-09-19 ("add python types to
 everything, global variables, local variables, etc" for all impo + imps tools). Archived.
 Sibling in impo: `impo/tasks/annotate-tooling-python-types.md` (that repo's larger tool set — DONE too).
+
 **Priority:** 6
+
 **Difficulty:** 2 (imps has a single maintainer-owned Python tool)
 
 ## BLUF

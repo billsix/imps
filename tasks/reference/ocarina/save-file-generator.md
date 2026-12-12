@@ -80,6 +80,7 @@ and it is asymmetric:
 
 **Trap 1:** writing eventChkInf bits for Spirit/Shadow looks symmetric
 and silently produces a broken save (count stays 6, blue warps re-fire).
+
 **Trap 2:** the flag and the reward are independent — always pair the
 beaten flag with the `questItems` bit (medallions bits 0-5, stones bits
 18-20), or the Door of Time / rainbow bridge never open. Boss-room

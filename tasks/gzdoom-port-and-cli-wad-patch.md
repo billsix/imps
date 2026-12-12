@@ -13,7 +13,9 @@
 - **Remaining:** Phase B's later chapters (resource/`.pk3`, ZScript, sound, CLI flags), and **Phase C** (the
   CLI-WAD picker fix). The optional AppImage packaging is split to
   `tasks/gzdoom-appimage-packaging.md`.
+
 **Priority:** 5
+
 **Difficulty:** 6 (a real C++ build with deps; the patch needs reading GZDoom's IWAD-selection code)
 
 ## BLUF

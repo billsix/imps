@@ -1,10 +1,13 @@
 # OcarinaOfTime: the naming tail of `standard-c` — stack-slot locals, `argN`, per-actor `params` macros
 
 **Status:** proposed — needs go-ahead (scaffolded 2026-09-23 when the first cut was archived)
+
 **Priority:** 6 · **Difficulty:** 6 (three naming jobs; each rename is gate-identical by
 construction, but the OoT rename stream sits ON TOP of `standard-c`, so every batch here must be
 followed by a re-cut of `personal` — `tasks/reference/imps/recutting-a-stream-under-a-new-base.md`)
+
 **Project key:** ocarina
+
 **Depends on:** the archived `tasks/archive/ocarina/2026/09/23/ocarina-de-disassemble-ugly-c.md`;
 `tasks/ocarina-review-recut-rename-patches.md` (the maintainer should accept the first re-cut before
 a second one lands on top of it).

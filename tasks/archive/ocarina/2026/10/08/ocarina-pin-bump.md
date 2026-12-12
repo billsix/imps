@@ -2,8 +2,11 @@
 
 **Status:** DONE 2026-10-08 — both streams replayed onto the `9.3.0` pin (`ecd889c2`), all gates green,
 maintainer built and play-tested on the host ("builds and plays"), archived.
+
 **Priority:** 5 · **Difficulty:** 9 (the largest series in imps; the rename stream had to be re-cut).
+
 **Created:** 2026-10-08 (William Emerison Six <billsix@gmail.com>: "yes, write it as a todo").
+
 **Part of:** `tasks/imps-check-upstreams-and-rebase-patches.md` (the 2026-10-07 upstream sweep).
 
 ## BLUF

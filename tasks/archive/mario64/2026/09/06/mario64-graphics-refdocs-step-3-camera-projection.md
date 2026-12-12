@@ -1,10 +1,15 @@
 # SM64 refdocs — Step 3: camera, projection & curves
 
 **Status:** done — 2026-09-06 (camera L2+L1+L0, FOV L2+L0, curves L2+L0). Archived same day.
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** `mario64-graphics-refdocs-step-1-foundation.md`
+
 **Next:** `mario64-graphics-refdocs-step-4-pipeline-shaders.md`
 
 ## BLUF

@@ -6,7 +6,9 @@ installdependencies.sh then a full out-of-tree configure + GenerateSohOtr
 the package list is INLINED (works before first fetch), citing
 linux-build-deps/dnf.txt + BUILDING.md at the pin; python3 added on top
 for the asset extractor. Archived same day.
+
 **Priority:** 3
+
 **Difficulty:** 2
 
 ## BLUF

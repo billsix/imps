@@ -1,7 +1,9 @@
 # BanjoKazooie: graphics/math reference-doc set (umbrella)
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 7
+
 **Difficulty:** 7
 
 ## BLUF

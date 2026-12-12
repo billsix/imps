@@ -15,7 +15,9 @@ UNBLOCKED** — ready to start on the maintainer's go-ahead. Scoped
 autonomously 2026-09-19. One of FOUR sibling documentation-only initiatives — see
 [ripgrep](ripgrep-refdocs-and-book.md) for the shared recipe + family decision, plus
 [coreutils](coreutils-refdocs-and-book.md), [Fossify](fossify-refdocs-and-book.md).
+
 **Priority:** 7
+
 **Difficulty:** 8 (small LOC but dense: terse old-school C, heavy global state, `longjmp` errors, a custom
 stack allocator, and build-time code generation)
 

@@ -2,9 +2,13 @@
 
 **Status:** done — 2026-09-06 (template, map, absent-topics, two docs
 re-anchored, family contract recorded). Archived same day.
+
 **Priority:** 2
+
 **Difficulty:** 3
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Next:** `mario64-graphics-refdocs-step-2-math-transforms.md`
 
 ## BLUF

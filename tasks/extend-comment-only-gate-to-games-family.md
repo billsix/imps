@@ -2,7 +2,9 @@
 
 **Status:** proposed — needs go-ahead. Filed 2026-09-20 (William Emerison Six <billsix@gmail.com>) — a gap
 surfaced landing the GZDoom `book/` stream: the shared gate can't *discover* the new `games/` family.
+
 **Priority:** 6
+
 **Difficulty:** 3
 
 ## BLUF

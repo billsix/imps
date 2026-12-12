@@ -3,7 +3,9 @@
 **Status:** IN PROGRESS — decisions made 2026-09-06 (see below); the book is scaffolded at `n64/SuperMario64/book/` (HTML, EPUB, and PDF all build
 clean on the host; the container build is not yet verified). A large multi-phase initiative that will
 spawn many child tasks over time.
+
 **Priority:** 3
+
 **Difficulty:** 9
 
 ## BLUF

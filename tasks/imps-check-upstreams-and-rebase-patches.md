@@ -1,8 +1,11 @@
 # imps — check upstreams for updates and rebase our patch series onto them
 
 **Status:** standing log of the upstream sweeps. Sweep three (2026-11-26) is done: every project was bumped and clean-built that day, SuperMario64 in its own task. Its account is the last section. Sweeps one and two (2026-10-07/08, 2026-10-19/20) are logged above it as they were written.
+
 **Priority:** 5
+
 **Difficulty:** 6 (the N64 decomp ports carry most of it; a HarbourMasters bump can be a large refactor, not line drift)
+
 **Created:** 2026-10-07 (William Emerison Six <billsix@gmail.com>: "look to see for updates to upstream sources, see what's changed, and see if we can rebase our local patches on top. … some of the projects may have taken part of my github pull requests … use your discretion")
 
 ## BLUF

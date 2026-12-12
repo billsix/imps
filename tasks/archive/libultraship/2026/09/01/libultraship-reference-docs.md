@@ -5,7 +5,9 @@ tags + 5 consumer pins, per-iteration commits authorized for the
 2026-09-01 work session). The standing protocol + iteration log were
 harvested to `tasks/reference/libultraship/crawl.md`, which is what a
 future pin bump reopens. Archived same day.
+
 **Priority:** 3
+
 **Difficulty:** 8
 
 ## BLUF

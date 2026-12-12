@@ -1,6 +1,7 @@
 # Decomp: name the un-named functions & de-disassemble the ugly C
 
 **Status:** proposed — ongoing/long-running; done in batches (one `code_*` file / cluster at a time).
+
 **Workflow:** Claude edits; **the maintainer builds + runs** (needed to capture runtime logs *and* to verify
 behavior is unchanged). Shipwright's build is heavy — batch small so each verify is worth it.
 **Priority (William Emerison Six <billsix@gmail.com>, 2026-07-31): renaming files and functions is MORE important than de-obfuscating the

@@ -3,10 +3,15 @@
 **Status:** done — 2026-09-06. Four topics: vectors (L2+L0), matrices
 (L2+L1+L0), transformations (L2+L0), rotation showpiece (L2+L1+L0).
 Archived same day.
+
 **Priority:** 4
+
 **Difficulty:** 4
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** `mario64-graphics-refdocs-step-1-foundation.md` (do not start until step 1 lands — needs the template)
+
 **Next:** `mario64-graphics-refdocs-step-3-camera-projection.md`
 
 ## BLUF

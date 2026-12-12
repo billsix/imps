@@ -4,6 +4,7 @@
 <billsix@gmail.com>; pristine build executed 2026-09-21; ROM-import unit and first patch series
 2026-09-22 (overnight); **host-verified 2026-09-22** by the maintainer: "building and using run.sh
 works as is now". Durable knowledge lives in the reference docs (below); this is the work record.
+
 **Priority:** 5 · **Difficulty:** 6 · **Project key:** papermario (`n64/PaperMario/`)
 
 ## BLUF

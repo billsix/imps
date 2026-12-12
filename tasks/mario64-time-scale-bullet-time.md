@@ -1,8 +1,10 @@
 # Bullet time — time-scale slider (cheat)
 
 **Status:** proposed — needs feasibility research (step 1).
+
 **CVar (proposed):** `CVAR_CHEAT("BulletTime")` — a time-scale **slider**
 (`WIDGET_CVAR_SLIDER_FLOAT`, e.g. 0.1–1.0) applied to objects/enemies only.
+
 **Hard requirement:** implement via the port **EventSystem** — a listener gated on the CVar,
 **not** inline `CVarGetInteger` in decomp. See `wiki/EventSystem.md` and
 `tasks/reference/mario64/port-layer.md`.

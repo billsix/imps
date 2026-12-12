@@ -1,8 +1,11 @@
 # OcarinaOfTime: real bugs the assembly-isms survey found (not cleanups — separate fixes)
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 4 · **Difficulty:** 3
+
 **Project key:** ocarina
+
 **Found by:** the 2026-09-22 survey (`tasks/adhoc/ocarina-assembly-isms/reports/booleans-comments-whole-functions.md`,
 "Out of scope but found", and `raw-memory-and-numeric.md` §3). None of these is a decomp
 artefact to rewrite; each is live behaviour in the port and belongs in its own

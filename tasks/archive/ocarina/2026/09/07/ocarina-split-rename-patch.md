@@ -2,8 +2,11 @@
 
 **Status:** DONE — implemented and proven equivalent 2026-09-07; archived the same day.
 An on-host rebuild remains available as optional confirmation, not a gate.
+
 **Priority:** 3
+
 **Difficulty:** 6
+
 **Started:** 2026-09-07
 
 ## BLUF

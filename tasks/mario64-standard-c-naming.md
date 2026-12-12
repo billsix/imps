@@ -2,9 +2,12 @@
 
 **Status:** proposed — needs go-ahead (scaffolded 2026-09-23 when the first cut was archived, so
 the recommendation is not stranded)
+
 **Priority:** 6 · **Difficulty:** 4 (renames are compiler-checked and gate-identical by construction;
 the work is reading each function to pick the name)
+
 **Project key:** mario64
+
 **Depends on:** the archived `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`
 (batch 9 did the oracle-backed subset); stream `n64/SuperMario64/patches/standard-c/`.
 

@@ -1,8 +1,11 @@
 # Port PortableGL into imps, with every demo easy to build in debug and release
 
 **Status:** proposed — needs go-ahead (filed 2026-11-22 at the request of William Emerison Six <billsix@gmail.com>)
+
 **Priority:** 5
+
 **Difficulty:** 3 (no patches needed to start; the work is the carrier scripts and a build-everything target)
+
 **Created:** 2026-11-22
 
 ## BLUF

@@ -3,9 +3,12 @@
 **Status:** proposed — needs go-ahead (William Emerison Six <billsix@gmail.com> asked 2026-09-22
 for the deliberate omissions to be their own task; the go-ahead here is per item or per group,
 after the identical set has been reviewed and played)
+
 **Priority:** 5 · **Difficulty:** 5 (each item is small; the cost is that none can be proven by
 the gate, so every one needs the maintainer's in-game oracle)
+
 **Project key:** mario64
+
 **Depends on:** `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md` (its Phase B.11 — this task is that
 list, promoted); stream and tools there.
 

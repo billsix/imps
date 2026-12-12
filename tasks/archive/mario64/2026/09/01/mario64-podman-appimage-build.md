@@ -24,7 +24,9 @@ details in
 cmake (CMP0159 needs >= 3.30, noble ships 3.28) and the noble
 shaderc/spirv-tools ABI skew solved with a libshaderc_shared.so compat
 symlink.
+
 **Priority:** 4
+
 **Difficulty:** 4
 
 ## BLUF

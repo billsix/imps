@@ -2,9 +2,12 @@
 
 **Status:** proposed — needs go-ahead; **deliberately not started** (William Emerison Six
 <billsix@gmail.com>, 2026-09-22: "make a task to file those upstream, but we won't do it yet").
+
 **Priority:** 6
+
 **Difficulty:** 3 (the code is done and proven; the work is forks, rebases onto upstream tips,
 their formatting/CI, and writing the PRs well)
+
 **Project key:** papermario
 
 ## BLUF

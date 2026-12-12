@@ -2,8 +2,11 @@
 
 **Status:** proposed — deferred by the maintainer 2026-09-07 ("hold off for now"),
 to be done at a quiet point rather than mid-batch. Not blocking anything.
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Created:** 2026-09-07
 
 ## BLUF

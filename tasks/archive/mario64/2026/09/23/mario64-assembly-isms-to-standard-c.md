@@ -18,6 +18,7 @@ one codegen-identical**, full series replays, both gates green. **Left open, for
 "Phase B done" in the Progress log), (b) the ~470 remaining stack-slot locals (a naming job, tool
 ready), (c) the two open questions. Checkout branch `imps-standard-c` = the stream's commits at
 the bare pin; see "Progress log".
+
 **Priority:** 4 · **Difficulty:** 6 (the rewrites are small; proving each one and keeping three
 other streams applying on top is the work) · **Project key:** mario64
 

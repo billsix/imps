@@ -6,7 +6,9 @@ were found and fixed on the way (Vulkan-backend hang on RADV → OpenGL
 forced in config; libtcc.so rpath → LD_LIBRARY_PATH in run.sh) — both
 recorded in SuperMario64/CLAUDE.md. A 4th patch (libshaderc-devel doc
 fix) joined the series post-creation. Archived same day.
+
 **Priority:** 3
+
 **Difficulty:** 6
 
 ## BLUF

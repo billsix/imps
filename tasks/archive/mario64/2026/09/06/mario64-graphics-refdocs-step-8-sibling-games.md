@@ -1,10 +1,15 @@
 # SM64 refdocs — Step 8: scaffold sibling-game reference-doc tasks
 
 **Status:** done — 2026-09-06 (three sibling umbrellas: ocarina/mm/banjo). Archived same day.
+
 **Priority:** 7
+
 **Difficulty:** 3
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** the mario64 doc set (steps 2-7) proving the template
+
 **Next:** `mario64-graphics-refdocs-step-9-lod-doc-capability.md`
 
 ## BLUF

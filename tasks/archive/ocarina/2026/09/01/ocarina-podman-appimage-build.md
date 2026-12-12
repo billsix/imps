@@ -12,7 +12,9 @@ into the source tree — checked). Outcome details in
 `OcarinaOfTime/CLAUDE.md` ("Podman build") incl. three
 runner-pre-provides gaps found: Kitware cmake (jammy 3.22 < 3.26),
 python3, imagemagick (configure-time AppImage icon).
+
 **Priority:** 4
+
 **Difficulty:** 4
 
 ## BLUF

@@ -1,10 +1,15 @@
 # SM64 refdocs — Step 4: pipeline, shaders & surface shading
 
 **Status:** done — 2026-09-06 (pipeline L2+L1+L0, shaders L2+L1+L0, combiner L2+L0). Archived same day.
+
 **Priority:** 4
+
 **Difficulty:** 6
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** `mario64-graphics-refdocs-step-1-foundation.md` (needs the re-anchored LUS docs)
+
 **Next:** `mario64-graphics-refdocs-step-5-textures-assets.md`
 
 ## BLUF

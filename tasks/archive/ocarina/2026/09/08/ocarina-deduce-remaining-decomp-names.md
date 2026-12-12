@@ -11,8 +11,11 @@ address-named symbols left in the tree are the four in the declared exclusions
 one-rename commits into **488 commits, one per definition file**, proven
 content-neutral (identical tree SHA to the pre-squash tip). The task is
 complete pending the maintainer's review.
+
 **Priority:** 5
+
 **Difficulty:** 8
+
 **Started:** 2026-09-07
 
 ## BLUF

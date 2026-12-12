@@ -1,10 +1,15 @@
 # SM64 refdocs — Step 6: appearance (lighting, transparency, skybox, water, paintings)
 
 **Status:** done — 2026-09-06 (lighting L2+L1+L0; transparency/skybox/water/paintings L2+L0). Archived same day.
+
 **Priority:** 3
+
 **Difficulty:** 6
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** `mario64-graphics-refdocs-step-1-foundation.md` (and reads step 4's combiner doc)
+
 **Next:** `mario64-graphics-refdocs-step-7-engine-systems.md`
 
 ## BLUF

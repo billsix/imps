@@ -1,7 +1,9 @@
 # Follow-up: have the upstream `make appimage` generate the port o2r itself (not accept a CI-supplied one)
 
 **Status:** proposed — needs go-ahead (follow-up to `tasks/archive/imps/2026/10/27/n64-upstreamable-appimage-make-target.md`)
+
 **Priority:** 7 **Difficulty:** 5
+
 **Created:** 2026-10-26 (William Emerison Six <billsix@gmail.com>, decision during the appimage-make-target
 work: "accept the CI-supplied [o2r] for now, make a follow up task to generate it itself").
 

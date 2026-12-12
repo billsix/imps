@@ -1,11 +1,16 @@
 # SM64 refdocs — Step 7b: doc-region patch pass (both lanes)
 
 **Status:** carried into the Sphinx-book effort (`tasks/mario64-sphinx-book.md`) — the 39-region worklist below is the seed; doc-region markers get added per-chapter as `literalinclude` needs them, in the two-lane patch model. Setup (signing off both lanes, no cheat overlap, bare-pin checkout) was done 2026-09-06. Archived same day.
+
 **Priority:** 5
+
 **Difficulty:** 5
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** the content docs (steps 2-7) — their "Candidate doc-region
 spans" sections are this pass's worklist.
+
 **Next:** `mario64-graphics-refdocs-step-8-sibling-games.md`
 
 ## BLUF

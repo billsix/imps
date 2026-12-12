@@ -15,7 +15,9 @@ UNBLOCKED** — ready to start on the maintainer's go-ahead. Scoped
 autonomously 2026-09-19. One of FOUR sibling "documentation-only" initiatives — see
 [dash](dash-refdocs-and-book.md), [coreutils](coreutils-refdocs-and-book.md),
 [Fossify](fossify-refdocs-and-book.md).
+
 **Priority:** 7 (proposed; large initiative, not do-first)
+
 **Difficulty:** 7 (the codebase is the *easiest* of the four to document; the effort is breadth of prose)
 
 ## BLUF

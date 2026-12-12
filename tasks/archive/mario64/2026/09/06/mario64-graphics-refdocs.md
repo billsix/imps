@@ -5,7 +5,9 @@
 where warranted, L2 anchored mechanism), each compared to the maintainer's
 courses. Steps 1-9 completed; step 7b (doc-region markers) was prepped and
 handed to the Sphinx-book effort. Archived 2026-09-06.
+
 **Priority:** 2
+
 **Difficulty:** 7
 
 ## BLUF

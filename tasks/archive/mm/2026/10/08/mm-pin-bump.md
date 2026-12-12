@@ -3,9 +3,13 @@
 **Status:** DONE 2026-10-08 — series replayed onto `e8757c14`, `check_patches_apply` green, derived
 artifacts re-verified, pin + patch + docs committed; maintainer built and play-tested (after a clean
 rebuild — see below). Archived.
+
 **Priority:** 5
+
 **Difficulty:** 5 (2 patches, but the audio-crash fix collides with reworked upstream code)
+
 **Created:** 2026-10-08 (William Emerison Six <billsix@gmail.com>: "yes, write it as a todo")
+
 **Part of:** `tasks/imps-check-upstreams-and-rebase-patches.md` (the 2026-10-07 upstream sweep).
 
 ## BLUF

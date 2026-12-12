@@ -1,8 +1,10 @@
 # One-Hit KO (cheat)
 
 **Status:** proposed — needs feasibility research (step 1).
+
 **CVar (proposed):** `CVAR_CHEAT("OneHitKO")` — checkbox. Menu label: "One-Hit KO" (a.k.a. "Fragile
 Mario").
+
 **Hard requirement:** implement via the port **EventSystem** — a listener gated on the CVar,
 **not** inline `CVarGetInteger` in decomp. See `wiki/EventSystem.md` and
 `tasks/reference/mario64/port-layer.md`.

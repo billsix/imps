@@ -3,7 +3,9 @@
 **Status:** done — verified 2026-09-01 (nested image/build/appimage in
 the sandbox; the maintainer confirmed `make run` works on the host,
 closing the "runnable" gate). Archived same day.
+
 **Priority:** 4
+
 **Difficulty:** 4
 
 ## BLUF

@@ -9,7 +9,9 @@ Xvfb-and-screenshots run in the sandbox) verifies nothing new. Archived
 for the record so the idea is not re-proposed from scratch; if a
 sandbox-run harness is ever wanted, this doc still holds the recipe
 (ROM-symlink ExtractAssets path, Xvfb/pixel-judging steps).
+
 **Priority:** 3
+
 **Difficulty:** 4
 
 ## BLUF

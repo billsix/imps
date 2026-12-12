@@ -1,9 +1,13 @@
 # SM64 refdocs — Step 9: codify the multi-level-of-detail doc capability
 
 **Status:** done — 2026-09-06 (capability task staged in runClaudeInContainer + runCrushInContainer). Archived same day.
+
 **Priority:** 8
+
 **Difficulty:** 4
+
 **Part of:** `mario64-graphics-refdocs.md` (umbrella)
+
 **Depends on:** the mario64 doc set proving the L0-L3 structure (do this LAST, once the pattern is stable)
 
 ## BLUF

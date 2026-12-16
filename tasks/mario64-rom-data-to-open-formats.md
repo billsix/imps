@@ -1,6 +1,6 @@
 # SuperMario64: separate the engine from the ROM's data (open formats and Lua)
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress — decisions made by the agent, 2026-12-16
 
 **Priority:** 8 (exploratory, no deadline)
 
@@ -53,11 +53,39 @@ is committed. No extracted asset is ever committed.
 - **Related:** `tasks/mario64-actions-to-lua.md` (moving behavior code to Lua) is the
   code-side twin of this data-side task.
 
-## Open questions
+## Decisions
 
-1. What is the pilot: which model, which level data, which format?
-2. Convert from the ROM (through Torch) or from `sm64.o2r`?
-3. Which runtime loads the open formats: a converter back to `.o2r` at build time, or
-   new loaders in libultraship?
-4. Lua for level data: which Lua, and who runs it?
-5. Where do the converters live: an imps tool, or a patch stream?
+Made by the agent at the maintainer's direction (William Emerison Six
+<billsix@gmail.com>, 2026-12-16: "ask yourself the open questions, answer them using
+your discretion, and commit the decision and why in the task"). The maintainer will
+review them in this task and correct any.
+
+1. **The pilot is two round trips, each proven exact:**
+   - **A model to glTF and back.** Read one actor's vertex, display-list and texture
+     resources from `sm64.o2r`, write glTF 2.0 with the texture as PNG, read the glTF
+     back, and show the geometry and texels match the source resources exactly.
+   - **One level's object placement to Lua and back.** Turn the object and warp macros
+     of `Ghostship/levels/bob/script.c` into a Lua table, generate the C back from the
+     Lua, and show the result is byte-identical to the original file. Exact round trips
+     are the test that the game would still play the same, without needing to play it.
+2. **Convert from `sm64.o2r`, not the ROM.** It is what the game loads, it is already on
+   disk, and the sandbox has no ROM.
+3. **The converters run at build time and write back the formats the game already
+   reads** (`.o2r` resources and C). The engine does not change in this task; runtime
+   loaders for open formats are the later step this task's map describes.
+4. **Lua is a data format here**, read by a build-time generator with Fedora's `lua`
+   (5.4). Running Lua inside the game is the twin task
+   `tasks/mario64-actions-to-lua.md`.
+5. **The converters live in `n64/SuperMario64/tools/`**: they are the maintainer's own
+   code and read the extracted data, so they belong to the project folder, not to an
+   upstream patch stream.
+
+The map of every kind of data and where it could go is
+`tasks/reference/mario64/data-to-open-formats.md`.
+
+## Plan
+
+1. Survey the resource types in `sm64.o2r` and the data still in C; write the map.
+2. Write the glTF exporter and its round-trip check; run them on one actor.
+3. Write the Lua exporter and C generator for level scripts; run them on `bob`.
+4. Record the results, and what full separation would take, in the map.

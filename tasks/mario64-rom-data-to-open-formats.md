@@ -1,12 +1,8 @@
 # SuperMario64: separate the engine from the ROM's data (open formats and Lua)
 
-**Status:** in progress — decisions made by the agent, 2026-12-16
-
-**Priority:** 8 (exploratory, no deadline)
-
-**Difficulty:** 9
-
-**Created:** 2026-12-16 (William Emerison Six <billsix@gmail.com>)
+**Done:** 2026-12-16. Requested and authorized by William Emerison Six
+<billsix@gmail.com>; the open questions were decided by the agent at the maintainer's
+direction, and he will review the decisions here.
 
 ## What was asked
 
@@ -18,74 +14,58 @@
 > be violating any copyright, we would be doing this to make sure it works, and then
 > extract out a game engine from it, usable by custom assets.
 
-## BLUF
+## Outcome
 
-Ghostship already splits the game in two. The C code is the decomp. Data comes from the
-player's ROM: Torch extracts it into `sm64.o2r`, an archive of resources in
-libultraship's binary formats. This task asks how far the data can move into open
-formats (glTF for models, PNG for textures, Lua for level and object data), with the
-game still playing the same, so that the engine can run custom assets. Done means a
-written map of every kind of data and where it could go, plus a working pilot that
-proves the round trip on real data.
+The answer is yes for the data, and the pilot proved it on the maintainer's own
+`runDir/sm64.o2r` without changing the game. The map of every resource type, the binary
+layouts, the pilot's coverage and the road to an engine that runs custom assets are in
+`tasks/reference/mario64/data-to-open-formats.md`.
 
-**Copyright boundary:** data extracted from the maintainer's ROM stays on the
-maintainer's machine, as `sm64.o2r` does now. Only code (converters, loaders, patches)
-is committed. No extracted asset is ever committed.
+- **Models:** 3,504 of the archive's 3,737 display lists round-trip exactly through glTF
+  2.0 + PNG. The rest were 173 using texture types the pilot does not decode, 45 that
+  draw with vertex slots a parent list loads, and 15 not yet traced.
+- **Level scripts:** all 33 `Ghostship/levels/*/script.c` files round-trip through Lua
+  token-identically (1,220 object and warp lines).
+- Nothing extracted from the ROM was committed; the outputs were written to a scratch
+  directory and deleted.
 
-## Context
+The converters, in `n64/SuperMario64/tools/`:
 
-- **Read first:** `tasks/reference/mario64/asset-pipeline.md` (ROM → `.o2r` → runtime),
-  `hardcoded-vs-data-driven.md` (what is data, what is C),
-  `scene-graph-and-data-structures.md` (geo layouts), `object-and-behavior-system.md`,
-  `alternate-and-hd-assets.md` (the `alt/` override path) and
-  `extracting-behaviors-to-scripts.md` (the port's scripting is libtcc C, not Lua).
-- **What is where (pin `aefb89b8`, checked 2026-12-16):**
-  - `n64/SuperMario64/runDir/sm64.o2r` holds 17,441 resources, extracted from the
-    maintainer's ROM: display lists, vertices, textures, lights, animations, collision,
-    sound, text, skyboxes. The largest groups are levels (castle inside: 1,480) and
-    `actors/mario` (456).
-  - Level scripts (object placement, warps, areas) are C: `Ghostship/levels/*/script.c`,
-    35 files.
-  - Behavior scripts and Mario's actions are C: `src/game/`.
-  - Torch (`Ghostship/Torch/`) has a `modding export` mode that writes files such as
-    PNG, and needs the ROM itself. There is no ROM in the sandbox, only the extracted
-    archive.
-- **Related:** `tasks/mario64-actions-to-lua.md` (moving behavior code to Lua) is the
-  code-side twin of this data-side task.
+- `o2r_survey.py`: counts the archive's resources by type and folder, printing no
+  contents.
+- `o2r_gltf.py`: `export` writes one display list as glTF + PNG; `check` rebuilds the
+  vertex payloads, texels and triangles from the glTF and compares them with the
+  archive.
+- `levelscript_to_lua.py`: `export` writes a level's `script.c` as Lua; `check` compares
+  two C files token by token.
+- `levelscript_to_c.lua`: writes the C back from the Lua file.
 
 ## Decisions
 
 Made by the agent at the maintainer's direction (William Emerison Six
 <billsix@gmail.com>, 2026-12-16: "ask yourself the open questions, answer them using
-your discretion, and commit the decision and why in the task"). The maintainer will
-review them in this task and correct any.
+your discretion, and commit the decision and why in the task").
 
-1. **The pilot is two round trips, each proven exact:**
-   - **A model to glTF and back.** Read one actor's vertex, display-list and texture
-     resources from `sm64.o2r`, write glTF 2.0 with the texture as PNG, read the glTF
-     back, and show the geometry and texels match the source resources exactly.
-   - **One level's object placement to Lua and back.** Turn the object and warp macros
-     of `Ghostship/levels/bob/script.c` into a Lua table, generate the C back from the
-     Lua, and show the result is byte-identical to the original file. Exact round trips
-     are the test that the game would still play the same, without needing to play it.
-2. **Convert from `sm64.o2r`, not the ROM.** It is what the game loads, it is already on
+1. **The pilot was two round trips, each proven exact:** a model to glTF and back, and
+   level placement to Lua and back. Exact round trips show the game would play the same
+   without needing a play-test. **Changed in the doing:** the level round trip is
+   token-identical, not byte-identical as first decided. The generator does not
+   reproduce the original column alignment, which the compiler never sees; keeping it
+   would mean storing whitespace in the Lua, which defeats the point of a clean data
+   file.
+2. **Convert from `sm64.o2r`, not the ROM:** it is what the game loads, it is already on
    disk, and the sandbox has no ROM.
 3. **The converters run at build time and write back the formats the game already
-   reads** (`.o2r` resources and C). The engine does not change in this task; runtime
-   loaders for open formats are the later step this task's map describes.
-4. **Lua is a data format here**, read by a build-time generator with Fedora's `lua`
-   (5.4). Running Lua inside the game is the twin task
-   `tasks/mario64-actions-to-lua.md`.
-5. **The converters live in `n64/SuperMario64/tools/`**: they are the maintainer's own
-   code and read the extracted data, so they belong to the project folder, not to an
-   upstream patch stream.
+   reads:** the engine did not change. Runtime loaders are step 3 of the map's road.
+4. **Lua is a data format here,** read by a build-time generator. Fedora ships Lua 5.5
+   (the decision said 5.4; the generator uses nothing version-specific). Running Lua
+   inside the game is the twin task `tasks/mario64-actions-to-lua.md`.
+5. **The converters live in `n64/SuperMario64/tools/`:** they are the maintainer's own
+   code, not an upstream patch stream.
 
-The map of every kind of data and where it could go is
-`tasks/reference/mario64/data-to-open-formats.md`.
+## Found along the way
 
-## Plan
-
-1. Survey the resource types in `sm64.o2r` and the data still in C; write the map.
-2. Write the glTF exporter and its round-trip check; run them on one actor.
-3. Write the Lua exporter and C generator for level scripts; run them on `bob`.
-4. Record the results, and what full separation would take, in the map.
+The sandbox's Ghostship checkout was at the old upstream base `49c5312a` with the older
+series and libultraship `c151cc91`, not at the carrier's pin `aefb89b8`. The pilot read
+that tree, and the map says so in its provenance; the binary layouts should be
+re-checked at `aefb89b8`.

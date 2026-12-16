@@ -28,6 +28,10 @@ so that cheat ships with upstream and needs no patch.
   `ghostship.o2r`. Configure needs network (`gamecontrollerdb.txt` download).
 - `./run.sh` — launch `build-cmake/Ghostship` (binary is not installed; o2r archives are
   found next to the executable) with `runDir/` as cwd.
+- `tools/` — the maintainer's data converters (`o2r_survey.py`, `o2r_gltf.py`,
+  `levelscript_to_lua.py` + `levelscript_to_c.lua`). They read `runDir/sm64.o2r` and
+  `levels/*/script.c`; their output is ROM-derived and stays out of git. Map and
+  results: `../../tasks/reference/mario64/data-to-open-formats.md`.
 
 ## Patches
 

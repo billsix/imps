@@ -551,3 +551,18 @@ Nothing went unresolved, so no task was filed. Owed to the maintainer: the four
 play-tests (on his host), and the decision on the sweep scripts in
 `tasks/adhoc/imps-sweep-four/` (one-shot records; `git rm` them when this log no longer
 needs them, or promote `replay_project.sh` to `tools/` for sweep five).
+
+### The branch rebased onto master (2026-12-21)
+
+`master` gained 17 commits while the branch waited, among them an mdformat rewrap of
+every tracked Markdown file. The ten commits were replayed onto it (agent, unattended,
+unsigned; William Emerison Six <billsix@gmail.com>: "see if you can rebase
+sync-upstream-2026-12 from imps onto master, use your discretion"). Ten Markdown files
+conflicted; each was merged three-way after giving the base and the branch's side
+master's formatting (blank lines between header fields, then the pinned mdformat from
+`tools/mdformat-requirements.txt`), with no conflict left. A first attempt that simply
+took the branch's text dropped master's new paragraphs in `CLAUDE.md` and
+`n64/SuperMario64/CLAUDE.md`; it was discarded. Checked afterwards: outside Markdown,
+the rebased branch differs from the old one by exactly master's changes; each Markdown
+file equals the old branch's version in master's formatting, plus those two paragraphs.
+The old tip stays on `backup/sync-upstream-2026-12-pre-rebase` until the merge.

@@ -14,6 +14,8 @@ import re
 import sys
 from pathlib import Path
 
+# An unused filler array local, e.g. "    UNUSED u8 filler[4];": the name holds
+# "filler" or "Filler".
 PAT: re.Pattern[str] = re.compile(
     r"^\s+UNUSED u8 [A-Za-z_0-9]*[fF]iller[A-Za-z_0-9]*\[[^\]]*\];\s*$"
 )

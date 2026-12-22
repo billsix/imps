@@ -57,6 +57,8 @@ PY
 normalise() { python3 "$(dirname "$0")/asmdiff_normalise.py" "$1"; }
 compile() { # <cmd> <source> <out.s>
     local cmd=$1
+    # Drops the output and dependency options from the compile command: " -o X",
+    # " -c X", " -MD", " -MT X" and " -MF X".
     cmd=$(printf '%s' "$cmd" | sed -E 's/ -o [^ ]+//; s/ -c [^ ]+//; s/ -MD//; s/ -MT [^ ]+//; s/ -MF [^ ]+//')
     ( cd "$build" && eval "$cmd" -D__LINE__=0 -Wno-builtin-macro-redefined -S -o "$3" -c "$2" ) 2>"$tmpdir/err" || { cat "$tmpdir/err" >&2; return 1; }
     normalise "$3"
@@ -84,6 +86,8 @@ fi
 
 # an included file: find every TU that includes it, swap the old version in for "before"
 base=$(basename "$src")
+# The .c files with an #include of this file, e.g. #include "dir/name.h", minus
+# the .inc.c fragments.
 includers=$(grep -rl -E "#include +\"([^\"]*/)?$base\"" "$gsabs/$SRCROOT" --include='*.c' | grep -v '\.inc\.c$' || true)
 [ -n "$includers" ] || { echo "no compile command and no includer found for $src" >&2; exit 2; }
 cp "$abs_src" "$tmpdir/current.c"; restore="$tmpdir/current.c"

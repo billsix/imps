@@ -74,6 +74,7 @@ for name in "${projects[@]}"; do
 
         # Apply the closure on the bare pin.
         if "$HERE/apply_unit.sh" "$name" "$slug" >/tmp/cua-$name-$slug.log 2>&1; then
+            # The patch count from the "applied N patch..." line of the log.
             n=$(grep -oE 'applied [0-9]+ patch' /tmp/cua-$name-$slug.log | grep -oE '[0-9]+' | head -1)
             dep_note=""
             [ "${#cl[@]}" -gt 1 ] && dep_note=" (closure: ${cl[*]})"

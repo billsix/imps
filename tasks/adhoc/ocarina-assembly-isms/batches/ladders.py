@@ -17,6 +17,10 @@ _ROOT = (
 )
 ROOT = _ROOT + "n64/OcarinaOfTime/Shipwright/"
 LOG = _ROOT + "tasks/adhoc/ocarina-assembly-isms/data/if_else_ladder_num.txt"
+# hit_re: an "} else if (VAR == N) {" arm; ne_re: an "if (VAR != N) {" or
+# "} else if (VAR != N) {"; first_re: the first "if (VAR == N) {". VAR is a
+# member chain such as "this->actionState" or "arr[0]", N a decimal or hex
+# constant; groups are 1 the indent, 2 VAR, 3 N.
 hit_re = re.compile(
     r"^(\s*)\} else if \(([A-Za-z_>.\-\[\]0-9]+) == (-?[0-9A-Fx]+)\) \{"
 )
@@ -100,6 +104,9 @@ for f, lines in sorted(files.items()):
                 # does any arm assign the discriminant?
                 vre = re.escape(var)
                 assigns = (
+                    # An arm writes the discriminant: VAR (not part of a longer
+                    # name or member chain) followed by "=" (not "=="), "++", "--",
+                    # "+=" or "-=".
                     re.search(
                         r"(?<![A-Za-z_0-9.>])" + vre + r"\s*(=[^=]|\+\+|--|\+=|-=)",
                         body,
@@ -107,6 +114,7 @@ for f, lines in sorted(files.items()):
                     is not None
                 )
                 has_else = (
+                    # The ladder ends in a plain "} else {" at its own indent.
                     re.search(r"^" + indent + r"\} else \{", body, re.M) is not None
                 )
                 ladders.append((f, hl, e + 1, var, len(ks), assigns, has_else))

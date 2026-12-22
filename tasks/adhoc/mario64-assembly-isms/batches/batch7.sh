@@ -83,12 +83,14 @@ run_group collision_dead "$W/m7_collision.txt" src/game/object_collision.c
 run_group shape_helper_dead "$W/m7_shape.txt" src/goddard/shape_helper.c
 
 echo "==== filler sweep"
+# The files with an unused filler array local, e.g. "    UNUSED u8 filler[4];".
 FILES=$(grep -rlE '^\s+UNUSED u8 [A-Za-z_0-9]*[fF]iller[A-Za-z_0-9]*\[[^]]*\];\s*$' src --include='*.c' | sort)
 echo "files: $(echo $FILES | wc -w)"
 KEPT=(); DEFERRED=(); : > "$W/b7_filler_log.txt"
 for f in $FILES; do
     out=$(python3 "$TOOL/standard-c/drop_filler_locals.py" "$f" 2>&1) || { echo "!! tool failed on $f"; git checkout -- "$f"; continue; }
     echo "$out" >> "$W/b7_filler_log.txt"
+    # The count from the tool's "# FILE: N deleted" summary line.
     n=$(grep -oE '^# .*: [0-9]+ deleted' <<<"$out" | grep -oE '[0-9]+ deleted' | grep -oE '^[0-9]+')
     [ "${n:-0}" -gt 0 ] || continue
     r=$(cd "$IMPS" && bash "$TOOL/asmdiff.sh" "$f" HEAD | head -1)

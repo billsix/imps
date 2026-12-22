@@ -40,6 +40,10 @@ WAYLAND_FLAGS := $(if $(WAYLAND_DISPLAY),-e WAYLAND_DISPLAY=$(WAYLAND_DISPLAY) -
 
 .PHONY: help fetch image image-export image-import build version smoke run shell shell-exec clean distclean
 
+# Lists each target whose line carries a "## description" comment, such as
+# "image: ## Build the image". The pattern matches a target name (letters, digits,
+# "_", "-") and a colon, then "## " and the text; awk splits each match at
+# ":...## " into the name and the description.
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 	  awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -68,6 +72,7 @@ version: ## Print the built luanti's version (proves it links and starts)
 # That loads and runs every one of Mineclonia's Lua mods against this engine
 # build (the real compatibility check), with no display needed. Passes when the
 # server reports it is listening and the log holds no ERROR line.
+# Luanti logs each Lua error as "ERROR[...]", the pattern the grep -E looks for.
 TIMEOUT ?= 90
 smoke: ## Headless: run a Mineclonia server in a temp world; fail on any Lua ERROR
 	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash -c '\

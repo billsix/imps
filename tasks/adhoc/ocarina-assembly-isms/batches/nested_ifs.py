@@ -16,6 +16,7 @@ _ROOT = (
 )
 ROOT = _ROOT + "n64/OcarinaOfTime/Shipwright/soh/src/"
 DIRS = ["code", "overlays", "boot", "libultra", "buffers"]
+# An "if (...) {" line (group 1 the indent).
 if_re = re.compile(r"^(\s*)if \(.*\) \{\s*$")
 res = {2: [], 3: []}
 for d in DIRS:

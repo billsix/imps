@@ -18,6 +18,8 @@ import re
 import sys
 from pathlib import Path
 
+# RENAME_LINE: a commit-message line " * old -> new" (group 1 old, group 2 new).
+# SUBJECT_RENAME: "rename old -> new" anywhere in a subject (the same groups).
 RENAME_LINE: re.Pattern[str] = re.compile(
     r"^\s*\*\s+([A-Za-z_][A-Za-z_0-9.]*)\s+->\s+([A-Za-z_][A-Za-z_0-9.]*)\s*$"
 )
@@ -49,6 +51,8 @@ def apply_renames(lines: list[str], pairs: list[tuple[str, str]]) -> list[str]:
         old: str
         new: str
         for old, new in pairs:
+            # The old name as a whole word (escaped, so matched literally) becomes
+            # the new one.
             line = re.sub(r"\b" + re.escape(old) + r"\b", new, line)
         out.append(line)
     return out

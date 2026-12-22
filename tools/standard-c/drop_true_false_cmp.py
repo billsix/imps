@@ -46,6 +46,10 @@ SKIP: set[tuple[str, str]] = {
 # left operand: optional `!`, then identifier / member chain / calls / subscripts / parens, no bare binary ops
 SIMPLE_OPERAND: str = r"[A-Za-z_][A-Za-z_0-9]*(?:(?:->|\.)[A-Za-z_][A-Za-z_0-9]*|\[[^\]]*\]|\([^()]*(?:\([^()]*\)[^()]*)*\))*"
 OPERAND: str = r"(?:\(\s*[^()]*?(?:\([^()]*\))?[^()]*?\s*\)|!?" + SIMPLE_OPERAND + r")"
+# PAT: an operand compared with == or != to TRUE, FALSE, true or false, e.g.
+# "p->flag == TRUE": groups "lhs", "op" and "rhs".
+# SIMPLE_OPERAND_RE: SIMPLE_OPERAND alone. CMP_RE: just the "== TRUE" part (group
+# 1 the operator, group 2 the constant).
 PAT: re.Pattern[str] = re.compile(
     r"(?P<lhs>" + OPERAND + r")\s*(?P<op>==|!=)\s*(?P<rhs>TRUE|FALSE|true|false)\b"
 )

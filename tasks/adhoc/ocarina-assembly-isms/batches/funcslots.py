@@ -28,6 +28,7 @@ for spec in specs:
             if m and m.group(1) not in seen:
                 seen.append(m.group(1))
         for v in seen:
+            # The slot name as a whole word.
             pat = re.compile(r"\b%s\b" % v)
             uses = [
                 (s + 2 + k, ln)
@@ -37,6 +38,9 @@ for spec in specs:
             assigns = sum(
                 1
                 for _, ln in uses
+                # A write to the slot: "v = ..." (not "=="), "v[i] = ...", a
+                # compound "+=", "-=", "*=", "/=", or "v++" / "v--"; or a prefix
+                # "++v" / "--v".
                 if re.search(
                     r"\b%s\s*(\[[^\]]*\])?\s*(=[^=]|\+=|-=|\*=|/=|\+\+|--)" % v,
                     ln,

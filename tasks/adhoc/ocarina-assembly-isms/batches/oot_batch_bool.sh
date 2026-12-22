@@ -4,12 +4,15 @@
 # keep only files whose codegen is IDENTICAL; revert the rest (explained-diff task); commit per group.
 set -u
 . "$(dirname "$0")/oot_lib.sh"
+# The C files that compare with true, false, TRUE or FALSE (== or !=).
 FILES=$(grep -rlE '(==|!=) *(true|false|TRUE|FALSE)\b' soh/src/code soh/src/overlays soh/src/boot --include='*.c' | sort)
 echo "files: $(echo $FILES | wc -w)"
 KEPT=(); DEFERRED=(); : > "$W/oot_b_bool_log.txt"; : > "$W/oot_b_bool_review.txt"
 for f in $FILES; do
     is_compiled "$f" || { echo "--  $f: not compiled, skipped"; continue; }
     out=$(python3 "$TOOL/standard-c/drop_true_false_cmp.py" "$f" 2>&1) || { echo "!! tool failed on $f"; git checkout -- "$f"; continue; }
+    # The REVIEW and SKIP lines go to the review list; the count comes from the
+    # "# FILE: N rewritten" summary line.
     echo "$out" >> "$W/oot_b_bool_log.txt"; grep -E 'REVIEW|SKIP' <<<"$out" >> "$W/oot_b_bool_review.txt" || true
     n=$(grep -oE '^# .*: [0-9]+ rewritten' <<<"$out" | grep -oE '[0-9]+ rewritten' | grep -oE '^[0-9]+')
     [ "${n:-0}" -gt 0 ] || continue

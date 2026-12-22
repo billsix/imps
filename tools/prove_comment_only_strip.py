@@ -168,6 +168,7 @@ def strip_comments(src: str, lang: str) -> str:
 
         out.append(c)
         i += 1
+    # Each whitespace run becomes one space.
     return re.sub(r"\s+", " ", "".join(out)).strip()
 
 

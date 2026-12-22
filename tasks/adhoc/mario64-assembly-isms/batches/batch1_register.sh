@@ -43,8 +43,11 @@ git log --oneline -1
 echo "== goddard"
 GOD=$(grep -l '^\s*register ' src/goddard/*.c)
 echo "files: $(echo $GOD | wc -w)"
+# The tool's summary lines: those starting "#" and the SKIP lines.
 python3 "$TOOL/standard-c/drop_register.py" --strip-regmap-comments $GOD | grep -E '^#|SKIP' | tail -14
 echo "residue:"; grep -rn '\bregister\b' src/goddard | grep -v '://\|/\*\|^\S*:\s*\*' || echo "  no register left"
+# Register-map comments left behind, e.g. "// a0", "// s1 (24)": a MIPS register name,
+# optionally a stack offset in parentheses, at the end of a line.
 grep -rn -E '// *(a[0-3]|s[0-7]|t[0-9]|v[01])( \([0-9]+\))? *$' src/goddard | head -5 || true
 gate $GOD
 git add $GOD
@@ -70,6 +73,7 @@ git log --oneline -1
 echo "== game"
 GAME=$(grep -l '^\s*register ' src/game/*.c src/game/behaviors/*.c 2>/dev/null || true)
 if [ -n "$GAME" ]; then
+    # The tool's summary lines, those starting "#".
     python3 "$TOOL/standard-c/drop_register.py" $GAME | grep -E '^#' | tail -3
     gate $GAME
     git add $GAME

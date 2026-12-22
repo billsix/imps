@@ -13,6 +13,7 @@ try() { local grp=$1 msg=$2; shift 2; echo "== $grp"
 # tool_sweep <tool> <msg> <files...>: run the tool per file, gate, keep IDENTICAL, one commit
 tool_sweep() { local tool=$1 msg=$2; shift 2; local kept=() f n r
     for f in "$@"; do is_compiled "$f" || continue
+        # The count at the end of the tool's "# ...: N" summary line.
         n=$(python3 "$OOTTOOL/$tool" "$f" | grep -oE '^# .*: [0-9]+' | grep -oE '[0-9]+$'); [ "${n:-0}" -gt 0 ] || continue
         r=$(cd "$IMPS" && bash "$TOOL/asmdiff.sh" "$f" HEAD | head -1)
         case "$r" in IDENTICAL*) echo "OK  $f ($n)"; kept+=("$f");; *) echo "DEF $f ($n): ${r%% —*}"; git checkout -- "$f";; esac
@@ -83,6 +84,8 @@ MSG
 try loops "$W/m_oot_loops.txt" soh/src/code/audio_load.c soh/src/code/z_jpeg.c soh/src/code/z_map_mark.c soh/src/overlays/misc/ovl_kaleido_scope/z_lmap_mark.c soh/src/overlays/gamestates/ovl_file_choose/z_file_choose.c $A/ovl_Bg_Spot16_Bombstone/z_bg_spot16_bombstone.c soh/src/code/code_800EC960.c
 try eff_blure_loop "$W/m_oot_loops.txt" soh/src/code/z_eff_blure.c
 echo "== yoda sweep"
+# The yoda sweep takes the files with a numeric literal on the left of <, <=, >
+# or >=, e.g. "0 < x" (the literal not part of a longer name).
 tool_sweep flip_yoda.py "$W/m_oot_yoda.txt" $(grep -rlE "(^|[^A-Za-z_0-9.])-?[0-9]+(\.[0-9]*f?)? *(<=|>=|<|>) *[A-Za-z_]" soh/src/code soh/src/overlays soh/src/boot --include='*.c' | sort)
 echo "== nested-if sweep"
 tool_sweep merge_nested_ifs.py "$W/m_oot_nested.txt" $(find soh/src/code soh/src/overlays soh/src/boot -name '*.c' | sort)

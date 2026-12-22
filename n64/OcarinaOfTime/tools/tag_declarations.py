@@ -62,6 +62,8 @@ HAS_TRAILING_COMMENT = re.compile(r"//")
 def _confidence(old):
     """HIGH/GUESS, read from the long definition-site comment."""
     out = git("grep", "-h", f"was {old}", check=False)
+    # The confidence in an LLM provenance note, "LLM generated name (HIGH)" or
+    # "(GUESS)" (group 1).
     match = re.search(r"LLM generated name \((HIGH|GUESS)\)", out)
     return match.group(1) if match else "HIGH"
 
@@ -86,6 +88,7 @@ def main(dry_run=False):
         )
 
     touched = [p for p in git("diff", "--name-only", rename_range()).split() if p]
+    # Any renamed symbol as a whole word (each escaped, so matched literally).
     word_re = re.compile("|".join(rf"\b{re.escape(n)}\b" for n in table))
 
     edits = 0

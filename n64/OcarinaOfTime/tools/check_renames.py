@@ -67,6 +67,7 @@ from renames_common import (
     renamed_symbols,
 )
 
+# A one-symbol rename subject, "soh: rename OLD -> NEW" (groups 1 and 2).
 SUBJECT_RE = re.compile(r"^soh: rename (\S+) -> (\S+)$")
 # "defined in" -- the file NAMES the unit, it does not bound it; a unit's
 # renames reach every caller. The older "in <file>" spelling is still
@@ -75,6 +76,8 @@ GROUP_RE = re.compile(
     r"^soh: name the (\d+) address-named symbols "
     r"(?:defined )?in (\S+)$"
 )
+# FILE_GROUP_RE: a "soh: rename N address-named source files" subject (group 1
+# is N). ENTRY_RE: a body line "  * OLD -> NEW" (groups 1 and 2).
 FILE_GROUP_RE = re.compile(r"^soh: rename (\d+) address-named source files\b")
 ENTRY_RE = re.compile(r"^  \* (\S+) -> (\S+)$", re.M)
 
@@ -152,6 +155,7 @@ def check_declarations():
     if not names:
         print("  no renamed symbols found -- nothing to check")
         return True
+    # Any renamed symbol as a whole word (each escaped, so matched literally).
     word_re = re.compile("|".join(rf"\b{re.escape(n)}\b" for n in names))
     bare, total = [], 0
     for path in git("diff", "--name-only", rename_range()).split():
@@ -260,6 +264,7 @@ def check_series():
         # every new name the message claims must actually appear in the diff
         joined = "\n".join(added_text)
         for new in sorted(news):
+            # The new name as a whole word (escaped, so matched literally).
             if not re.search(rf"\b{re.escape(new)}\b", joined):
                 failures.append(f"{subject}: claims {new} but never adds it")
 
@@ -277,6 +282,7 @@ def check_series():
                 path = line.split(":", 1)[1] if ":" in line else line
                 text = git("show", f"HEAD:{path}", check=False)
                 if any(
+                    # The old name as a whole word, in the code part of a line.
                     re.search(rf"\b{re.escape(old)}\b", code_part(l))
                     for l in text.splitlines()
                 ):

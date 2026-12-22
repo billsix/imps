@@ -93,6 +93,7 @@ def pin_sha() -> str:
     """The pinned upstream base -- fetch.sh is the single source of truth."""
     with open(os.path.join(project_dir(), "fetch.sh"), encoding="utf-8") as handle:
         text: str = handle.read()
+    # The pin line in fetch.sh, "PIN_SHA=" and 40 hex digits (group 1 the SHA).
     match: re.Match[str] | None = re.search(r"PIN_SHA=([0-9a-f]{40})", text)
     if match is None:
         raise SystemExit(f"no PIN_SHA=<40 hex> in {project_dir()}/fetch.sh")
@@ -221,6 +222,10 @@ function rather than after what they contain. Each is renamed to its subject,
 cross-checked against zeldaret/oot's own layout. Content is untouched; only the
 paths and the #include lines that reach them change."""
 
+# SOURCE_RE: a "Name source: ..." line (group 1 the text). REASON_RE: a "Reason:
+# ..." paragraph up to the next line starting a capital, "Tagged" or "Provenance",
+# or the end (group 1 the text). VERIFIED_RE: a "Structure (or Body) verified
+# against upstream at 1.2.3." line (group 1 the version).
 SOURCE_RE: re.Pattern[str] = re.compile(r"^Name source: (.*)$", re.MULTILINE)
 REASON_RE: re.Pattern[str] = re.compile(
     r"^Reason: (.*?)(?=\n[A-Z]|\nTagged|\nProvenance|\Z)",
@@ -236,6 +241,7 @@ VERIFIED_RE: re.Pattern[str] = re.compile(
 def entry(commit: dict[str, str]) -> str:
     """One symbol's block: what it was, what it became, and why."""
     message: str = commit["message"]
+    # A rename subject, "soh: rename OLD -> NEW" (groups 1 and 2).
     match: re.Match[str] | None = re.match(
         r"soh: rename (\S+) -> (\S+)$",
         commit["subject"],

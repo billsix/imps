@@ -76,6 +76,8 @@ DEF_RE = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_ \t\*]*?\b([A-Za-z_][A-Za-z0-9_]*)\s*"
     r"\((?:[^;]*\)\s*\{?|[^;)]*,)\s*$"
 )
+# A whole symbol still named after its address: "func_" or "D_" plus 6 to 8 hex digits,
+# e.g. "func_800C3C20" (group 1 the name).
 ADDR_RE = re.compile(r"^(func_[0-9A-Fa-f]{6,8}|D_[0-9A-Fa-f]{6,8})$")
 KEYWORDS = {"if", "for", "while", "switch", "return", "else", "do", "sizeof"}
 
@@ -171,6 +173,9 @@ def data_symbols(text, bodies=False):
     return (names, blobs) if bodies else names
 
 
+# COMMENT_RE: a // comment to the end of its line, or a /* ... */ block over any
+# lines. IDENT_RE: a whole C identifier. NUM_RE: a hex or decimal literal with any
+# float or integer suffix, e.g. "0x1F", "1.5f", "10u" (group 1 the literal).
 COMMENT_RE = re.compile(r"//.*?$|/\*.*?\*/", re.S | re.M)
 IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 NUM_RE = re.compile(r"\b(0[xX][0-9a-fA-F]+|\d+\.?\d*[fFuUlL]*)\b")
@@ -209,6 +214,7 @@ def structure_similarity(a, b):
         t = COMMENT_RE.sub(" ", text).split("{", 1)[-1]
         t = NUM_RE.sub("N", t)
         t = IDENT_RE.sub(lambda m: m.group(0) if m.group(0) in STRUCT_KEEP else "X", t)
+        # All whitespace is removed, so layout differences do not count.
         return re.sub(r"\s+", "", t)
 
     na, nb = norm(a), norm(b)
@@ -230,6 +236,7 @@ def body_similarity(a, b):
     def norm(text):
         text = COMMENT_RE.sub(" ", text)
         text = text.split("{", 1)[-1]  # drop the signature line
+        # All whitespace is removed, so layout differences do not count.
         return re.sub(r"\s+", "", text)
 
     na, nb = norm(a), norm(b)

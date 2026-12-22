@@ -8,20 +8,22 @@ released 2026-07-31. Ships no copyrighted assets: the player supplies a ROM, ext
 in-app to `bk.o2r`; port assets ship in `lighthouse.o2r`.
 
 Managed by imps: `Lighthouse/` here is a pristine clone of
-https://github.com/HarbourMasters/Lighthouse, pinned by `fetch.sh` at `f757b547` (tip of
-upstream `develop` on 2026-11-16, project version 1.2.2; bumped from `4e8dfd23` on
-2026-11-26, which was bumped from `5c948c59` on 2026-10-19), with the maintainer's
-patches applied by `apply.sh`. Not a fork; the patch series is the whole delta. The
-4-patch `fixonfedora` series replays **clean** at `f757b547`. The ci-appimage patch
-needed one hand resolution in `.github/workflows/main.yml`: upstream added a "Fetch
-commit history" step directly above the inline dependency steps the patch deletes; the
-new step is kept and the deletion stands. `tools/check_patches_apply.sh BanjoKazooie`
-and `tools/check_upstreamable_applies.sh BanjoKazooie` are green. The libultraship
-gitlink moved `62e973ae` → `92ed57bc` and Torch `72960ca1` → `7f5d55f9`. The build-linux
-job's apt list and from-source library versions, which the Dockerfile mirrors, are
-unchanged, and so is `docs/BUILDING.md`. A from-scratch AppImage build at this pin is
-verified (2026-11-26, `tools/verify_appimage_builds.sh BanjoKazooie`: a 13 MB x86-64
-ELF, port o2r injected from the checkout-root copy); play-test pending (maintainer's).
+https://github.com/HarbourMasters/Lighthouse, pinned by `fetch.sh` at `6b39bbad` (tip of
+upstream `develop` on 2026-12-09, project version 1.2.2; bumped from `f757b547` on
+2026-12-11 in sweep four, `../../tasks/imps-check-upstreams-and-rebase-patches.md`;
+before that `4e8dfd23`, 2026-11-26, and `5c948c59`, 2026-10-19), with the maintainer's
+patches applied by `apply.sh`. Not a fork; the patch series is the whole delta. Both
+streams (the 4-patch `fixonfedora` series and the ci-appimage patch) replay with no
+conflict at `6b39bbad`; `tools/check_patches_apply.sh BanjoKazooie` and
+`tools/check_upstreamable_applies.sh BanjoKazooie` are green. Upstream moved Torch to
+the JiggyIndustries fork (`7f5d55f9` → `d4b40a0d`), so `fetch.sh` runs
+`git submodule sync --recursive` before `submodule update`; the libultraship gitlink is
+unchanged (`92ed57bc`). The build-linux job, which the Dockerfile mirrors, and
+`docs/BUILDING.md` are unchanged. A from-scratch AppImage build at this pin is verified
+(2026-12-11, `tools/verify_appimage_builds.sh BanjoKazooie`: a 14 MB x86-64 ELF, port
+o2r injected from the checkout-root copy; the first attempt failed only because GitHub
+answered 504 for libultraship's `stb_image.h` download); play-test pending
+(maintainer's).
 
 ## Scripts
 

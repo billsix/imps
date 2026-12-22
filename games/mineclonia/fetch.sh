@@ -23,8 +23,8 @@ LUANTI_UPSTREAM=https://github.com/luanti-org/luanti.git
 MINECLONIA_UPSTREAM=https://codeberg.org/mineclonia/mineclonia.git
 
 # Pinned base commits (annotated tags → these are the peeled commit SHAs).
-#   Luanti tag 5.18.0 (latest stable), resolved 2026-11-07.
-LUANTI_PIN_SHA=e8f12bf1b93245cfc479ea21787beb1ec472cce9
+#   Luanti tag 5.18.1 (latest stable), resolved 2026-12-11.
+LUANTI_PIN_SHA=d4692a50d06084b2ad422a8c6b050693563225af
 #   Mineclonia tag 0.124.1 (needs Luanti >= 5.10, stable releases only), resolved 2026-11-07.
 MINECLONIA_PIN_SHA=7410cf18a231b4dd094bd90dc534951ef17b4275
 
@@ -44,6 +44,9 @@ fetch_one() {
     # Any scaffolding commit made in a checkout must not need the maintainer's
     # GPG key — disable signing repo-locally, never globally.
     git -C "checkout/$dir" config commit.gpgsign false
+    # An existing checkout lacks a pin newer than its last fetch.
+    git -C "checkout/$dir" cat-file -e "$pin^{commit}" 2>/dev/null ||
+        git -C "checkout/$dir" fetch --tags origin
     git -C "checkout/$dir" checkout "$pin"
     git -C "checkout/$dir" submodule update --init --recursive
     making=""

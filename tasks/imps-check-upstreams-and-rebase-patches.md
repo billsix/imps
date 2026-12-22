@@ -1,9 +1,11 @@
 # imps — check upstreams for updates and rebase our patch series onto them
 
-**Status:** standing log of the upstream sweeps. Sweep three (2026-11-26) is done: every
-project was bumped and clean-built that day, SuperMario64 in its own task. Its account
-is the last section. Sweeps one and two (2026-10-07/08, 2026-10-19/20) are logged above
-it as they were written.
+**Status:** standing log of the upstream sweeps. **Sweep four (2026-12-11) is done,
+committed unsigned on branch `sync-upstream-2026-12` for the maintainer to merge; its
+section is last.** Sweep three (2026-11-26) is done: every project was bumped and
+clean-built that day, SuperMario64 in its own task. Its account is the last section.
+Sweeps one and two (2026-10-07/08, 2026-10-19/20) are logged above it as they were
+written.
 
 **Priority:** 5
 
@@ -418,3 +420,149 @@ does not list, and every `*.inc.c` file.
 3. **What the builds did not cover.** The game builds bundled each port's existing asset
    archive, generated at an earlier pin (`tasks/n64-container-generate-o2r.md`), and
    nothing was play-tested; play-tests stayed with the maintainer.
+
+## Sweep four, 2026-12-11 (agent, unattended, committed unsigned on a branch)
+
+### Authorization, and how it differs from the earlier sweeps
+
+William Emerison Six <billsix@gmail.com>, 2026-12-11: sync imps from upstream and replay
+the patches "unsigned in a branch, while I am away for work, using your discretion and
+logging any important decisions you made". The same day the maintainer made that the
+standing rule (`CLAUDE.md`, Rules: "Commits in imps follow the master conventions"),
+replacing the earlier stage-only rule. So:
+
+- Every commit is made with `git commit --no-gpg-sign` on the command line. imps's
+  `commit.gpgsign` setting is never touched (its `.git/config` is bind-mounted from the
+  host; `CLAUDE.md`, "Rules").
+- **The maintainer's own staged work stays his.** 41 files from the 2026-12-04 trailing-
+  comma batch (`tools/`, `tools/standard-c/`, `n64/OcarinaOfTime/tools/`, the two
+  `assembly-isms` batch folders under `tasks/adhoc/`, one task and two book docs) were
+  staged and uncommitted when the sweep started. The branch is created with
+  `git switch -c`, which carries the index along, and every sweep commit names its paths
+  (`git commit --only -- <paths>`), so those 41 stay staged and in none of the sweep's
+  commits. If a bump needs to edit one of them, the sweep stops on that project and logs
+  it.
+
+### Contract (unchanged from sweeps two and three)
+
+Recon first (read-only `git ls-remote`, blobless bare clones outside the repo for
+counts; tag-pinned projects against the newest release tag, version-sorted). Then, per
+project in the checkout on scratch branches: replay the series onto the new head with
+`git am --3way`, read and resolve conflicts (never a fuzz retry; see
+`tasks/reference/imps/replaying-a-series-onto-a-new-pin.md`), regenerate `patches/`,
+move `PIN_SHA`, refresh pin references in the docs, and run the gates:
+`tools/check_patches_apply.sh`, `tools/check_upstreamable_applies.sh`, the comment-only
+proof for docs and book streams, both assembly checks for the standard-c and rename
+streams. **Every bumped project then gets a clean build made by the agent**
+(`CLAUDE.md`, "Every sync or rebase ends with a clean build";
+`tools/verify_appimage_builds.sh` for the N64 ports). One commit per bumped project.
+`runDir/` is never touched.
+
+**Discretion:** the clean bulk runs without stopping. A judgment call (a conflicting
+rebase that changes meaning, a re-cut, a large upstream refactor, an ambiguous "did
+upstream absorb this patch?", a project that no longer builds) is logged below and, if
+it cannot be settled in the sweep, gets its own task (`CLAUDE.md`, "Whatever a sync
+cannot resolve gets a task"); the project's pin then stays where it was.
+
+**Scope:** every family, fossify included (`tools/sync_fossify_pins.sh`; sweep three had
+split fossify off only because it looked like a documentation refresh).
+
+### Decisions log
+
+Each judgment call made during the run, with its reason, in the order made.
+
+1. **Recon (2026-12-11, read-only).** Moved: BanjoKazooie `f757b547` → `6b39bbad` (6
+   commits, 41 files), MajorasMask `7e3d051b` → `99a989d7` (6, 17), OcarinaOfTime
+   `64df9cb8` → `9757ed67` (34, 46; project version 9.3.2), SuperMario64 `aefb89b8` →
+   `74828c56` (3, 3), and Luanti for `games/mineclonia` 5.18.0 → 5.18.1 (`d4692a50`).
+   Current: PaperMario (1.0.3), ripgrep (16.0.0), dash (v0.5.13.6), GZDoom (g4.14.2) and
+   ZMusic (1.3.0), Mineclonia (0.124.1), and all 18 fossify repos (each at its newest
+   release tag, so `tools/sync_fossify_pins.sh` has nothing to move). The standalone
+   libultraship carrier stays out, as in sweep three: its pin tracks the reference-doc
+   crawl, not an upstream head. No new commit upstream is the maintainer's: none of the
+   four ports absorbed a patch.
+2. **One replay script for every port**,
+   `tasks/adhoc/imps-sweep-four/replay_project.sh`, instead of sweep three's two
+   (`replay_independent_streams.sh` handled only streams on the bare pin;
+   `replay_ordered_streams.sh` generated every stream from the pin, which would add
+   prerequisite lines to an upstreamable unit). It cuts each stream the way the current
+   files were cut, read from their footers: the streams in `ORDER` stack, an
+   upstreamable stacked stream takes the stream below as `--base`, a personal one keeps
+   `--base=<pin>`; every other upstreamable stream is replayed alone on the bare pin. It
+   fetches with `--no-recurse-submodules`: BanjoKazooie's recursive fetch failed because
+   the Torch commit at the new pin is not on the old Torch remote.
+3. **BanjoKazooie's `fetch.sh` now runs `git submodule sync --recursive`** before
+   `submodule update`, as PaperMario's does. Upstream moved Torch from
+   HarbourMasters/Torch to the JiggyIndustries fork (`7f5d55f9` → `d4b40a0d`); without
+   the sync an existing checkout, the maintainer's included, keeps fetching from the old
+   remote and cannot check the new commit out. A fresh clone was never affected.
+4. **OcarinaOfTime's rename stream conflicted once**, at patch 148 of 490
+   (`func_80A9CB18` → `EnKz_UpdateTextId`): upstream wrapped the call site's condition
+   in `GameInteractor_Should(VB_KING_ZORA_1PT0, …)`. A pure-rename conflict, resolved
+   with `tools/resolve_rename_conflicts.py` through
+   `tasks/adhoc/imps-sweep-four/recut_rename_stream.sh` (sweep three's loop, with its
+   log path made a parameter): upstream's new condition is kept and the call renamed.
+   Read and checked by hand afterwards. The other 489 and both other streams replayed
+   with no conflict.
+5. **SuperMario64's standard-c codegen check was not re-run.** Upstream changed three
+   files (`src/port/Engine.cpp`, `src/port/interpolation/FrameInterpolation.cpp`, a
+   font), no `.c` file, no header, no CMake file and no gitlink. The gate compiles only
+   the `.c` files that differ between the pin and the standard-c tip, so every input it
+   would compile is the same as at the 2026-11-26 run (104 of 104 identical), and so is
+   its result. The comment-only proof for the book stream was re-run: proven.
+6. **OcarinaOfTime's gates at `9757ed67`**: `check_upstreamable_applies` (3 units),
+   `check_patches_apply` (527 from the bare pin) and `check_renames.py all` (487 rename
+   commits, 3,781 renames, every one total) green. Assembly check 1,
+   `tools/asmdiff_tree.sh 9757ed67 <standard-c tip>` against a tree configured in the
+   session's scratch directory with the checkout at the standard-c tip: **486 of 486
+   identical, 0 skipped**. Assembly check 2, `tools/asmdiff_across_renames.py` from the
+   standard-c tip to the rename tip: **479 of 487 identical, 0 differ, 0 error, 8 not
+   built**, the same result as sweep three. Upstream moved the libultraship gitlink
+   `da6daf1a` → `ed401ba3`, the project version to 9.3.2, and linuxdeploy's download in
+   `CMake/Packaging.cmake`; nothing the drift table derives from (`generate-builds.yml`,
+   `linux-build-deps/dnf.txt`) changed.
+7. **BanjoKazooie's first clean build failed on the network, not on us.** GitHub
+   answered 504 for libultraship's `stb_image.h` download (`github.com/.../raw/...`)
+   while `raw.githubusercontent.com` served the same file; the retry an hour later
+   built. No task: nothing of ours to fix.
+8. **Mineclonia's `fetch.sh` could not bump a pin.** With a checkout already present it
+   ran `git checkout <new pin>` without fetching, and failed (`unable to read tree`). It
+   now fetches when the checkout lacks the pin; a second run is a no-op. The first smoke
+   run had passed against the stale 5.18.0 tree, so the build and smoke were re-run,
+   from scratch, at 5.18.1.
+9. **The pin docs were edited by one script**,
+   `tasks/adhoc/imps-sweep-four/update_pin_docs.py`, which replaces exact passages and
+   stops if any is not found once.
+
+### Result
+
+Every moved project is bumped, gated and built from scratch; commits on
+`sync-upstream-2026-12`:
+
+| Project | Pin | Replay | Clean build |
+| -- | -- | -- | -- |
+| BanjoKazooie | `6b39bbad` | no conflict | AppImage, 14 MB |
+| MajorasMask | `99a989d7` | no conflict | AppImage, 16 MB |
+| OcarinaOfTime | `9757ed67` (9.3.2) | one rename conflict, resolved by tool | AppImage, 22 MB |
+| SuperMario64 | `74828c56` | no conflict | AppImage, 15 MB |
+| mineclonia (Luanti) | `5.18.1` | no patches | container build + `SMOKE PASS` |
+
+Nothing went unresolved, so no task was filed. Owed to the maintainer: the four
+play-tests (on his host), and the decision on the sweep scripts in
+`tasks/adhoc/imps-sweep-four/` (one-shot records; `git rm` them when this log no longer
+needs them, or promote `replay_project.sh` to `tools/` for sweep five).
+
+### The branch rebased onto master (2026-12-21)
+
+`master` gained 17 commits while the branch waited, among them an mdformat rewrap of
+every tracked Markdown file. The ten commits were replayed onto it (agent, unattended,
+unsigned; William Emerison Six <billsix@gmail.com>: "see if you can rebase
+sync-upstream-2026-12 from imps onto master, use your discretion"). Ten Markdown files
+conflicted; each was merged three-way after giving the base and the branch's side
+master's formatting (blank lines between header fields, then the pinned mdformat from
+`tools/mdformat-requirements.txt`), with no conflict left. A first attempt that simply
+took the branch's text dropped master's new paragraphs in `CLAUDE.md` and
+`n64/SuperMario64/CLAUDE.md`; it was discarded. Checked afterwards: outside Markdown,
+the rebased branch differs from the old one by exactly master's changes; each Markdown
+file equals the old branch's version in master's formatting, plus those two paragraphs.
+The old tip stays on `backup/sync-upstream-2026-12-pre-rebase` until the merge.

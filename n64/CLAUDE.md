@@ -168,37 +168,39 @@ verification-date / fork-migration history is
 `tasks/reference/imps/game-port-history.md`.
 
 - `n64/OcarinaOfTime/` — Ship of Harkinian
-  (https://github.com/HarbourMasters/Shipwright), pin `64df9cb8` (develop HEAD of
-  2026-11-23, bumped from 41ae6cd3 2026-11-26). 36-patch upstream-bound
+  (https://github.com/HarbourMasters/Shipwright), pin `9757ed67` (develop HEAD of
+  2026-12-10, 9.3.2; bumped from 64df9cb8 2026-12-11). 36-patch upstream-bound
   `upstreamable-standard-c` stream (assembly-isms → standard C) under the 490-patch
-  `upstreamable-rename-decomp` series, plus the ci-appimage patch; all replayed onto the
-  new pin with no conflict. `check_renames all`, `check_patches_apply` (527 patches from
-  the bare pin) and `check_upstreamable_applies` green; standard-c asmdiff tree gate
-  green (486/486) and the rename stream proven codegen-neutral (479/487, 8 not built);
-  LUS gitlink unchanged (`da6daf1a`). AppImage build verified 2026-11-26; **play-test
-  pending** (the maintainer's). Details: `n64/OcarinaOfTime/CLAUDE.md`.
+  `upstreamable-rename-decomp` series, plus the ci-appimage patch; replayed onto the new
+  pin with one rename conflict, resolved by `tools/resolve_rename_conflicts.py`.
+  `check_renames all`, `check_patches_apply` (527 patches from the bare pin) and
+  `check_upstreamable_applies` green; standard-c asmdiff tree gate green (486/486) and
+  the rename stream proven codegen-neutral (479/487, 8 not built); LUS gitlink da6daf1a
+  → ed401ba3. AppImage build verified 2026-12-11; **play-test pending** (the
+  maintainer's). Details: `n64/OcarinaOfTime/CLAUDE.md`.
 - `n64/MajorasMask/` — 2 Ship 2 Harkinian
-  (https://github.com/HarbourMasters/2ship2harkinian), pin `7e3d051b` (bumped from
-  f1dda4c2 2026-11-26; before that e8757c14 2026-10-19). Two patches, one per
+  (https://github.com/HarbourMasters/2ship2harkinian), pin `99a989d7` (bumped from
+  7e3d051b 2026-12-11; before that f1dda4c2 2026-11-26). Two patches, one per
   upstreamable stream (the 64-bit audio/scheduler fixes; the containerized AppImage CI
   build); both apply at the new pin (gates green, LUS gitlink unchanged 7f9b86a5);
-  AppImage build verified 2026-11-26; play-test pending (maintainer's). Details:
+  AppImage build verified 2026-12-11; play-test pending (maintainer's). Details:
   `n64/MajorasMask/CLAUDE.md`.
 - `n64/SuperMario64/` — Ghostship (https://github.com/HarbourMasters/Ghostship), pin
-  `aefb89b8` (bumped from 40eef138 2026-11-26). 46-patch upstream-bound
-  `upstreamable-standard-c` stream (assembly-isms → standard C, codegen-identical at
-  this pin: 104 of 104 files) + 3-patch cheat series (in upstream's feature registry
-  since this bump) + the ci-appimage patch + a 2-patch upstream documentation fix
-  (`upstreamable-eventsystem-guide`) + the book markers in both lanes; all gates green;
-  LUS gitlink 93a1a417 → 37daaa66; AppImage build verified 2026-11-26; play-test pending
-  (maintainer's); podman build; carries a Sphinx book (`SuperMario64/book/`). Details:
-  `n64/SuperMario64/CLAUDE.md`.
+  `74828c56` (bumped from aefb89b8 2026-12-11; before that 40eef138 2026-11-26).
+  46-patch upstream-bound `upstreamable-standard-c` stream (assembly-isms → standard C,
+  codegen-identical at this pin: 104 of 104 files) + 3-patch cheat series (in upstream's
+  feature registry since this bump) + the ci-appimage patch + a 2-patch upstream
+  documentation fix (`upstreamable-eventsystem-guide`) + the book markers in both lanes;
+  all gates green; LUS gitlink 37daaa66 (unchanged at this pin); AppImage build verified
+  2026-12-11; play-test pending (maintainer's); podman build; carries a Sphinx book
+  (`SuperMario64/book/`). Details: `n64/SuperMario64/CLAUDE.md`.
 - `n64/BanjoKazooie/` — Lighthouse (https://github.com/HarbourMasters/Lighthouse), pin
-  `f757b547` (bumped from 4e8dfd23 2026-11-26; before that 5c948c59 2026-10-19). 4-patch
+  `6b39bbad` (bumped from f757b547 2026-12-11; before that 4e8dfd23 2026-11-26). 4-patch
   `fixOnFedora` series (a submitted upstream PR) plus the ci-appimage patch; both apply
-  at the new pin (gates green; LUS gitlink 62e973ae → 92ed57bc, now from the JeodC
-  fork); AppImage build verified 2026-11-26; play-test pending (maintainer's). Podman
-  build. Details: `n64/BanjoKazooie/CLAUDE.md`.
+  at the new pin (gates green; LUS gitlink 92ed57bc from the JeodC fork; Torch now from
+  the JiggyIndustries fork, so `fetch.sh` syncs submodule URLs); AppImage build verified
+  2026-12-11; play-test pending (maintainer's). Podman build. Details:
+  `n64/BanjoKazooie/CLAUDE.md`.
 - `n64/PaperMario/` — PaperBoat (https://github.com/HarbourMasters/PaperBoat), pin
   `1.0.3` (`7f038b85`, bumped from 1.0.2 2026-10-20). 2-patch game-tree series (CLI ROM
   import on Linux + a precise refusal of unsupported ROMs); the former libultraship-lane

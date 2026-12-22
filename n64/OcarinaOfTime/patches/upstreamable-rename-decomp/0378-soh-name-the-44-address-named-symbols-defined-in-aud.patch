@@ -1,4 +1,4 @@
-From c3a6fe0a0be8a6a4d74a9f86e69055720158c954 Mon Sep 17 00:00:00 2001
+From d1dcf0ef095f743eaa947c7d922cebdc740730d9 Mon Sep 17 00:00:00 2001
 From: William Emerison Six <billsix@gmail.com>
 Date: Tue, 8 Sep 2026 03:25:31 +0000
 Subject: [PATCH 378/490] soh: name the 44 address-named symbols defined in
@@ -377,18 +377,18 @@ index 441d015ca..b91e74b32 100644
                      case 1:
                          // Reset (Dungeon) / Return to Spawn (Overworld)
 diff --git a/soh/soh/Enhancements/QoL/PauseWarp.cpp b/soh/soh/Enhancements/QoL/PauseWarp.cpp
-index f19fe9c2f..90ee7e065 100644
+index f85ebc64c..48269909d 100644
 --- a/soh/soh/Enhancements/QoL/PauseWarp.cpp
 +++ b/soh/soh/Enhancements/QoL/PauseWarp.cpp
-@@ -72,7 +72,7 @@ static void ActivateWarp(PauseContext* pauseCtx, int song) {
+@@ -94,7 +94,7 @@ static void ClosePauseMenu(PauseContext* pauseCtx) {
      Interface_SetDoAction(gPlayState, DO_ACTION_NONE);
      pauseCtx->state = 0x12;
      WREG(2) = -6240;
 -    func_800F64E0(0);
 +    Audio_SetPauseState(0);  // was func_800F64E0 [LLM:HIGH]
      pauseCtx->unk_1E4 = 0;
-     int idx = song - QUEST_SONG_MINUET;
-     gPlayState->msgCtx.lastPlayedSong = ocarinaSongMap[idx];
+ }
+ 
 diff --git a/soh/soh/Enhancements/audio/AudioEditor.cpp b/soh/soh/Enhancements/audio/AudioEditor.cpp
 index 20ae9d949..5f6c8f701 100644
 --- a/soh/soh/Enhancements/audio/AudioEditor.cpp
@@ -412,10 +412,10 @@ index 20ae9d949..5f6c8f701 100644
              } else {
                  if (sequenceType == SEQ_SFX || sequenceType == SEQ_VOICE) {
 diff --git a/soh/src/code/audio_general.c b/soh/src/code/audio_general.c
-index a666d56ba..f86d44d5e 100644
+index bd362c22d..96e8ec67b 100644
 --- a/soh/src/code/audio_general.c
 +++ b/soh/src/code/audio_general.c
-@@ -116,11 +116,16 @@ u8 gUsedChannelsPerBank[4][7] = {
+@@ -117,11 +117,16 @@ u8 gUsedChannelsPerBank[4][7] = {
      { 2, 1, 0, 0, 1, 1, 1 },
  };
  
@@ -437,7 +437,7 @@ index a666d56ba..f86d44d5e 100644
  f32 sBehindScreenZ[2] = { -15.0f, -65.0f };
  u8 sAudioIncreasingTranspose = 0;
  u8 gMorphaTransposeTable[16] = { 0, 0, 0, 1, 1, 2, 4, 6, 8, 8, 8, 8, 8, 8, 8, 8 };
-@@ -130,7 +135,8 @@ f32 sSfxSwordChargeFreq = 1.0f;
+@@ -131,7 +136,8 @@ f32 sSfxSwordChargeFreq = 1.0f;
  u8 sGanonsTowerLevelsVol[8] = { 127, 80, 75, 73, 70, 68, 65, 60 };
  u8 sEnterGanonsTowerTimer = 0;
  s8 sSoundOutputMode = 2;
@@ -447,7 +447,7 @@ index a666d56ba..f86d44d5e 100644
  s8 sAudioCutsceneFlag = 0;
  s8 sSpecReverb = 0;
  s8 sAudioEnvReverb = 0;
-@@ -151,13 +157,14 @@ u8 sAudioExtraFilter = 0;
+@@ -152,13 +158,14 @@ u8 sAudioExtraFilter = 0;
  u8 sAudioBaseFilter2 = 0;
  u8 sAudioExtraFilter2 = 0;
  Vec3f* sSariaBgmPtr = NULL;
@@ -464,7 +464,7 @@ index a666d56ba..f86d44d5e 100644
  
  /**
   * These two sequence flags work together to implement a “resume playing from where you left off” system for scene
-@@ -1255,16 +1262,24 @@ OcarinaSongButtons gOcarinaSongButtons[OCARINA_SONG_MAX] = {
+@@ -1256,16 +1263,24 @@ OcarinaSongButtons gOcarinaSongButtons[OCARINA_SONG_MAX] = {
  
  u32 sAudioUpdateStartTime; // decomp: debug only
  u32 sAudioUpdateEndTime;   // decomp: debug only
@@ -497,7 +497,7 @@ index a666d56ba..f86d44d5e 100644
  struct {
      s8 str[5];
      u16 num;
-@@ -1280,7 +1295,8 @@ char sBinToStrBuf[0x20]; // decomp: debug only
+@@ -1281,7 +1296,8 @@ char sBinToStrBuf[0x20]; // decomp: debug only
  u8 sMalonSingingTimer;
  u8 sAudioSpecPeakNumNotes[0x12]; // decomp: debug only
  u8 sMalonSingingDisabled;
@@ -507,7 +507,7 @@ index a666d56ba..f86d44d5e 100644
  u8 sFanfareStartTimer;
  u16 sFanfareSeqId;
  
-@@ -1319,16 +1335,16 @@ s32 sAudioUpdateTaskEnd;      // decomp: debug only
+@@ -1320,16 +1336,16 @@ s32 sAudioUpdateTaskEnd;      // decomp: debug only
      F(sOcarinaSongNotes[OCARINA_SONG_SCARECROW_SPAWN]) \
      F(sOcaMemoryGameAppendPos)                         \
      F(sOcaMemoryGameEndPos)                            \
@@ -530,7 +530,7 @@ index a666d56ba..f86d44d5e 100644
      F(sAudioCutsceneFlag)                              \
      F(sSpecReverb)                                     \
      F(sAudioEnvReverb)                                 \
-@@ -1346,16 +1362,16 @@ s32 sAudioUpdateTaskEnd;      // decomp: debug only
+@@ -1347,16 +1363,16 @@ s32 sAudioUpdateTaskEnd;      // decomp: debug only
      F(sAudioBaseFilter2)                               \
      F(sAudioExtraFilter2)                              \
      F(sSariaBgmPtr)                                    \
@@ -555,7 +555,7 @@ index a666d56ba..f86d44d5e 100644
      F(sRiverSoundMainBgmVol)                           \
      F(sRiverSoundMainBgmCurrentVol)                    \
      F(sRiverSoundMainBgmLower)                         \
-@@ -1364,7 +1380,7 @@ s32 sAudioUpdateTaskEnd;      // decomp: debug only
+@@ -1365,7 +1381,7 @@ s32 sAudioUpdateTaskEnd;      // decomp: debug only
      F(sSfxChannelState)                                \
      F(sMalonSingingTimer)                              \
      F(sMalonSingingDisabled)                           \
@@ -564,7 +564,7 @@ index a666d56ba..f86d44d5e 100644
      F(sFanfareStartTimer)                              \
      F(sFanfareSeqId)                                   \
      F(sRecordingState)                                 \
-@@ -3435,7 +3451,7 @@ void AudioDebug_ProcessInput_SndCont(void) {
+@@ -3436,7 +3452,7 @@ void AudioDebug_ProcessInput_SndCont(void) {
  
      if (CHECK_BTN_ANY(sDebugPadPress, BTN_CRIGHT)) {
          if (sAudioSndContSel == 0) {
@@ -573,7 +573,7 @@ index a666d56ba..f86d44d5e 100644
          }
      }
  }
-@@ -3942,13 +3958,16 @@ void Audio_Update(void) {
+@@ -3943,13 +3959,16 @@ void Audio_Update(void) {
      }
  }
  
@@ -593,7 +593,7 @@ index a666d56ba..f86d44d5e 100644
      Audio_QueueCmdS32(0x82 << 24 | SEQ_PLAYER_BGM_MAIN << 16 | (((u8)arg0 & 0xFF) << 8), 1);
  }
  
-@@ -4126,7 +4145,8 @@ f32 Audio_ComputeSoundFreqScale(u8 bankId, u8 entryIdx) {
+@@ -4127,7 +4146,8 @@ f32 Audio_ComputeSoundFreqScale(u8 bankId, u8 entryIdx) {
      return freq;
  }
  
@@ -603,7 +603,7 @@ index a666d56ba..f86d44d5e 100644
      s8 phi_v0;
      u8 phi_v1;
      f32 phi_f0;
-@@ -4173,7 +4193,8 @@ u8 func_800F37B8(f32 behindScreenZ, SoundBankEntry* arg1, s8 arg2) {
+@@ -4174,7 +4194,8 @@ u8 func_800F37B8(f32 behindScreenZ, SoundBankEntry* arg1, s8 arg2) {
      return (phi_v1 * 0x10) + (u8)((phi_f0 * phi_f12) / (10000.0f / 5.2f));
  }
  
@@ -613,7 +613,7 @@ index a666d56ba..f86d44d5e 100644
      s8 ret = 0;
  
      if (arg0 >= 0.0f) {
-@@ -4206,7 +4227,7 @@ void Audio_SetSfxProperties(u8 bankId, u8 entryIdx, u8 channelIdx) {
+@@ -4207,7 +4228,7 @@ void Audio_SetSfxProperties(u8 bankId, u8 entryIdx, u8 channelIdx) {
          case BANK_ENEMY:
          case BANK_VOICE:
              if (sSoundOutputMode == 2) {
@@ -622,7 +622,7 @@ index a666d56ba..f86d44d5e 100644
              }
              // fallthrough
          case BANK_OCARINA:
-@@ -4242,7 +4263,7 @@ void Audio_SetSfxProperties(u8 bankId, u8 entryIdx, u8 channelIdx) {
+@@ -4243,7 +4264,7 @@ void Audio_SetSfxProperties(u8 bankId, u8 entryIdx, u8 channelIdx) {
              if ((baseFilter | sAudioExtraFilter) != 0) {
                  filter = (baseFilter | sAudioExtraFilter);
              } else if (sSoundOutputMode == 2 && (entry->sfxParams & 0x2000) == 0) {
@@ -631,7 +631,7 @@ index a666d56ba..f86d44d5e 100644
              }
              break;
          case BANK_SYSTEM:
-@@ -4369,29 +4390,31 @@ void Audio_PlayCutsceneEffectsSequence(u8 arg0) {
+@@ -4370,29 +4391,31 @@ void Audio_PlayCutsceneEffectsSequence(u8 arg0) {
      }
  }
  
@@ -671,7 +671,7 @@ index a666d56ba..f86d44d5e 100644
  
      if ((sfxId & 0xF0) == 0xB0) {
          phi_f0 = 0.3f;
-@@ -4408,18 +4431,20 @@ void func_800F4010(Vec3f* pos, u16 sfxId, f32 arg2) {
+@@ -4409,18 +4432,20 @@ void func_800F4010(Vec3f* pos, u16 sfxId, f32 arg2) {
          } else {
              sfxId2 = NA_SE_PL_METALEFFECT_KID;
          }
@@ -699,7 +699,7 @@ index a666d56ba..f86d44d5e 100644
  }
  void Audio_PlaySoundRandom(Vec3f* pos, u16 baseSfxId, u8 randLim) {
      u8 offset = Audio_NextRandom() % randLim;
-@@ -4453,49 +4478,55 @@ void Audio_PlaySwordChargeSfx(Vec3f* pos, u8 level) {
+@@ -4454,49 +4479,55 @@ void Audio_PlaySwordChargeSfx(Vec3f* pos, u8 level) {
      }
  }
  
@@ -778,7 +778,7 @@ index a666d56ba..f86d44d5e 100644
  }
  
  void Audio_PlaySoundRiver(Vec3f* pos, f32 freqScale) {
-@@ -4623,7 +4654,7 @@ void Audio_UpdateRiverSoundVolumes(void) {
+@@ -4624,7 +4655,7 @@ void Audio_UpdateRiverSoundVolumes(void) {
              sRiverSoundMainBgmRestore = 1;
          }
          sRiverSoundMainBgmLower = 0;
@@ -787,7 +787,7 @@ index a666d56ba..f86d44d5e 100644
          Audio_SetVolScale(SEQ_PLAYER_BGM_MAIN, 0, 0x7F, 0xA);
          sRiverSoundMainBgmCurrentVol = 0x7F;
          sRiverSoundMainBgmRestore = 0;
-@@ -4655,7 +4686,8 @@ void Audio_PlaySoundTransposed(Vec3f* pos, u16 sfxId, s8 semitone) {
+@@ -4656,7 +4687,8 @@ void Audio_PlaySoundTransposed(Vec3f* pos, u16 sfxId, s8 semitone) {
                           &gSfxDefaultReverb);
  }
  
@@ -797,7 +797,7 @@ index a666d56ba..f86d44d5e 100644
      u8 phi_s1 = 0;
      u8 i;
      u8 bankId;
-@@ -4676,21 +4708,22 @@ void func_800F4C58(Vec3f* pos, u16 sfxId, u8 arg2) {
+@@ -4677,21 +4709,22 @@ void func_800F4C58(Vec3f* pos, u16 sfxId, u8 arg2) {
      Audio_PlaySfxGeneral(sfxId, pos, 4, &gSfxDefaultFreqAndVolScale, &gSfxDefaultFreqAndVolScale, &gSfxDefaultReverb);
  }
  
@@ -825,7 +825,7 @@ index a666d56ba..f86d44d5e 100644
      }
  
      if (sSariaBgmPtr->x > 100.0f) {
-@@ -4701,12 +4734,12 @@ void func_800F4E30(Vec3f* pos, f32 arg1) {
+@@ -4702,12 +4735,12 @@ void func_800F4E30(Vec3f* pos, f32 arg1) {
          phi_s4 = ((sSariaBgmPtr->x / 100.0f) * 64.0f) + 64.0f;
      }
  
@@ -841,7 +841,7 @@ index a666d56ba..f86d44d5e 100644
      }
  
      for (i = 0; i < 0x10; i++) {
-@@ -4781,8 +4814,8 @@ void Audio_PlaySariaBgm(Vec3f* pos, u16 seqId, u16 distMax) {
+@@ -4784,8 +4817,8 @@ void Audio_PlaySariaBgm(Vec3f* pos, u16 seqId, u16 distMax) {
      u8 vol;
      f32 prevDist;
  
@@ -852,7 +852,7 @@ index a666d56ba..f86d44d5e 100644
          return;
      }
  
-@@ -4942,7 +4975,8 @@ s32 Audio_IsSequencePlaying(u8 arg0) {
+@@ -4945,7 +4978,8 @@ s32 Audio_IsSequencePlaying(u8 arg0) {
   * Plays a sequence on the main bgm player, but stores the previous sequence to return to later
   * Designed for the mini-boss sequence, but also used by mini-game 2 sequence
   */
@@ -862,7 +862,7 @@ index a666d56ba..f86d44d5e 100644
      u16 curSeqId = Audio_GetActiveSeqId(SEQ_PLAYER_BGM_MAIN);
  
      if ((curSeqId & 0xFF) != NA_BGM_GANON_TOWER && (curSeqId & 0xFF) != NA_BGM_ESCAPE && curSeqId != seqId) {
-@@ -4957,7 +4991,7 @@ void func_800F5ACC(u16 seqId) {
+@@ -4960,7 +4994,7 @@ void func_800F5ACC(u16 seqId) {
      }
  }
  
@@ -871,7 +871,7 @@ index a666d56ba..f86d44d5e 100644
  void PreviewSequence(u16 seqId) {
      u16 curSeqId = Audio_GetActiveSeqId(SEQ_PLAYER_BGM_MAIN);
  
-@@ -4974,7 +5008,7 @@ void PreviewSequence(u16 seqId) {
+@@ -4977,7 +5011,7 @@ void PreviewSequence(u16 seqId) {
  }
  
  /**
@@ -880,7 +880,7 @@ index a666d56ba..f86d44d5e 100644
   */
  // LLM generated name (HIGH), was func_800F5B58: restarts sPrevMainBgmSeqId on the main BGM player
  void Audio_RestorePrevBgm(void) {
-@@ -4993,7 +5027,8 @@ void Audio_RestorePrevBgm(void) {
+@@ -4996,7 +5030,8 @@ void Audio_RestorePrevBgm(void) {
  /**
   * Plays the nature ambience sequence on the main bgm player, but stores the previous sequence to return to later
   */
@@ -890,7 +890,7 @@ index a666d56ba..f86d44d5e 100644
      u16 curSeqId = Audio_GetActiveSeqId(SEQ_PLAYER_BGM_MAIN);
  
      if (curSeqId != NA_BGM_NATURE_AMBIENCE) {
-@@ -5004,9 +5039,10 @@ void func_800F5BF0(u8 natureAmbienceId) {
+@@ -5007,9 +5042,10 @@ void func_800F5BF0(u8 natureAmbienceId) {
  }
  
  /**
@@ -903,7 +903,7 @@ index a666d56ba..f86d44d5e 100644
      if (sPrevMainBgmSeqId != NA_BGM_DISABLED) {
          Audio_StartSeq(SEQ_PLAYER_BGM_MAIN, 0, sPrevMainBgmSeqId);
      }
-@@ -5229,8 +5265,9 @@ void Audio_UpdateMalonSinging(f32 dist, u16 arg1) {
+@@ -5232,8 +5268,9 @@ void Audio_UpdateMalonSinging(f32 dist, u16 arg1) {
      }
  }
  
@@ -915,7 +915,7 @@ index a666d56ba..f86d44d5e 100644
      if (arg0 != 0) {
          Audio_PlaySfxGeneral(NA_SE_SY_WIN_OPEN, &gSfxDefaultPos, 4, &gSfxDefaultFreqAndVolScale,
                               &gSfxDefaultFreqAndVolScale, &gSfxDefaultReverb);
-@@ -5361,7 +5398,8 @@ void Audio_PlaySfxIfNotInCutscene(u16 sfxId) {
+@@ -5364,7 +5401,8 @@ void Audio_PlaySfxIfNotInCutscene(u16 sfxId) {
                                          &gSfxDefaultFreqAndVolScale, &gSfxDefaultReverb);
  }
  
@@ -925,7 +925,7 @@ index a666d56ba..f86d44d5e 100644
      s32 skip;
      u8 i;
  
-@@ -5397,7 +5435,8 @@ void Audio_StopBgmAndFanfare(u16 arg0) {
+@@ -5400,7 +5438,8 @@ void Audio_StopBgmAndFanfare(u16 arg0) {
      Audio_SetVolScale(SEQ_PLAYER_BGM_MAIN, 1, 0x7F, 0);
  }
  
@@ -935,7 +935,7 @@ index a666d56ba..f86d44d5e 100644
      Audio_StartSequence(SEQ_PLAYER_SFX, 0, 0xFF, 5);
  }
  
-@@ -5409,14 +5448,16 @@ void Audio_DisableAllSeq(void) {
+@@ -5412,14 +5451,16 @@ void Audio_DisableAllSeq(void) {
      Audio_ScheduleProcessCmds();
  }
  
@@ -955,7 +955,7 @@ index a666d56ba..f86d44d5e 100644
      }
  }
  
-@@ -5427,8 +5468,8 @@ void Audio_PreNMI(void) {
+@@ -5430,8 +5471,8 @@ void Audio_PreNMI(void) {
  // LLM generated name (HIGH), was func_800F6C34: resets audio filter/seq-mode/lerp state; called during audio reset
  void Audio_ResetData(void) {
      sPrevSeqMode = 0;
@@ -966,7 +966,7 @@ index a666d56ba..f86d44d5e 100644
      sAudioBaseFilter = 0;
      sAudioExtraFilter = 0;
      sAudioBaseFilter2 = 0;
-@@ -5438,7 +5479,7 @@ void Audio_ResetData(void) {
+@@ -5441,7 +5482,7 @@ void Audio_ResetData(void) {
      sWaterfallFreqScaleLerp.remainingFrames = 0;
      sRiverFreqScaleLerp.value = 1.0f;
      sWaterfallFreqScaleLerp.value = 1.0f;
@@ -975,7 +975,7 @@ index a666d56ba..f86d44d5e 100644
      sRiverSoundMainBgmVol = 0x7F;
      sRiverSoundMainBgmCurrentVol = 0x7F;
      sRiverSoundMainBgmLower = 0;
-@@ -5446,12 +5487,12 @@ void Audio_ResetData(void) {
+@@ -5449,12 +5490,12 @@ void Audio_ResetData(void) {
      sGanonsTowerVol = 0xFF;
      sMalonSingingTimer = 0;
      sSpecReverb = sSpecReverbs[gAudioSpecId];
@@ -990,7 +990,7 @@ index a666d56ba..f86d44d5e 100644
      sMalonSingingDisabled = 0;
  }
  
-@@ -5553,14 +5594,16 @@ void Audio_InitSound(void) {
+@@ -5556,14 +5597,16 @@ void Audio_InitSound(void) {
      Audio_StartSequence(SEQ_PLAYER_SFX, 0, 0x70, 10);
  }
  
@@ -1009,7 +1009,7 @@ index a666d56ba..f86d44d5e 100644
      sAudioResetState = 1;
      Audio_ResetData();
      AudioOcarina_ResetStaffs();
-@@ -5569,7 +5612,8 @@ void func_800F71BC(s32 arg0) {
+@@ -5572,7 +5615,8 @@ void func_800F71BC(s32 arg0) {
      Audio_ResetSounds();
  }
  
@@ -1088,10 +1088,10 @@ index dfe2a27d7..023c20ca7 100644
      }
  }
 diff --git a/soh/src/code/z_parameter.c b/soh/src/code/z_parameter.c
-index abf12e79f..214462988 100644
+index 2413a6173..97f2b7cdd 100644
 --- a/soh/src/code/z_parameter.c
 +++ b/soh/src/code/z_parameter.c
-@@ -2843,7 +2843,7 @@ void Interface_SetNaviCall(PlayState* play, u16 naviCallState) {
+@@ -2846,7 +2846,7 @@ void Interface_SetNaviCall(PlayState* play, u16 naviCallState) {
              // clang-format on
  
              if (naviCallState == 0x1D) {
@@ -1100,7 +1100,7 @@ index abf12e79f..214462988 100644
              }
          }
  
-@@ -6919,7 +6919,7 @@ void Interface_Update(PlayState* play) {
+@@ -6922,7 +6922,7 @@ void Interface_Update(PlayState* play) {
  
              play->transitionTrigger = TRANS_TRIGGER_START;
              gSaveContext.sunsSongState = SUNSSONG_INACTIVE;
@@ -1716,7 +1716,7 @@ index 31a1e855a..d69182a4e 100644
  
              case 763:
 diff --git a/soh/src/overlays/actors/ovl_player_actor/z_player.c b/soh/src/overlays/actors/ovl_player_actor/z_player.c
-index d7c25e8cc..a21168647 100644
+index e880cd4a4..18fae203a 100644
 --- a/soh/src/overlays/actors/ovl_player_actor/z_player.c
 +++ b/soh/src/overlays/actors/ovl_player_actor/z_player.c
 @@ -1728,7 +1728,7 @@ void Player_PlayVoiceSfx(Player* this, u16 sfxId) {
@@ -1764,7 +1764,7 @@ index d7c25e8cc..a21168647 100644
                  }
              } else {
                  this->actor.speedXZ = this->linearVelocity;
-@@ -14634,7 +14634,7 @@ void Player_Action_SlideOnSlope(Player* this, PlayState* play) {
+@@ -14632,7 +14632,7 @@ void Player_Action_SlideOnSlope(Player* this, PlayState* play) {
      this->stateFlags2 |= PLAYER_STATE2_DISABLE_ROTATION_Z_TARGET | PLAYER_STATE2_DISABLE_ROTATION_ALWAYS;
      LinkAnimation_Update(play, &this->skelAnime);
      func_8084269C(play, this);
@@ -1774,10 +1774,10 @@ index d7c25e8cc..a21168647 100644
      if (Player_ActionHandler_13(this, play) == 0) {
          CollisionPoly* floorPoly = this->actor.floorPoly;
 diff --git a/soh/src/overlays/gamestates/ovl_file_choose/z_file_choose.c b/soh/src/overlays/gamestates/ovl_file_choose/z_file_choose.c
-index 7488e71db..581dec810 100644
+index de28d6ddc..414fc271f 100644
 --- a/soh/src/overlays/gamestates/ovl_file_choose/z_file_choose.c
 +++ b/soh/src/overlays/gamestates/ovl_file_choose/z_file_choose.c
-@@ -2594,7 +2594,7 @@ void FileChoose_ConfirmFile(GameState* thisx) {
+@@ -2599,7 +2599,7 @@ void FileChoose_ConfirmFile(GameState* thisx) {
              Audio_PlaySfxGeneral(NA_SE_SY_FSEL_DECIDE_L, &gSfxDefaultPos, 4, &gSfxDefaultFreqAndVolScale,
                                   &gSfxDefaultFreqAndVolScale, &gSfxDefaultReverb);
              this->selectMode = SM_FADE_OUT;

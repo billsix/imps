@@ -5,7 +5,7 @@
 # checkout) so this works on a bare machine BEFORE the first fetch. Mineclonia
 # itself is Lua + assets and needs nothing.
 #
-# Source: the "For Fedora users" list in Luanti 5.18.0's doc/compiling/linux.md,
+# Source: the "For Fedora users" list in Luanti 5.18.1's doc/compiling/linux.md,
 # minus kernel-devel/automake (not used by the CMake build), plus git and
 # ninja-build. This is the native-build counterpart of the Dockerfile's dnf
 # install: the same set MINUS the container-only headless-smoke deps

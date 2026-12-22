@@ -21,7 +21,11 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
 UPSTREAM=https://github.com/HarbourMasters/Ghostship.git
 
 # The pinned base commit: tip of upstream's 'develop' branch. Bumped to the
-# 2026-10-27 develop HEAD on 2026-11-26 (third sweep,
+# 2026-12-10 develop HEAD on 2026-12-11 (sweep four,
+# ../../tasks/imps-check-upstreams-and-rebase-patches.md): every stream replays with
+# no conflict; upstream changed three files and no gitlink; AppImage build verified
+# 2026-12-11; play-test pending (the maintainer's).
+# Before that, bumped to the 2026-10-27 develop HEAD (aefb89b8) on 2026-11-26 (third sweep,
 # tasks/archive/mario64/2026/11/26/mario64-bump-pin-port-cheats-to-feature-registry.md): standard-c (46) replays
 # with one hand resolution and is proven codegen-identical at this pin (104 of 104
 # files); the three cheats were ported onto upstream's feature registry; the book
@@ -32,7 +36,7 @@ UPSTREAM=https://github.com/HarbourMasters/Ghostship.git
 # (the maintainer's).
 # (Was 40eef138, bumped 2026-10-08; still AFTER upstream merged the maintainer's
 # always-fly-on-triple-jump cheat, so that cheat needs no patch.)
-PIN_SHA=aefb89b85e7b78daff62b491ebb2669d2d9270f0
+PIN_SHA=74828c560038283732014133e06334806d67343c
 
 # If this run creates the checkout and then fails, remove it: a half-made one would
 # pass for a finished one. An existing checkout is never removed.

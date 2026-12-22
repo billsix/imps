@@ -6,18 +6,21 @@ Harkinian family — same shape as SoH (see `../OcarinaOfTime/CLAUDE.md`): the M
 submodule.
 
 Managed by imps: `2ship2harkinian/` here is a pristine clone of
-https://github.com/HarbourMasters/2ship2harkinian, pinned by `fetch.sh` at `7e3d051b`
-(tip of upstream `develop` on 2026-11-23; bumped from `f1dda4c2` on 2026-11-26, which
-was bumped from `e8757c14` 2026-10-19), with the maintainer's patches applied by
-`apply.sh`. Not a fork; the patch series is the whole delta. The audio patch replays
-**clean** at `7e3d051b` (upstream has not absorbed it). The ci-appimage patch needed one
-hand resolution in `.github/workflows/main.yml`: upstream quieted the build-log output
-of the inline dependency steps that the patch deletes, so the deletion stands and
-upstream's edits to the other job are kept. `tools/check_patches_apply.sh MajorasMask`
-and `tools/check_upstreamable_applies.sh MajorasMask` are green; the libultraship
-gitlink is unchanged (`7f9b86a5`). A from-scratch AppImage build at this pin is verified
-(2026-11-26, `tools/verify_appimage_builds.sh MajorasMask`: a 16 MB x86-64 ELF, port o2r
-injected from the checkout-root copy); play-test pending.
+https://github.com/HarbourMasters/2ship2harkinian, pinned by `fetch.sh` at `99a989d7`
+(tip of upstream `develop` on 2026-12-01; bumped from `7e3d051b` on 2026-12-11 in sweep
+four, `../../tasks/imps-check-upstreams-and-rebase-patches.md`; before that `f1dda4c2`,
+2026-11-26, and `e8757c14`, 2026-10-19), with the maintainer's patches applied by
+`apply.sh`. Not a fork; the patch series is the whole delta. At `99a989d7` both patches
+replay with no conflict (upstream's only workflow edit was the macOS runner) and
+upstream has not absorbed the audio patch. At the 2026-11-26 bump: The ci-appimage patch
+needed one hand resolution in `.github/workflows/main.yml`: upstream quieted the
+build-log output of the inline dependency steps that the patch deletes, so the deletion
+stands and upstream's edits to the other job are kept.
+`tools/check_patches_apply.sh MajorasMask` and
+`tools/check_upstreamable_applies.sh MajorasMask` are green; the libultraship gitlink is
+unchanged (`7f9b86a5`, still at `99a989d7`). A from-scratch AppImage build at `99a989d7`
+is verified (2026-12-11, `tools/verify_appimage_builds.sh MajorasMask`: a 16 MB x86-64
+ELF, port o2r injected from the checkout-root copy); play-test pending.
 
 ## Scripts
 

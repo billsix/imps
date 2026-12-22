@@ -3,7 +3,7 @@
 # installdependencies.sh — Fedora build dependencies for Ghostship.
 #
 # Package list copied from docs/building.md (Fedora section) at the imps pin
-# aefb89b8: the gcc line plus the optional Vulkan-renderer line
+# aefb89b8 (unchanged at 74828c56): the gcc line plus the optional Vulkan-renderer line
 # (vulkan-loader-devel vulkan-headers libshaderc-devel).  Inlined rather than
 # read at runtime so this works before the first fetch.
 #

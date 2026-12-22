@@ -7,11 +7,20 @@ port layer** (`soh/soh/`, `OTRGlobals` the central glue), and the **libultraship
 runtime (`libultraship/` submodule).
 
 Managed by imps: `Shipwright/` here is a pristine clone of
-https://github.com/HarbourMasters/Shipwright, pinned by `fetch.sh` at `64df9cb8` (tip of
-upstream `develop` on 2026-11-23; bumped from `41ae6cd3` on 2026-11-26, which was bumped
-from `ecd889c2`/9.3.0 on 2026-10-20), with the maintainer's patches applied by
-`apply.sh`. It is not a fork and has no personal branches — the patch series is the
-whole delta.
+https://github.com/HarbourMasters/Shipwright, pinned by `fetch.sh` at `9757ed67` (tip of
+upstream `develop` on 2026-12-10, project version 9.3.2; bumped from `64df9cb8` on
+2026-12-11 in sweep four, `../../tasks/imps-check-upstreams-and-rebase-patches.md`;
+before that `41ae6cd3`, 2026-11-26, and `ecd889c2`/9.3.0, 2026-10-20), with the
+maintainer's patches applied by `apply.sh`. At `9757ed67` the standard-c and ci-appimage
+streams replay with no conflict; the rename stream conflicted once (patch 148,
+`func_80A9CB18` → `EnKz_UpdateTextId`, where upstream wrapped the call's condition) and
+was resolved with `tools/resolve_rename_conflicts.py`. The libultraship gitlink moved
+`da6daf1a` → `ed401ba3`. `check_renames.py all`, `check_patches_apply` (527) and
+`check_upstreamable_applies` are green, the standard-c tree gate is 486 of 486
+identical, the rename stream 479 of 487 identical (8 not built, none differing), and a
+from-scratch AppImage build is verified (2026-12-11,
+`tools/verify_appimage_builds.sh OcarinaOfTime`: a 22 MB x86-64 ELF); play-test pending.
+It is not a fork and has no personal branches — the patch series is the whole delta.
 
 ## Scripts
 

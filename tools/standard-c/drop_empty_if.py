@@ -13,6 +13,9 @@ import re
 import sys
 from pathlib import Path
 
+# ONE_LINE: an empty "if (COND) { }" on one line (groups "indent" and "cond").
+# OPEN_LINE: an "if (COND) {" line (same groups). CLOSE_LINE: a line holding only
+# "}". ELSE_LINE: an "else" line, with or without a leading "}".
 ONE_LINE: re.Pattern[str] = re.compile(
     r"^(?P<indent>\s*)if \((?P<cond>.*)\) \{\s*\}\s*$"
 )

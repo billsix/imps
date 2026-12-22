@@ -11,6 +11,10 @@ import re
 import sys
 from pathlib import Path
 
+# SIMPLE: a plain operand: an optionally negated identifier with "->" or "."
+# members, subscripts or call parentheses, and an optional "++" or "--".
+# PAT: a Yoda comparison, a numeric literal on the left, e.g. "0 < x->count":
+# groups "lit" (hex, integer or float with "f"), "op" (<, <=, > or >=) and "rhs".
 SIMPLE: str = r"-?[A-Za-z_][A-Za-z_0-9]*(?:(?:->|\.)[A-Za-z_][A-Za-z_0-9]*|\[[^\]]*\]|\([^()]*\))*(?:\+\+|--)?"
 PAT: re.Pattern[str] = re.compile(
     r"(?<![A-Za-z_0-9.\]\)])(?P<lit>-?(?:0x[0-9A-Fa-f]+|[0-9]+(?:\.[0-9]*)?f?))\s*(?P<op><=|>=|<|>)\s*(?P<rhs>"

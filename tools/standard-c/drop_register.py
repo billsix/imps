@@ -12,6 +12,8 @@ import re
 import sys
 from pathlib import Path
 
+# REG_DECL: a declaration starting with "register " (group 1 the indent).
+# REG_WORD: the keyword "register" as a whole word.
 REG_DECL: re.Pattern[str] = re.compile(r"^(\s*)register\s+")
 REG_WORD: re.Pattern[str] = re.compile(r"\bregister\b")
 # a trailing comment that is ONLY a MIPS register name (optionally with a stack offset in parens)

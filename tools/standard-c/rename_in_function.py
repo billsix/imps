@@ -19,6 +19,8 @@ from pathlib import Path
 
 def find_scope(lines: list[str], func: str) -> tuple[int, int]:
     """Return (start, end) line indices, inclusive, of the definition or prototype of `func`."""
+    # The head of func's definition or prototype: a line starting with a letter or "_"
+    # that names func followed by "(".
     head_re: re.Pattern[str] = re.compile(r"[A-Za-z_].*\b" + re.escape(func) + r"\(")
     start: int | None = next(
         (i for i, line in enumerate(lines) if head_re.match(line)),
@@ -58,6 +60,7 @@ def main(argv: list[str]) -> None:
     end: int
     start, end = find_scope(lines, func)
 
+    # Any of the old names as a whole word (group 1 the name that matched).
     pat: re.Pattern[str] = re.compile(
         r"\b(" + "|".join(re.escape(k) for k in pairs) + r")\b"
     )

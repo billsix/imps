@@ -31,6 +31,7 @@ WITH_ELSE: re.Pattern[str] = re.compile(
 def fold(m: re.Match[str]) -> str:
     cond: str = m.group("cond")
     # a lone identifier or member read is not known to be 0/1 — only fold comparisons and logic
+    # The condition compares or combines: ==, !=, <, >, && or ||, or starts with "!".
     if not re.search(r"==|!=|<|>|&&|\|\||^!", cond):
         return m.group(0)
     print(

@@ -9,12 +9,16 @@ S=$(cd "$(dirname "$0")" && pwd); W=${ASMDIFF_WORK:-$(mktemp -d)}
 : "${ASMDIFF_BUILD:?set ASMDIFF_BUILD to the configured Ghostship build tree}"
 IMPS=$(git -C "$S" rev-parse --show-toplevel); G="$IMPS/n64/SuperMario64/Ghostship"; TOOL="$IMPS/tools"
 cd "$G"
+# The C files that compare with TRUE or FALSE: "!= FALSE", "== TRUE", "== FALSE"
+# or "!= TRUE".
 FILES=$(grep -rl -E '(!= FALSE|== TRUE|== FALSE|!= TRUE)' src/game src/engine src/goddard src/menu src/audio --include='*.c' --include='*.h' | grep -v 'load_sh\|port_sh\|port_eu\|synthesis_sh\|copt' | sort)
 echo "files: $(echo $FILES | wc -w)"
 KEPT=(); DEFERRED=(); REVIEW="$W/b5_review.txt"; : > "$REVIEW"
 for f in $FILES; do
     out=$(python3 "$TOOL/standard-c/drop_true_false_cmp.py" "$f" 2>&1) || { echo "!! tool failed on $f"; tail -3 <<<"$out"; git checkout -- "$f"; continue; }
     echo "$out" >> "$W/b5_tool_log.txt"
+    # The REVIEW and SKIP lines go to the review list; the count comes from the
+    # "# ... N rewritten" summary line.
     grep -E 'REVIEW|SKIP' <<<"$out" >> "$REVIEW" || true
     n=$(grep -E '^# .*rewritten' <<<"$out" | grep -oE '[0-9]+ rewritten' | grep -oE '^[0-9]+')
     [ "${n:-0}" -gt 0 ] || { echo "-- $f: nothing rewritable"; continue; }

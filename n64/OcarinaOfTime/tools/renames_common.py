@@ -160,6 +160,7 @@ def renamed_symbols():
     return found
 
 
+# A whole C identifier (group 1).
 _IDENT_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\b")
 _NOT_A_NAME = {
     "static",
@@ -215,12 +216,15 @@ def _declared_name(decl):
         return pointer.group(1)
 
     if first("(") < first("=["):
+        # A function declaration's name: the identifier before the first "(" (group 1).
         match = re.search(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(", decl)
         return match.group(1) if match else ""
+    # The text before the first "[", "=" or ";" (a type and the declared name).
     head = re.split(r"[\[=;]", decl, maxsplit=1)[0]
     candidates = [
         t
         for t in _IDENT_RE.findall(head)
+        # Skips names that are still addresses: they start "func_", "D_" or "Struct_".
         if t not in _NOT_A_NAME and not re.match(r"^(func_|D_|Struct_)", t)
     ]
     return candidates[-1] if candidates else ""

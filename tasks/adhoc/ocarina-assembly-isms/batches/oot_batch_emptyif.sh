@@ -4,12 +4,14 @@
 set -u
 . "$(dirname "$0")/oot_lib.sh"
 OOTTOOL="$IMPS/tools/standard-c"
+# The C files with an "if (...) {" line, empty on one line ("{ }") or opening a block.
 FILES=$(grep -rlE '^\s*if \(.*\) \{\s*\}\s*$|^\s*if \(.*\) \{\s*$' soh/src/code soh/src/overlays soh/src/boot --include='*.c' | sort)
 echo "candidate files: $(echo $FILES | wc -w)"
 KEPT=(); DEFERRED=(); : > "$W/oot_b_emptyif_log.txt"
 for f in $FILES; do
     is_compiled "$f" || continue
     out=$(python3 "$OOTTOOL/drop_empty_if.py" "$f" 2>&1) || { echo "!! tool failed on $f"; git checkout -- "$f"; continue; }
+    # The count from the tool's "# FILE: N deleted" summary line.
     n=$(grep -oE '^# .*: [0-9]+ deleted' <<<"$out" | grep -oE '[0-9]+ deleted' | grep -oE '^[0-9]+')
     [ "${n:-0}" -gt 0 ] || continue
     echo "$out" >> "$W/oot_b_emptyif_log.txt"

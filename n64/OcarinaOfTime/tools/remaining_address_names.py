@@ -43,6 +43,8 @@ SW = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "Shipwright",
 )
+# A whole symbol still named after its address: "func_", "D_" or "Struct_" plus 6 to 8
+# hex digits (group 1 the name).
 ADDR = re.compile(
     r"\b(func_[0-9A-Fa-f]{6,8}|D_[0-9A-Fa-f]{6,8}"
     r"|Struct_[0-9A-Fa-f]{6,8})\b"
@@ -53,6 +55,7 @@ EXCLUDE = {
     "soh/src/overlays/actors/ovl_En_Zl2/z_en_zl2.c",
     "soh/src/code/code_800FBCE0.c",
 }
+# A data symbol in a ROM segment, "D_0" plus seven hex digits, e.g. "D_04001234".
 SEGMENT_ADDRESS = re.compile(r"^D_0[0-9A-F]{7}$")
 
 

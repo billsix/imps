@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+# IF_LINE: an "if (COND) {" line (groups "ind" and "cond").
+# CLOSE_LINE: a line holding only "}" (group "ind" its indent).
 IF_LINE: re.Pattern[str] = re.compile(r"^(?P<ind>[ \t]*)if \((?P<cond>.*)\) \{[ \t]*$")
 CLOSE_LINE: re.Pattern[str] = re.compile(r"^(?P<ind>[ \t]*)\}[ \t]*$")
 

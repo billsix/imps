@@ -28,6 +28,10 @@ _ROOT = (
 SRC = _ROOT + "n64/OcarinaOfTime/Shipwright/soh/src"
 DIRS = ["code", "overlays", "boot", "libultra", "buffers"]
 
+# FUNC_OPEN: a one-line C function definition head, e.g. "void f(s32 a) {" (group
+# 1 the name). FUNC_OPEN2: a line starting "name(" (group 1 the name).
+# STRUCT_OPEN: a "struct" or "union" (optionally typedef) line ending in "{".
+# STRUCT_CLOSE: a "} Name;" line. FUNC_CLOSE: a line holding only "}".
 FUNC_OPEN = re.compile(
     r"^[A-Za-z_][A-Za-z_0-9 \*]*[\s\*]([A-Za-z_][A-Za-z_0-9]*)\s*\([^;]*\)\s*\{\s*$"
 )
@@ -38,11 +42,18 @@ STRUCT_OPEN = re.compile(r"^(typedef\s+)?(struct|union)\b[^;]*\{\s*$")
 STRUCT_CLOSE = re.compile(r"^\}\s*[A-Za-z_0-9]*\s*;")
 FUNC_CLOSE = re.compile(r"^\}\s*$")
 
+# A padding local, e.g. "    s32 pad[2]; // comment": optional qualifiers, a type, then
+# group 1 the name (pad, padding, unk_pad or filler plus a suffix), group 2 any array
+# sizes, group 3 a trailing // comment.
 PAD_DECL = re.compile(
     r"^\s+(?:UNUSED\s+)?(?:static\s+)?(?:const\s+)?(?:volatile\s+)?"
     r"(?:struct\s+)?[A-Za-z_][A-Za-z_0-9]*\s+\**((?:pad|padding|unk_pad|filler)[A-Za-z_0-9]*)"
     r"((?:\[[^\]]*\])*)\s*;\s*(//.*)?$"
 )
+# LOCAL_INIT: an initialized local, e.g. "    s32 i = 0;": group 1 the name, group
+# 2 the initializer, group 3 a trailing // comment. SLOT_DECL: a decompiler stack-
+# slot local, named spNN (hex), temp_..., phi_... or new_var..., declared alone,
+# in a list or with "=" (group 1 the name).
 LOCAL_INIT = re.compile(
     r"^\s+(?:UNUSED\s+)?(?:static\s+)?(?:const\s+)?(?:struct\s+)?"
     r"[A-Za-z_][A-Za-z_0-9]*\s+\**([A-Za-z_][A-Za-z_0-9]*)\s*=\s*([^;]+);\s*(//.*)?$"
@@ -73,6 +84,8 @@ def functions(lines):
         m = FUNC_OPEN.match(lines[i])
         if not m:
             # multi-line signature: "ret name(args,\n   more) {"
+            # The first line of a multi-line signature: a return type and name, then "("
+            # with no ";" or "{" after it on the line.
             if re.match(
                 r"^[A-Za-z_][A-Za-z_0-9 \*]*[\s\*][A-Za-z_][A-Za-z_0-9]*\s*\([^;{]*$",
                 lines[i],
@@ -85,6 +98,7 @@ def functions(lines):
                 ):
                     j += 1
                 if j < n and lines[j].rstrip().endswith("{"):
+                    # The function name: the identifier before the first "(" (group 1).
                     name = re.search(r"([A-Za-z_][A-Za-z_0-9]*)\s*\(", lines[i]).group(
                         1
                     )
@@ -108,6 +122,7 @@ def in_struct_spans(lines):
     spans = []
     i = 0
     while i < len(lines):
+        # An indented (nested) "struct" or "union" line ending in "{".
         if STRUCT_OPEN.match(lines[i]) or re.match(
             r"^\s+(typedef\s+)?(struct|union)\b[^;]*\{\s*$",
             lines[i],
@@ -125,6 +140,7 @@ def in_struct_spans(lines):
 
 
 def word_uses(body_lines, name):
+    # The name as a whole word (escaped, so matched literally).
     pat = re.compile(r"\b%s\b" % re.escape(name))
     cnt = 0
     for ln in body_lines:
@@ -175,6 +191,7 @@ def mode_pads():
     for k, v in c.most_common(25):
         print("  %6d %s" % (v, k))
     print("--- shapes (function-local unref) ---")
+    # Each whitespace run in the shape becomes one space.
     c = Counter(re.sub(r"\s+", " ", e[2]) for e in local_unref)
     for k, v in c.most_common(30):
         print("  %6d %s" % (v, k))
@@ -274,6 +291,8 @@ def mode_slots():
             )
 
 
+# A plain local declaration with no initializer, e.g. "    s32 x;": group 1 the name,
+# group 2 a trailing // comment.
 LOCAL_DECL = re.compile(
     r"^\s+(?:static\s+)?(?:const\s+)?(?:struct\s+)?[A-Za-z_][A-Za-z_0-9]*\s+\**([A-Za-z_][A-Za-z_0-9]*)\s*;\s*(//.*)?$"
 )
@@ -301,6 +320,7 @@ def mode_deadassign():
                     or "(" in ln
                 ):
                     continue
+                # The variable as a whole word (escaped, so matched literally).
                 pat = re.compile(r"\b%s\b" % re.escape(var))
                 refs = [
                     (j, l2)
@@ -309,6 +329,8 @@ def mode_deadassign():
                 ]
                 if not refs:
                     continue
+                # A line assigning the variable the result of a call, e.g. "x = f(y);"
+                # (not "=="), with an optional trailing // comment.
                 assign = re.compile(
                     r"^\s*%s\s*=\s*[^=].*\(.*\)\s*;\s*(//.*)?$" % re.escape(var)
                 )

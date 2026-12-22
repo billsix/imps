@@ -18,11 +18,14 @@ export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
 
 status=0
+# The loop reads every repos line that is not blank or a "#" comment.
 while read -r url old_pin _; do
     name="$(basename "$url" .git)"
     if [ "$#" -gt 0 ] && ! printf '%s\n' "$@" | grep -qx "$name"; then continue; fi
     dir="checkout/$name"
     git -C "$dir" fetch -q --tags origin || { echo "$name: fetch failed"; status=1; continue; }
+    # The newest release tag: every tag except those holding pre, rc, beta, alpha or
+    # nightly (any case).
     tag="$(git -C "$dir" tag | grep -v -i -E 'pre|rc|beta|alpha|nightly' | sort -V | tail -1)"
     new_pin="$(git -C "$dir" rev-parse "$tag^{commit}")"
     if [ "$old_pin" = "$new_pin" ]; then
@@ -42,6 +45,8 @@ while read -r url old_pin _; do
     fi
     git -C "$dir" checkout -q --detach "$new_pin"
     date="$(git -C "$dir" log -1 --format=%cd --date=short "$new_pin")"
+    # The repos line "URL  OLDPIN  # TAG DATE": group 1 is the URL and its blanks,
+    # group 2 the blanks before "#"; the pin and the "# TAG DATE" note are replaced.
     sed -i -E "s|^($url[[:space:]]+)$old_pin([[:space:]]+)#.*|\1$new_pin\2# $tag $date|" repos
     echo "$name: $old_pin -> $new_pin ($tag, $date)"
 done < <(grep -v -E '^\s*(#|$)' repos)

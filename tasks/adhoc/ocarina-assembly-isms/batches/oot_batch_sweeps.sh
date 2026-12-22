@@ -8,6 +8,7 @@ A=soh/src/overlays/actors
 echo "== dropping $(git status --short | grep -c '^ M') ungated modified files"; git checkout -- soh; git status --short | grep -v '^??' || echo "clean"
 tool_sweep() { local tool=$1 msg=$2; shift 2; local kept=() f n r
     for f in "$@"; do is_compiled "$f" || continue
+        # The count from the tool's "# total: N" summary line.
         n=$(python3 "$OOTTOOL/$tool" "$f" | grep -oE '^# total: [0-9]+' | grep -oE '[0-9]+$'); [ "${n:-0}" -gt 0 ] || { git checkout -- "$f"; continue; }
         r=$(cd "$IMPS" && bash "$TOOL/asmdiff.sh" "$f" HEAD | head -1)
         case "$r" in IDENTICAL*) echo "OK  $f ($n)"; kept+=("$f");; *) echo "DEF $f ($n): ${r%% —*}"; git checkout -- "$f";; esac

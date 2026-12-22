@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+# One worklist entry, "PATH:LINE:DECL [FUNC]": groups "path", "line", "decl" (the
+# declaration text) and "func" (the function it is in).
 ENTRY: re.Pattern[str] = re.compile(
     r"^(?P<path>[^:]+):(?P<line>\d+):(?P<decl>.+?) \[(?P<func>[A-Za-z_0-9]+)\]$"
 )
@@ -23,6 +25,7 @@ ENTRY: re.Pattern[str] = re.compile(
 def find_function(lines: list[str], func: str) -> tuple[int, int] | None:
     """(start, end) of the function definition `func` — start = the line with `func(` at column 0
     context (a definition, not a call), end = the matching `}` line."""
+    # The definition line of func: a return type at column 0, then the name and "(".
     head: re.Pattern[str] = re.compile(
         r"^[A-Za-z_][A-Za-z_0-9 *]*\b" + re.escape(func) + r"\("
     )

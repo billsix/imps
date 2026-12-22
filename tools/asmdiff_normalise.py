@@ -14,6 +14,10 @@ from pathlib import Path
 # an order that shifts when a function's shape changes, so both kinds are renumbered by appearance
 LABEL_RE: re.Pattern[str] = re.compile(r"\.L[A-Z]*[0-9]+")
 LABEL_DEF_RE: re.Pattern[str] = re.compile(r"^(\.L[A-Z]*[0-9]+):\s*$")
+# FILE_DIRECTIVE_RE, IDENT_DIRECTIVE_RE: the ".file" and ".ident" directive lines.
+# TMP_SOURCE_RE: the temporary source name, e.g. "/tmp/x/.asmdiff_tmp_123.c".
+# SOURCE_PATH_RE: an absolute path to a .c file under a Ghostship or Shipwright
+# checkout's src/ (or soh/src/). SOURCE_LINE_RE: a "SRC:123" line marker.
 FILE_DIRECTIVE_RE: re.Pattern[str] = re.compile(r"^\s*\.file\s")
 IDENT_DIRECTIVE_RE: re.Pattern[str] = re.compile(r"^\s*\.ident")
 TMP_SOURCE_RE: re.Pattern[str] = re.compile(r"(/[^\"]*)?\.asmdiff_tmp_[0-9]+\.c")
@@ -63,6 +67,7 @@ def renumber_labels(lines: list[str]) -> list[str]:
     def ren(m: re.Match[str]) -> str:
         lab: str = m.group(0)
         if lab not in mapping:
+            # The label family: the label with its trailing number removed.
             family: str = re.sub(r"[0-9]+$", "", lab)  # ".L", ".LFB", ".LC", …
             mapping[lab] = f"{family}N{len(mapping)}"
         return mapping[lab]

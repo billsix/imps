@@ -46,6 +46,8 @@ import resolve_rename_conflicts
 
 REPO_ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
 NORMALISER: pathlib.Path = REPO_ROOT / "tools" / "asmdiff_normalise.py"
+# IDENTIFIER: a C identifier. FILE_RENAME_LINE: a commit-message line
+# " * old.c -> new.c" (group 1 the old file, group 2 the new one).
 IDENTIFIER: re.Pattern[str] = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 FILE_RENAME_LINE: re.Pattern[str] = re.compile(
     r"^\s*\*\s+(\S+\.c)\s+->\s+(\S+\.c)\s*$",

@@ -26,6 +26,10 @@ import pathlib
 import re
 import sys
 
+# ARRAY: a level-script array head, e.g. "static const LevelScript level_main[]
+# = {" (group 2 the name). LABEL: a "/*name*/" label comment (group 1 the name).
+# TOKEN: one token: a hex number, a word, "<<", ">>" or any other single
+# character. INTEGER: an optionally negative decimal integer.
 ARRAY: re.Pattern[str] = re.compile(r"^(static )?const LevelScript (\w+)\[\] = \{$")
 LABEL: re.Pattern[str] = re.compile(r"/\*(\w+)\*/")
 TOKEN: re.Pattern[str] = re.compile(r"0[xX][0-9a-fA-F]+|\w+|<<|>>|\S")
@@ -162,6 +166,7 @@ def tokens(text: str) -> list[str]:
     Returns:
         The token sequence.
     """
+    # Comments, /* ... */ (over lines) and // to the end of the line, become a space.
     without: str = re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.DOTALL)
     return TOKEN.findall(without)
 

@@ -46,7 +46,10 @@ comment-only, and to host the book).
   `##`-documented `help`) carrying the tool's **build toolchain**, so the tool can be
   compiled by `make build`. Targets: `fetch`, `apply`, `image`, `build` (compile the
   checkout), and `check-comment-only` (the family gate — calls the shared
-  `../../tools/check_comment_only_streams.sh <project>`; see below).
+  `../../tools/check_comment_only_streams.sh <project>`; see below). `shell-exec` has no
+  prerequisites and tests that the image exists (`REQUIRE_IMAGE`); the rest of the
+  template's run-target shape is left out on purpose: root `CLAUDE.md`, "Container
+  Makefiles and the fleet template".
 - `patches/LANG` (one word: `c`/`rust`/`kotlin` — the shared gate reads it to pick the
   prover; see below), `patches/docs/.keep`, `patches/book/.keep`, `patches/ORDER`,
   `.gitignore` (ignore the checkout + build dirs), tier-3 `CLAUDE.md` (upstream URL,

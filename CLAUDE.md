@@ -106,6 +106,45 @@ that way:
 When rewriting a patch series, work only inside the checkout, and scope any `git clean`
 to the source subtree (e.g. `git clean -fd soh`) rather than the whole tree.
 
+### Container Makefiles and the fleet template
+
+The podman `Makefile`s take the maintainer's container template's run-target shape where
+it fits a wrapper around a fetched upstream, and leave the rest out on purpose (William
+Emerison Six <billsix@gmail.com>, 2026-12-22; record:
+`tasks/wrapper-containers-run-target-shape.md`). The 11 container Makefiles:
+`android/fossify`, `games/gzdoom`, `games/gzdoom/book`, `games/mineclonia`, the four N64
+ports (`n64/BanjoKazooie`, `MajorasMask`, `OcarinaOfTime`, `SuperMario64`),
+`n64/SuperMario64/book`, `unixutils/dash`, `unixutils/ripgrep`.
+
+Every one of them has:
+
+- `CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)`,
+  and every recipe calls `$(CONTAINER_CMD)`, never a bare `podman`.
+- `shell-exec`, the batch twin of `shell` (no `-it`): one `SHELL_RUN_FLAGS` block shared
+  by both, a usage guard first, then `SHELL_EXEC_ARGS` pins the cwd to the container's
+  mount and runs `CMD='...'` or `SCRIPT=<path under that mount>`. **No prerequisites**:
+  its second line is `$(REQUIRE_IMAGE)`, which exits 2 with "run 'make image' first"
+  when the image is absent, so a runner never starts a rebuild. The N64 ports' version
+  also creates `out/`, which the run mounts.
+
+Deliberate variations, not drift:
+
+- **No `REPO_MOUNT` variable and no whole-repository mount.** A container mounts its own
+  carrier folder or the fetched upstream checkout at a fixed path: `/work` for fossify,
+  gzdoom and mineclonia (the two books mount their parent project folder there), `/src`
+  (with `/out`) for the N64 ports and dash, and `/ripgrep` for ripgrep (whose
+  `REPO_MOUNT` names that folder, not the repository). The imps root never enters a
+  container: the shared `tools/` gates and `tools/format-markdown.sh` run on the host.
+- **The N64 ports build on Ubuntu, not Fedora 45.** Each Dockerfile mirrors its
+  upstream's CI build job (Ubuntu 22.04 or 24.04; MajorasMask's `VARIANT=2604` is
+  26.04), so the AppImage is built as upstream builds it; there are no dnf cache mounts
+  for the same reason.
+- **No `entrypoint/shell.sh` in the wrapper containers.** They need no per-shell setup,
+  so `shell` runs `bash` and `shell-exec` runs `bash -c` directly. The two Sphinx books
+  have one, ending in `exec bash "$@"`.
+- **No per-container `format.sh` or format target**: Markdown is formatted from the root
+  (see "Rules").
+
 ## Patch philosophy — must keep working; upstream where it can
 
 (William Emerison Six <billsix@gmail.com>, 2026-09-01; reframed 2026-09-07.) Two goals,

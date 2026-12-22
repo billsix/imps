@@ -25,7 +25,11 @@ concrete **HarbourMasters-port** shape on top of it:
   patches) derived from the project's own CI workflow — `make image/build/appimage/run`,
   image context = the checkout, `PODMAN_RUN_FLAGS` threaded into every `run` (never
   `build`), and where multiple base images exist, a `VARIANT` switch with per-variant
-  image tags. `n64/MajorasMask/` is the reference implementation.
+  image tags. `n64/MajorasMask/` is the reference implementation. `shell` and its batch
+  twin `shell-exec` share one `SHELL_RUN_FLAGS` block; `shell-exec` has no prerequisites
+  and tests that the image exists (`REQUIRE_IMAGE`). What the template's run-target
+  shape leaves out here, and why (the Ubuntu base among it): root `CLAUDE.md`,
+  "Container Makefiles and the fleet template".
 
 ### Patches live in TWO lanes: the game tree and the libultraship submodule
 

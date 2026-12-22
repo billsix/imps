@@ -29,6 +29,11 @@ fossify/
 └── patches/<repo>/{docs,book}/  + patches/ORDER
 ```
 
+`make shell-exec CMD='...' | SCRIPT=<path>` (run in `/work`, this folder) is the batch
+twin of `make shell`: no `image` prerequisite, and it stops with "run 'make image'
+first" when the image is absent. Root `CLAUDE.md`, "Container Makefiles and the fleet
+template", records why the rest of the template's run-target shape is left out.
+
 ## Pins (released tags — conservative anchors)
 
 Read from the `github`-style upstream at the tag; re-verify on a pin bump.

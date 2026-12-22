@@ -34,6 +34,9 @@ first.
 - `make help` — lists targets. `make check-comment-only` is the family gate;
   `make build` compiles the checkout OFFLINE; `make shell` / `shell-exec` open the
   builder image. All `run` lines thread `PODMAN_RUN_FLAGS` (nested-podman auto).
+  `shell-exec` has no `image` prerequisite and stops with "run 'make image' first" when
+  the image is absent. Root `CLAUDE.md`, "Container Makefiles and the fleet template",
+  records why the rest of the template's run-target shape is left out.
 
 ## Offline-self-contained image (baked Cargo cache)
 

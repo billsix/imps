@@ -114,6 +114,13 @@ LUS pin (`2917d0f4`, 1.3.1-482) as **iteration 16** — read it via git history 
 
 ## Podman build (Dockerfile + Makefile)
 
+`make shell-exec CMD='...' | SCRIPT=<path under the checkout>` is the batch twin of
+`make shell`: no `image` prerequisite, and it stops with "run 'make image' first" when
+the image is absent. The Ubuntu base, the `/src` + `/out` mounts in place of a
+`REPO_MOUNT`, and the missing `entrypoint/shell.sh` are deliberate. Root `CLAUDE.md`,
+"Container Makefiles and the fleet template", records which parts of the template's
+run-target shape this Makefile takes and why the rest is left out.
+
 `Dockerfile` mirrors upstream CI's `build-linux` job (`.github/workflows/main.yml` at
 the pin): base **ubuntu:24.04** (CI's `ubuntu-latest`), the workflow's apt list inlined
 (Lighthouse has no apt-deps.txt file), SDL 2.30.3 / tinyxml2 10.0.0 / libzip 1.10.1 (no

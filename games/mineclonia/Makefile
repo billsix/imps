@@ -6,7 +6,7 @@ SHELL := /bin/bash
 # build recipe; RUN_IN_PLACE keeps the install relocatable, so a container-built
 # bldInstall/ also runs on the host. ---
 
-CONTAINER_CMD  ?= podman
+CONTAINER_CMD  ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 CONTAINER_NAME ?= mineclonia-builder
 IMAGE          ?= $(CONTAINER_NAME):latest
 
@@ -34,6 +34,14 @@ SHELL_RUN_BASE  = --rm $(PODMAN_RUN_FLAGS) \
         $(USERNS_FLAG) \
         -e HOME=/tmp -e BUILD_TYPE=$(BUILD_TYPE) -e BUILD_ROOT=build-container
 SHELL_RUN_FLAGS = $(SHELL_RUN_BASE) $(IMAGE)
+
+# The payload `shell-exec` hands bash: cwd pinned to the mount, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd /work && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(IMAGE) || \
+	{ echo "no '$(IMAGE)' image: run 'make image' first"; exit 2; }
 
 X11_FLAGS     := $(if $(DISPLAY),-e DISPLAY=$(DISPLAY) -v /tmp/.X11-unix:/tmp/.X11-unix:rw,)
 WAYLAND_FLAGS := $(if $(WAYLAND_DISPLAY),-e WAYLAND_DISPLAY=$(WAYLAND_DISPLAY) -e XDG_RUNTIME_DIR=/tmp -v $(XDG_RUNTIME_DIR)/$(WAYLAND_DISPLAY):/tmp/$(WAYLAND_DISPLAY):rw,)
@@ -96,10 +104,12 @@ run: ## Launch luanti + Mineclonia on the host display (X11/Wayland passthrough)
 shell: image ## Interactive shell in the builder container
 	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) bash
 
-shell-exec: image ## Batch twin of shell: make shell-exec CMD='...' | SCRIPT=<path under /work>
+# No prerequisites, so a runner never rebuilds the image as a side effect;
+# REQUIRE_IMAGE names the command to run when the image is absent.
+shell-exec: ## Batch twin of shell: make shell-exec CMD='...' | SCRIPT=<path under /work>
 	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under /work>))
-	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) \
-	  bash -c 'cd /work && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash $(SHELL_EXEC_ARGS)
 
 clean: ## Remove build trees and bldInstall/ (keeps checkout/ and runDir/)
 	rm -rf build-cmake build-container bldInstall

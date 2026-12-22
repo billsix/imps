@@ -1,5 +1,5 @@
 SHELL          := /bin/bash
-CONTAINER_CMD  := podman
+CONTAINER_CMD  ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 CONTAINER_NAME := ripgrep-doc-builder
 IMAGE          := $(CONTAINER_NAME):latest
 # The carrier dir (this repo folder) is mounted here; the checkout, patches and
@@ -21,6 +21,14 @@ SHELL_RUN_FLAGS = --rm $(PODMAN_RUN_FLAGS) \
         -v $(CURDIR):$(REPO_MOUNT):z \
         -e HOME=/tmp \
         $(IMAGE)
+
+# The payload `shell-exec` hands bash: cwd pinned to the mount, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd $(REPO_MOUNT) && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(IMAGE) || \
+	{ echo "no '$(IMAGE)' image: run 'make image' first"; exit 2; }
 
 .PHONY: help fetch apply image build check-comment-only shell shell-exec \
         image-export image-import clean
@@ -67,12 +75,13 @@ shell: image  ## Interactive shell in the builder container (repo at /ripgrep).
 	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) bash
 
 # Batch twin of `shell`: run a repo-relative SCRIPT or an inline CMD in the same
-# container environment, no TTY. Depends on `image` (never `check-comment-only`
-# or any mutating target) so a runner never reformats/rebuilds as a side effect.
-shell-exec: image  ## Run SCRIPT=<path> or CMD='...' in the container, no TTY.
+# container environment, no TTY. No prerequisites, so a runner never rebuilds
+# the image or rewrites the tree as a side effect; REQUIRE_IMAGE names the
+# command to run when the image is absent.
+shell-exec:  ## Run SCRIPT=<path> or CMD='...' in the container, no TTY.
 	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec SCRIPT=<repo-relative path> | CMD='...'))
-	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) \
-	    bash -c 'cd $(REPO_MOUNT) && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash $(SHELL_EXEC_ARGS)
 
 image-export:  ## Save the builder image to a timestamped tar here.
 	$(CONTAINER_CMD) save $(CONTAINER_NAME) -o $(CONTAINER_NAME)-$(shell date +%m-%d-%Y_%H-%M-%S).tar

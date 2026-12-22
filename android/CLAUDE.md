@@ -38,7 +38,10 @@ single-repo `unixutils/` shape.
   set the Dockerfile up correctly but treat a green app build as best-effort; the
   comment-only proof for Kotlin can also be a compile-before/after or comment-strip diff
   of just the touched modules rather than a full APK build.** Targets: `fetch`, `apply`,
-  `image`, optionally `build`, and `check-comment-only`.
+  `image`, optionally `build`, and `check-comment-only`. `shell-exec` has no
+  prerequisites and tests that the image exists (`REQUIRE_IMAGE`); the rest of the
+  template's run-target shape is left out on purpose: root `CLAUDE.md`, "Container
+  Makefiles and the fleet template".
 - `repos` (the manifest), `patches/LANG` (one word — `kotlin` — read by the shared gate
   to pick the prover; one lang for every repo in the manifest; see below),
   `patches/<repo>/docs/.keep` + `patches/<repo>/book/.keep` per repo, `patches/ORDER`,

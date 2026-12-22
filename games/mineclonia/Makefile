@@ -19,7 +19,9 @@ LUANTI_BIN := /work/bldInstall/$(BUILD_TYPE)/bin/luanti
 # Extra flags for every container `run` (NEVER `build` — podman build rejects
 # --cgroups). Auto-set when running nested inside a runClaudeInContainer /
 # runCrushInContainer sandbox (which exports NESTED_PODMAN=1); empty on a host.
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # --userns=keep-id keeps bind-mounted files writable under rootless podman.
 # Omitted nested (no subordinate IDs there; inner root already owns the mount).

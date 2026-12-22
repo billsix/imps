@@ -27,7 +27,9 @@ GZDOOM_BIN     := $(INSTALL_PREFIX)/bin/gzdoom
 # --cgroups). Auto-set when running nested inside a runClaudeInContainer /
 # runCrushInContainer sandbox (which exports NESTED_PODMAN=1); empty — and
 # byte-identical behavior — on a normal host. Override: make run PODMAN_RUN_FLAGS=...
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # --userns=keep-id maps the host UID into the container so bind-mounted files stay
 # writable under rootless podman. Omitted nested (no subordinate IDs there, and

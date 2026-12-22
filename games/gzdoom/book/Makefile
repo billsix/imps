@@ -4,7 +4,9 @@ CONTAINER_NAME = gzdoombook
 
 # Auto-set when running nested inside a runClaudeInContainer/runCrushInContainer
 # sandbox (which exports NESTED_PODMAN=1); empty on a normal host.
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # The book's docs `literalinclude` ../checkout/gzdoom source, so we mount the
 # whole games/gzdoom dir (parent) — both book/ and checkout/ must be visible

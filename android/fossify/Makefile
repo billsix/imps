@@ -24,7 +24,9 @@ GRADLE_TASK ?= $(GRADLE_MODULE):compileReleaseKotlin
 # NESTED_PODMAN=1); empty — and byte-identical behavior — on a normal host.
 # Threaded into every `run` below and NEVER into `build` (podman build rejects
 # --cgroups and does not need it).
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # The whole carrier dir is mounted at /work so both checkout/<repo>/ and
 # patches/<repo>/ are visible in-container. :z relabels for SELinux (Fedora).

@@ -1,6 +1,7 @@
 # Do the wrapper containers follow the template's run-target shape?
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+away batch)
 
 **Priority:** 7
 
@@ -32,7 +33,7 @@ lets an agent run a container's code without rebuilding it), and record in `CLAU
 that `REPO_MOUNT` does not apply (the containers mount `$(SRC)`/`$(WORK)`, not the
 repository) and the N64 ports' Ubuntu base is deliberate.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-1. Adopt `shell-exec`, `REQUIRE_IMAGE` and `CONTAINER_CMD` across imps' containers, and
-   record the rest as deliberate? (Recommended: yes.)
+1. Yes: adopt `shell-exec`, `REQUIRE_IMAGE` and `CONTAINER_CMD`, and record the rest as
+   deliberate.

@@ -111,9 +111,9 @@ to the source subtree (e.g. `git clean -fd soh`) rather than the whole tree.
 The podman `Makefile`s take the maintainer's container template's run-target shape where
 it fits a wrapper around a fetched upstream, and leave the rest out on purpose (William
 Emerison Six <billsix@gmail.com>, 2026-12-22; record:
-`tasks/wrapper-containers-run-target-shape.md`). The 11 container Makefiles:
-`android/fossify`, `games/gzdoom`, `games/gzdoom/book`, `games/mineclonia`, the four N64
-ports (`n64/BanjoKazooie`, `MajorasMask`, `OcarinaOfTime`, `SuperMario64`),
+`tasks/archive/2026/12/22/wrapper-containers-run-target-shape.md`). The 11 container
+Makefiles: `android/fossify`, `games/gzdoom`, `games/gzdoom/book`, `games/mineclonia`,
+the four N64 ports (`n64/BanjoKazooie`, `MajorasMask`, `OcarinaOfTime`, `SuperMario64`),
 `n64/SuperMario64/book`, `unixutils/dash`, `unixutils/ripgrep`.
 
 Every one of them has:

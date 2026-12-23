@@ -1,6 +1,6 @@
 # Apply the naming and scope rules, per language (Python, bash)
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead William Emerison Six <billsix@gmail.com>, 2026-12-23)
 
 **Priority:** 7 (a readability sweep with no deadline)
 
@@ -86,7 +86,21 @@ This task keeps the repository's other shell scripts.
   type-check or build, tests), and record the result.
 - [ ] Write the done-record: what changed, what was left alone and why, per language.
 
+## Decisions
+
+Made by the agent at its discretion, as authorized by William Emerison Six
+<billsix@gmail.com>, 2026-12-23.
+
+1. **In scope:** the carrier's own scripts: `tools/`, the per-project host scripts and
+   `tools/` under `n64/`, `games/`, `unixutils/` and `android/`.
+2. **Out of scope:** the upstream checkouts and the carried patches (this repository's
+   `CLAUDE.md` forbids style sweeps of carried code); `tasks/adhoc/`, one-shot scripts
+   kept as records; `entrypoint/`, done in the fleet pass of 2026-11-26.
+3. **The per-project scripts are copies of one shape** (`fetch.sh`, `apply.sh`,
+   `build.sh`, `run.sh`), so a change goes into every copy or none.
+4. No gate that resets a project's checkout is run for this sweep; changes are checked
+   on scratch input and by comparing output before and after.
+
 ## Open questions
 
-None recorded. Scope (the first plan step) is the executor's call under the whose-code
-rule; ask only if a tree's authorship is unclear.
+None; scope is settled under "Decisions".

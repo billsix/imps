@@ -1,4 +1,5 @@
 SHELL := /bin/bash
+CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 IMAGE := fossify-builder:latest
 # Repo part of IMAGE (drops ":tag"), used for the export tarball filename.
 IMAGE_BASE := $(firstword $(subst :, ,$(IMAGE)))
@@ -37,6 +38,14 @@ SHELL_RUN_FLAGS = --rm $(PODMAN_RUN_FLAGS) \
         -e HOME=/tmp \
         $(IMAGE)
 
+# The payload `shell-exec` hands bash: cwd pinned to the mount, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd /work && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(IMAGE) || \
+	{ echo "no '$(IMAGE)' image: run 'make image' first"; exit 2; }
+
 .PHONY: help fetch apply image image-export image-import build check-comment-only shell shell-exec clean distclean
 
 # Lists each target whose line carries a "## description" comment, such as
@@ -54,14 +63,14 @@ apply: ## Apply each repo's comment-only doc/book patch streams (host git)
 	./apply.sh
 
 image: ## Build the Fedora-45 Android/Gradle/JDK builder image
-	podman build -t $(IMAGE) -f Dockerfile .
+	$(CONTAINER_CMD) build -t $(IMAGE) -f Dockerfile .
 
 image-export: ## Save the built image to a timestamped tar here
-	podman save $(IMAGE) -o $(IMAGE_BASE)-$(shell date +%m-%d-%Y_%H-%M-%S).tar
+	$(CONTAINER_CMD) save $(IMAGE) -o $(IMAGE_BASE)-$(shell date +%m-%d-%Y_%H-%M-%S).tar
 
 image-import: ## Load an image tar: make image-import FILE=foo.tar
 	@test -n "$(FILE)" || { echo 'usage: make image-import FILE=foo.tar' >&2; exit 1; }
-	podman load -i $(FILE)
+	$(CONTAINER_CMD) load -i $(FILE)
 
 # HEAVY. Compiles one module of REPO with its Gradle wrapper, OFFLINE against the
 # Gradle dependency cache baked into the image at build time (see Dockerfile's
@@ -70,7 +79,7 @@ image-import: ## Load an image tar: make image-import FILE=foo.tar
 # loudly rather than silently reaching the network. GRADLE_USER_HOME /
 # ANDROID_USER_HOME come from the image ENV (both under /opt, the warmed layers).
 build: image ## Compile REPO's GRADLE_MODULE in the container OFFLINE (heavy)
-	podman run $(PODMAN_RUN_FLAGS) --rm \
+	$(CONTAINER_CMD) run $(PODMAN_RUN_FLAGS) --rm \
 	    -v $(CURDIR):/work:z -e HOME=/tmp $(IMAGE) \
 	    bash -c 'set -euxo pipefail; cd /work/checkout/$(REPO) && ./gradlew --no-daemon --offline $(GRADLE_TASK)'
 
@@ -86,16 +95,20 @@ check-comment-only: ## Prove all doc streams are comment-only (host: git + pytho
 	../../tools/check_comment_only_streams.sh fossify
 
 shell: image ## Interactive shell in the builder container
-	podman run -it $(SHELL_RUN_FLAGS) bash
+	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) bash
 
-# Batch twin of `shell`: run a one-off command in the same env and exit.
+# Batch twin of `shell`: run a one-off command or a script (a path under this
+# folder, mounted at /work) in the same env and exit.
 #   make shell-exec CMD='cd checkout/Commons && ./gradlew tasks'
-shell-exec: image ## Run CMD in the builder container and exit: make shell-exec CMD='...'
-	$(if $(strip $(CMD)),,$(error usage: make shell-exec CMD='...'))
-	podman run $(SHELL_RUN_FLAGS) bash -c 'cd /work && $(CMD)'
+# No prerequisites, so a runner never rebuilds the image as a side effect;
+# REQUIRE_IMAGE names the command to run when the image is absent.
+shell-exec: ## Run CMD or SCRIPT in the builder container and exit: make shell-exec CMD='...'
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under android/fossify/>))
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash $(SHELL_EXEC_ARGS)
 
 clean: ## Remove Gradle build outputs from every checkout
 	rm -rf checkout/*/*/build checkout/*/build checkout/*/.gradle out
 
 distclean: clean ## clean + remove the builder image
-	-podman rmi -f $(IMAGE)
+	-$(CONTAINER_CMD) rmi -f $(IMAGE)

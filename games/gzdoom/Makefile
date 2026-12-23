@@ -5,7 +5,7 @@ SHELL := /bin/bash
 # build` compiles whatever state checkout/ is in — normally the pin plus the
 # applied patch series (fetch.sh then apply.sh). ---
 
-CONTAINER_CMD  ?= podman
+CONTAINER_CMD  ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 CONTAINER_NAME ?= gzdoom-builder
 IMAGE          ?= $(CONTAINER_NAME):latest
 
@@ -46,6 +46,14 @@ SHELL_RUN_BASE  = --rm $(PODMAN_RUN_FLAGS) \
         $(USERNS_FLAG) \
         -e HOME=/tmp
 SHELL_RUN_FLAGS = $(SHELL_RUN_BASE) $(IMAGE)
+
+# The payload `shell-exec` hands bash: cwd pinned to the mount, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd /work && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(IMAGE) || \
+	{ echo "no '$(IMAGE)' image: run 'make image' first"; exit 2; }
 
 # X11 / Wayland passthrough for `make run` on a real display (the maintainer's
 # normal use). Empty when the matching env var is unset — then use XVFB=1.
@@ -150,10 +158,12 @@ run: ## Launch the built gzdoom with a CLI WAD: make run WAD=/path.wad [ARGS=...
 shell: image ## Interactive shell in the builder container
 	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) bash
 
-shell-exec: image ## Batch twin of shell: make shell-exec CMD='...' | SCRIPT=<path under /work>
+# No prerequisites, so a runner never rebuilds the image as a side effect;
+# REQUIRE_IMAGE names the command to run when the image is absent.
+shell-exec: ## Batch twin of shell: make shell-exec CMD='...' | SCRIPT=<path under /work>
 	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under /work>))
-	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) \
-	  bash -c 'cd /work && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash $(SHELL_EXEC_ARGS)
 
 clean: ## Remove build/ and install/ (keeps checkout/ and runDir/)
 	rm -rf build install

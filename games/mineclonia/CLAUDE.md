@@ -47,6 +47,12 @@ the maintainer to supply.
 `image-export`/`image-import`, `clean`/`distclean`. `PODMAN_RUN_FLAGS` is threaded into
 every `run`.
 
+`make shell-exec CMD='...' | SCRIPT=<path>` is the batch twin of `make shell`: no
+`image` prerequisite, and it stops with "run 'make image' first" when the image is
+absent. Root `CLAUDE.md`, "Container Makefiles and the fleet template", records which
+parts of the template's run-target shape this Makefile takes and why the rest is left
+out.
+
 - **`make smoke` is the gate:** it starts a dedicated server
   (`--server --gameid mineclonia`) in a throwaway world, waits for "listening on", and
   fails on any `ERROR[` line. Loading the server runs every Mineclonia Lua mod against

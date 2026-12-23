@@ -161,6 +161,13 @@ itself, as an optional Vulkan dependency.
 
 ## Podman build (Dockerfile + Makefile)
 
+`make shell-exec CMD='...' | SCRIPT=<path under the checkout>` is the batch twin of
+`make shell`: no `image` prerequisite, and it stops with "run 'make image' first" when
+the image is absent. The Ubuntu base, the `/src` + `/out` mounts in place of a
+`REPO_MOUNT`, and the missing `entrypoint/shell.sh` are deliberate. Root `CLAUDE.md`,
+"Container Makefiles and the fleet template", records which parts of the template's
+run-target shape this Makefile takes and why the rest is left out.
+
 `Dockerfile` mirrors upstream CI's build-linux job (`.github/workflows/main.yml` at the
 pin, `ubuntu-latest` → **24.04**): CI's apt line verbatim (including the Vulkan set),
 python deps `COPY`d from the checkout's `libultraship/requirements.txt` (`COPY` not

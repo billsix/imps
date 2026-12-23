@@ -49,6 +49,12 @@ The four host-runnable scripts (the imps native-build baseline — see the maste
 image carries the toolchain + GZDoom's Linux build deps; the source is **bind-mounted**
 at `/work` (never baked), so host edits/patches propagate without an image rebuild.
 
+`make shell-exec CMD='...' | SCRIPT=<path>` is the batch twin of `make shell`: no
+`image` prerequisite, and it stops with "run 'make image' first" when the image is
+absent. Root `CLAUDE.md`, "Container Makefiles and the fleet template", records which
+parts of the template's run-target shape this Makefile takes and why the rest is left
+out.
+
 ```sh
 make image          # build the Fedora-45 builder image
 make build          # ZMusic then GZDoom -> install/Release/  (Release default)

@@ -78,7 +78,11 @@ So the parse-tree node structs and the `union node` are generated from the decla
   `patches/LANG` — so the earlier n64-only limitation, and dash's local wrapper, are
   gone.)
 - `make shell` / `make shell-exec CMD=... | SCRIPT=...` — interactive / batch shell in
-  the build image (share one `SHELL_RUN_FLAGS` block so they can't drift).
+  the build image (share one `SHELL_RUN_FLAGS` block so they can't drift). `shell-exec`
+  runs in `/src` (the checkout), has no `image` prerequisite, and stops with "run 'make
+  image' first" when the image is absent. Root `CLAUDE.md`, "Container Makefiles and the
+  fleet template", records why the rest of the template's run-target shape
+  (`REPO_MOUNT`, `entrypoint/shell.sh`) is left out.
 
 Verified 2026-09-20: `fetch` (kernel.org) → `apply` (6/6 clean) → `build` (dash built
 and ran) → `check-comment-only` (all 6 files PROVEN comment-only).

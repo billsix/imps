@@ -1,4 +1,5 @@
 SHELL  := /bin/bash
+CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 IMAGE  := dash-builder:latest
 # Repo part of IMAGE (drops ":tag"), for the export tarball name.
 IMAGE_BASE := $(firstword $(subst :, ,$(IMAGE)))
@@ -27,6 +28,14 @@ SHELL_RUN_FLAGS = --rm $(PODMAN_RUN_FLAGS) \
         -e HOME=/tmp \
         $(IMAGE)
 
+# The payload `shell-exec` hands bash: cwd pinned to the mount, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd /src && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(IMAGE) || \
+	{ echo "no '$(IMAGE)' image: run 'make image' first"; exit 2; }
+
 .PHONY: help fetch apply image image-export image-import build check-comment-only \
         shell shell-exec clean distclean
 
@@ -45,21 +54,21 @@ apply:  ## git am the comment-only doc streams onto the pinned checkout
 	./apply.sh
 
 image:  ## Build the Fedora-45 dash build-toolchain image
-	podman build -t $(IMAGE) -f Dockerfile .
+	$(CONTAINER_CMD) build -t $(IMAGE) -f Dockerfile .
 
 image-export:  ## Save the built image to a timestamped tar here
-	podman save $(IMAGE) -o $(IMAGE_BASE)-$(shell date +%m-%d-%Y_%H-%M-%S).tar
+	$(CONTAINER_CMD) save $(IMAGE) -o $(IMAGE_BASE)-$(shell date +%m-%d-%Y_%H-%M-%S).tar
 
 image-import:  ## Load an image tar: make image-import FILE=foo.tar
 	@test -n "$(FILE)" || { echo 'usage: make image-import FILE=foo.tar' >&2; exit 1; }
-	podman load -i $(FILE)
+	$(CONTAINER_CMD) load -i $(FILE)
 
 # Compile the checkout in-tree (autotools: autogen → configure → make). Fetches
 # first if the checkout is missing. Proves the source (pinned, or with the doc
 # series applied) still builds.
 build: image  ## Compile the dash checkout in the container (autotools)
 	@[ -d $(SRC) ] || ./fetch.sh
-	podman run $(SHELL_RUN_FLAGS) bash -c '\
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash -c '\
 		set -euxo pipefail; \
 		cd /src; \
 		./autogen.sh; \
@@ -78,19 +87,22 @@ check-comment-only:  ## Prove patches/docs + patches/book are comment-only (host
 	../../tools/check_comment_only_streams.sh dash
 
 shell: image  ## Interactive shell in the build container
-	podman run -it $(SHELL_RUN_FLAGS) bash
+	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) bash
 
-# Batch twin of `shell`: run a command/script in the same env and exit.
-#   make shell-exec CMD='cd /src && ./configure'
-#   make shell-exec SCRIPT=/src/some/script.sh
-shell-exec: image  ## Run CMD=... or SCRIPT=... in the build container, non-interactively
-	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=/src/...'))
-	podman run $(SHELL_RUN_FLAGS) \
-		bash -c 'cd /src && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+# Batch twin of `shell`: run a command/script in the same env and exit. It runs
+# in /src (the checkout), so SCRIPT is a path under it.
+#   make shell-exec CMD='./configure'
+#   make shell-exec SCRIPT=some/script.sh
+# No prerequisites, so a runner never rebuilds the image as a side effect;
+# REQUIRE_IMAGE names the command to run when the image is absent.
+shell-exec:  ## Run CMD=... or SCRIPT=... in the build container, non-interactively
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under checkout/>))
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash $(SHELL_EXEC_ARGS)
 
 clean:  ## Remove the autotools build artifacts from the checkout
 	-@[ -d $(SRC) ] && $(MAKE) -C $(SRC) distclean 2>/dev/null || true
 	-rm -f $(SRC)/configure $(SRC)/config.status $(SRC)/config.log
 
 distclean: clean  ## clean + remove the podman image
-	-podman rmi -f $(IMAGE)
+	-$(CONTAINER_CMD) rmi -f $(IMAGE)

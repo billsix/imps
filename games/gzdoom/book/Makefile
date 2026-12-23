@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-CONTAINER_CMD  = podman
+CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 CONTAINER_NAME = gzdoombook
 
 # Auto-set when running nested inside a runClaudeInContainer/runCrushInContainer
@@ -13,6 +13,14 @@ PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/
 # under one root for the relative paths to resolve.
 PARENT := $(shell cd .. && pwd)
 SHELL_RUN_FLAGS = --rm $(PODMAN_RUN_FLAGS) -v $(PARENT):/work:Z -w /work/book
+
+# The payload `shell-exec` hands shell.sh: cwd pinned to book/, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd /work/book && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(CONTAINER_NAME) || \
+	{ echo "no '$(CONTAINER_NAME)' image: run 'make image' first"; exit 2; }
 
 image: ## Build the podman image for the book toolchain
 	$(CONTAINER_CMD) build -t $(CONTAINER_NAME) .
@@ -31,9 +39,12 @@ all: html epub pdf ## Build all three formats
 shell: image ## Interactive shell in the book build env
 	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) $(CONTAINER_NAME) /usr/local/bin/shell.sh
 
-shell-exec: image ## Batch: make shell-exec CMD='...'  (no TTY)
-	$(if $(strip $(CMD)$(SCRIPT)),,$(error usage: make shell-exec CMD='...' | SCRIPT=path))
-	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) $(CONTAINER_NAME) /usr/local/bin/shell.sh -c '$(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+# No prerequisites, so a runner never rebuilds the image as a side effect;
+# REQUIRE_IMAGE names the command to run when the image is absent.
+shell-exec: ## Batch: make shell-exec CMD='...' | SCRIPT=<path under book/>  (no TTY)
+	$(if $(strip $(CMD)$(SCRIPT)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under book/>))
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) $(CONTAINER_NAME) /usr/local/bin/shell.sh $(SHELL_EXEC_ARGS)
 
 clean: ## Remove built output
 	rm -rf output docs/_build

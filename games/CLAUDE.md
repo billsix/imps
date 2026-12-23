@@ -43,7 +43,9 @@ The master `CLAUDE.md` states the generic self-contained-folder contract
   (sharing one `SHELL_RUN_FLAGS` block so batch and interactive can't drift),
   `image-export`/`image-import`, `help`. `PODMAN_RUN_FLAGS` (the `NESTED_PODMAN`-keyed
   `--cgroups=disabled`) is threaded into every `run` — **never `build`** (`podman build`
-  rejects `--cgroups`).
+  rejects `--cgroups`). `shell-exec` has no prerequisites and tests that the image
+  exists (`REQUIRE_IMAGE`); the rest of the template's run-target shape is left out on
+  purpose: root `CLAUDE.md`, "Container Makefiles and the fleet template".
 
 ## Game DATA is the maintainer's own — NEVER committed
 

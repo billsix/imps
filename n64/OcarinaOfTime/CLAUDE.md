@@ -196,6 +196,13 @@ commit "1.3.1-486 (62e973ae)").
 
 ## Podman build (Dockerfile + Makefile)
 
+`make shell-exec CMD='...' | SCRIPT=<path under the checkout>` is the batch twin of
+`make shell`: no `image` prerequisite, and it stops with "run 'make image' first" when
+the image is absent. The Ubuntu base, the `/src` + `/out` mounts in place of a
+`REPO_MOUNT`, and the missing `entrypoint/shell.sh` are deliberate. Root `CLAUDE.md`,
+"Container Makefiles and the fleet template", records which parts of the template's
+run-target shape this Makefile takes and why the rest is left out.
+
 `Dockerfile` mirrors upstream CI's linux job (`.github/workflows/generate-builds.yml` at
 the pin, **ubuntu-22.04**): the apt list is **`COPY`d from the checkout's own
 `linux-build-deps/apt.txt`** at image build (auto-current; `COPY` not

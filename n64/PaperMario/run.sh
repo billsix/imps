@@ -41,7 +41,7 @@ supported_hashes() {
 
 # import_rom SRC -> prints the path to hand to the app, or fails with a reason.
 import_rom() {
-    local src=$1 hash size trimmed
+    local src=$1 hash size trimmed cut
     [ -f "$src" ] || { echo "ROM not found: $src" >&2; return 1; }
     hash=$(sha1sum "$src" | cut -c1-40)
     if supported_hashes | grep -qx "$hash"; then

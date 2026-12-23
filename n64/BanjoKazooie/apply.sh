@@ -32,7 +32,7 @@ fi
 # pin an order in patches/ORDER when one stream must precede the others. Listed
 # streams come first, in file order; the rest follow alphabetically.
 ordered_streams() {
-    local dir=$1 listed=() rest=() name
+    local dir=$1 listed=() rest=() name stream
     if [ -f "$dir/ORDER" ]; then
         while read -r name; do
             name=${name%%#*}                       # strip comments

@@ -82,8 +82,8 @@ def strip_comments(src: str, lang: str) -> str:
             # Raw string: optional b, then r, then #* then " ... " #* .
             m = re.match(r'b?r(#*)"', src[i:])
             if m:
-                hashes = m.group(1)
-                close = '"' + hashes
+                # as many "#" as opened it
+                close = '"' + m.group(1)
                 end = src.find(close, i + m.end())
                 end = n if end == -1 else end + len(close)
                 out.append(src[i:end])

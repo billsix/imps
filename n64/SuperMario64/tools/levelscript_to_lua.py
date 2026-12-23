@@ -167,8 +167,7 @@ def tokens(text: str) -> list[str]:
         The token sequence.
     """
     # Comments, /* ... */ (over lines) and // to the end of the line, become a space.
-    without: str = re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.DOTALL)
-    return TOKEN.findall(without)
+    return TOKEN.findall(re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.DOTALL))
 
 
 def check(original: pathlib.Path, regenerated: pathlib.Path) -> int:

@@ -377,8 +377,7 @@ def check_lossless(units: list[list[dict[str, str]]]) -> None:
             found: re.Match[str] | None = REASON_RE.search(commit["message"])
             if not found:
                 continue
-            words: str = " ".join(found.group(1).split())
-            if " ".join(words.split()) not in " ".join(text.split()):
+            if " ".join(found.group(1).split()) not in " ".join(text.split()):
                 missing.append(f"{commit['sha'][:9]} {commit['subject']}")
     if missing:
         item: str
@@ -414,8 +413,7 @@ def main(argv: list[str]) -> int:
     rebuild(units, pin, dry_run)
 
     # The proof: history changed, content did not.
-    diff: str = git("diff", BACKUP, WORK)
-    if diff.strip():
+    if git("diff", BACKUP, WORK).strip():
         raise SystemExit(
             "TREE DIFFERS from the backup -- something was "
             "dropped; investigate before going further"

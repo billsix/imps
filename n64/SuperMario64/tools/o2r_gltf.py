@@ -194,9 +194,8 @@ def decode_rgba16(payload: bytes) -> tuple[int, int, bytes]:
     kind, width, height, size = struct.unpack_from("<IIII", payload)
     if kind != RGBA16:
         raise SystemExit(f"texture type {kind} is not in the pilot (RGBA16 only)")
-    pixels: bytes = payload[16 : 16 + size]
     out: bytearray = bytearray()
-    for (value,) in struct.iter_unpack(">H", pixels):
+    for (value,) in struct.iter_unpack(">H", payload[16 : 16 + size]):
         out += bytes(
             [
                 *(
@@ -475,10 +474,9 @@ def export(archive_path: str, root: str, out: pathlib.Path) -> None:
     (out / "model.bin").write_bytes(bytes(buffer))
     gltf["buffers"].append({"uri": "model.bin", "byteLength": len(buffer)})
     (out / "model.gltf").write_text(json.dumps(gltf, indent=1) + "\n")
-    images: int = len(gltf["images"])
     print(
         f"{len(triangles)} triangles, {len(groups)} primitives, "
-        f"{images} textures -> {out}",
+        f"{len(gltf['images'])} textures -> {out}",
     )
 
 
@@ -553,10 +551,10 @@ def check(archive_path: str, gltf_path: pathlib.Path) -> int:
         failures.append("the triangle list differs from the display list's")
     for failure in failures:
         print(f"DIFFERS: {failure}")
-    primitives: int = len(gltf["meshes"][0]["primitives"])
     verdict: str = f"{len(failures)} differences" if failures else "all exact"
     print(
-        f"checked {primitives} primitives, {len(gltf['images'])} textures, "
+        f"checked {len(gltf['meshes'][0]['primitives'])} primitives, "
+        f"{len(gltf['images'])} textures, "
         f"{len(rebuilt)} triangles: {verdict}",
     )
     return 1 if failures else 0

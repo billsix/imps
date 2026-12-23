@@ -335,11 +335,10 @@ def main(argv: list[str]) -> int:
                 fields: list[str] = line.split()
                 if not fields or fields[0].startswith("#"):
                     continue
-                url: str = fields[0]
                 sha: str = fields[1] if len(fields) > 1 else ""
                 if not sha:
                     continue
-                rname: str = Path(url).name.removesuffix(".git")
+                rname: str = Path(fields[0]).name.removesuffix(".git")
                 gate.check_unit(
                     proj / "checkout" / rname,
                     sha,

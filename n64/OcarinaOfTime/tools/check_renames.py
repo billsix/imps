@@ -96,8 +96,7 @@ def claimed_renames(sha, subject):
     group = GROUP_RE.match(subject)
     if not group:
         return None
-    body = git("show", "-s", "--format=%B", sha)
-    pairs = ENTRY_RE.findall(body)
+    pairs = ENTRY_RE.findall(git("show", "-s", "--format=%B", sha))
     if len(pairs) != int(group.group(1)):
         raise ValueError(
             f"subject claims {group.group(1)} symbols but the body lists {len(pairs)}"

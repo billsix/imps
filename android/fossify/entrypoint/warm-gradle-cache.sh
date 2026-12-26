@@ -3,7 +3,7 @@
 # warm-gradle-cache.sh — bake the Gradle dependency graph + wrapper
 # distributions for the DOCUMENTED Fossify repos into GRADLE_USER_HOME at
 # IMAGE-BUILD time, so an EXPORTED image builds them with the network cut
-# (`./gradlew --offline`) years later. This is the Gradle analogue of how
+# (`./gradlew --offline`) years later. This is the Gradle analog of how
 # modelviewprojection bakes pip deps into a committed /venv layer: the deps
 # land in a committed image layer (GRADLE_USER_HOME=/opt/gradle-cache) instead
 # of being fetched on first `make build`.
@@ -30,7 +30,7 @@
 # so the compile task is flavor-qualified (compileFossReleaseKotlin), NOT the
 # bare compileReleaseKotlin a flavorless module would have.
 #
-# REQUIRED vs BEST-EFFORT: Commons is REQUIRED — it is the documentation centre
+# REQUIRED vs BEST-EFFORT: Commons is REQUIRED — it is the documentation center
 # of gravity, so a Commons warm failure FAILS the image build. The two apps are
 # BEST-EFFORT: a released app tag can depend on a published artifact that no
 # longer resolves anywhere (Gallery 1.3.0 and Phone 1.5.0 did), so an app failure

@@ -9,7 +9,7 @@
 **Found by:** the 2026-09-22 survey
 (`tasks/adhoc/ocarina-assembly-isms/reports/booleans-comments-whole-functions.md`, "Out
 of scope but found", and `raw-memory-and-numeric.md` §3). None of these is a decomp
-artefact to rewrite; each is live behaviour in the port and belongs in its own
+artifact to rewrite; each is live behavior in the port and belongs in its own
 `upstream-candidates` patch, with the maintainer's in-game check. Sister:
 `tasks/mario64-surface-collision-dangling-pointer.md`.
 
@@ -40,5 +40,5 @@ artefact to rewrite; each is live behaviour in the port and belongs in its own
 
 ## Open questions
 
-1. Fix shape for #1/#2: a `default:` that sets a safe value (smallest) or an initialiser
-   at the declaration? Recommendation: initialiser, and keep the switch as is.
+1. Fix shape for #1/#2: a `default:` that sets a safe value (smallest) or an initializer
+   at the declaration? Recommendation: initializer, and keep the switch as is.

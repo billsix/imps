@@ -232,7 +232,7 @@ def compile_to_assembly(
         ]
         return "; ".join(errors[:2]) or compiled.stderr[-300:]
     subprocess.run([sys.executable, str(NORMALISER), str(output)], check=True)
-    # A path the normaliser does not canonicalise (a C++ file's __FILE__) still names the worktree.
+    # A path the normalizer does not canonicalise (a C++ file's __FILE__) still names the worktree.
     output.write_text(output.read_text().replace(str(worktree), "WORKTREE"))
     return ""
 
@@ -349,7 +349,7 @@ def main() -> int:
     results: list[Result] = []
     with tempfile.TemporaryDirectory(prefix="asmdiff-renames-") as temporary:
         scratch: pathlib.Path = pathlib.Path(temporary)
-        # The normaliser recognises source paths by the checkout's directory name, so keep it.
+        # The normalizer recognizes source paths by the checkout's directory name, so keep it.
         worktrees: tuple[pathlib.Path, pathlib.Path] = (
             scratch / "before" / project.checkout_name,
             scratch / "after" / project.checkout_name,

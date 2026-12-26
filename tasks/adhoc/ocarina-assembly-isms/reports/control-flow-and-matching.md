@@ -13,7 +13,7 @@ ladders, 91 matching comments, 14 AVOID_UB, 15 volatile).
 - **C23, GCC** (`soh/CMakeLists.txt:8` `CMAKE_C_STANDARD 23`). Decomp-file flags include
   `-fno-fast-math -ffp-contract=off -msse2 -mfpmath=sse` (good: float rewrites are not
   muddied by FMA).
-- **The optimisation level is NOT fixed at -O2 — it depends on which build the gate
+- **The optimization level is NOT fixed at -O2 — it depends on which build the gate
   copies flags from.** `Shipwright/CMakeLists.txt:150-151` forces
   `CMAKE_BUILD_TYPE=Debug` when none is given, and the imps host `build.sh:19` gives
   none, so the local `build-cmake/` (CMakeCache `CMAKE_BUILD_TYPE=Debug`) compiles every
@@ -23,7 +23,7 @@ ladders, 91 matching comments, 14 AVOID_UB, 15 volatile).
   configures Release, which is `-O2 -DNDEBUG` (`Shipwright/CMakeLists.txt:137`).
   Consequence: **run the asmdiff gate from a Release configure**. At -O0 GCC emits the
   load+compare for `if (x) {}`, the load/store for `x = x;`, and the store for an unused
-  initialised local, so every deletion in classes 3 and 5 would show a DIFF that means
+  initialized local, so every deletion in classes 3 and 5 would show a DIFF that means
   nothing about the shipped binary. Also `-DNDEBUG` changes `OPEN_DISPS`/`CLOSE_DISPS`
   (`soh/include/macros.h:205-238`: only the non-NDEBUG arm calls
   `Graph_OpenDisps/CloseDisps(…, __FILE__, __LINE__)`), which matters for the one `goto`
@@ -54,18 +54,18 @@ at `:88`). Nine are port-authored: `graph.c:445` (SoH's `RunFrame` coroutine),
 below was grepped (`grep -nE '\b<label>:|goto <label>;'`) — the "unreferenced otherwise"
 claims are from those greps.
 
-| kind | sites (`goto` → label) | verdict | exact rewrite | why behaviour-preserving | gate |
+| kind | sites (`goto` → label) | verdict | exact rewrite | why behavior-preserving | gate |
 | -- | -- | -- | -- | -- | -- |
 | goto-as-`return` | `soh/src/code/z_player_lib.c:916` → `:922 return_neg:` | **DO** | `goto return_neg;` → `return -1;`; delete `:922-923` | label body is exactly `return -1;`; label referenced only at 916/922 | IDENTICAL |
 | goto-as-`return` | `soh/src/code/db_camera.c:1834`, `:1874`, `:2007` → `:1893 block_2:` | **DO** | each → `return 1;`; delete the `block_2:` line (its own `return 1;` at `:1894` stays as the MENU_ERROR arm's tail) | label body is exactly `return 1;`; refs only 1834/1874/1893/2007 | IDENTICAL (three returns of a constant tail-merge at -O2 as the goto did) |
 | goto-as-`return` + `if (0)` label home | `soh/src/code/audio_heap.c:442`, `:449` → `:456 fail:` | **DO** | each → `return NULL;`; delete `:455-459` `if (0) { fail: /*comment*/ return NULL; }` (keep the comment "Both sides are being loaded into." on the returns) | label body is `return NULL;`; refs only 442/449/456; the `if (0)` wrapper existed only to give the label a home | IDENTICAL |
 | goto-as-`continue` | `soh/src/code/audio_playback.c:239` → `:309 skip:;` | **DO** | `goto skip;` → `continue;`; delete `:309` | `skip:;` is the last statement of the `if (playbackState->priority != 0) {` block (`:220`, closes `:310`), and that block is the last statement of the `for (i…numNotes)` body (closes `:311`) — nothing runs between label and loop end; refs only 239/309 | IDENTICAL |
 | goto to the next statement | `soh/src/overlays/actors/ovl_Boss_Dodongo/z_boss_dodongo.c:1290` → `:1292 block_1:` | **DO** | delete `:1286-1292` entirely (`// required for matching`, `if ((limbIndex == 6) \|\| (limbIndex == 7)) { if (this->unk_25C) {} goto block_1; }`, `block_1:`) | the `goto` targets the statement that follows the `if` anyway; the inner `if (this->unk_25C) {}` is a side-effect-free read of a non-volatile field; refs only 1290/1292 | IDENTICAL at -O2 (dead load removed); DIFFERS at -O0 |
-| goto-as-cleanup, one macro | `soh/src/code/z_skin.c:211` → `:237 close_disps:` | CARE | `goto close_disps;` → `CLOSE_DISPS(gfxCtx); return;`; delete `:237` | label body is `CLOSE_DISPS(gfxCtx);` then `}`; refs only 211/237 | likely IDENTICAL under `-DNDEBUG` (macro is one call, tail-merged); the non-NDEBUG macro embeds `__LINE__`, so a Debug gate shows a string diff — normalise or leave |
+| goto-as-cleanup, one macro | `soh/src/code/z_skin.c:211` → `:237 close_disps:` | CARE | `goto close_disps;` → `CLOSE_DISPS(gfxCtx); return;`; delete `:237` | label body is `CLOSE_DISPS(gfxCtx);` then `}`; refs only 211/237 | likely IDENTICAL under `-DNDEBUG` (macro is one call, tail-merged); the non-NDEBUG macro embeds `__LINE__`, so a Debug gate shows a string diff — normalize or leave |
 | backward goto = `do/while` | `soh/src/code/audio_load.c:201` → `:180 again:` | CARE | `i = 0; again: … dma = gAudioContext.sampleDmas + i++; if (i <= gAudioContext.sampleDmaListSize1) goto again;` → `i = 0; do { … dma = gAudioContext.sampleDmas + i++; } while (i <= gAudioContext.sampleDmaListSize1);`; delete `again:` (refs only 180/201) | same statements in the same order; the `return` inside stays | likely IDENTICAL (same CFG), but SM64 saw one loop rewrite reschedule — gate it |
 | shared tail of two `case`s | `soh/src/code/code_800E4FE0.c:643` → `:646 block_11:` (in `func_800E6128`, `switch (cmd->op)` at `:619`) | CARE (explained diff) | `case 0x4A: case 0x4B: fadeVolume = (cmd->op == 0x4A) ? (s32)cmd->arg1 / 127.0f : ((s32)cmd->arg1 / 100.0f) * seqPlayer->fadeVolume;` then the shared body; delete `block_11:` | `cmd` is a pointer parameter not written in the function, so re-reading `cmd->op` is pure; both arms compute the same float | likely differs (one extra compare) |
-| labelled break out of a `switch` inside `while (true)` | `soh/src/code/audio_seqplayer.c:1039`, `:1442` → `:1484 exit_loop:` (+ `:988`, `:997` pre-loop guards) | LEAVE | none without a flag | C has no multi-level break; the two pre-loop gotos could become an `if` around the 480-line loop but the label must stay for 1039/1442 | — |
-| labelled break out of nested `for`s | `soh/src/code/ucode_disas.c:637` → `:644 block_1:`, `:679` → `:687 block_2:` | LEAVE | found-flag or helper | the goto skips the fallback `DISAS_LOG` after the double loop | would differ |
+| labeled break out of a `switch` inside `while (true)` | `soh/src/code/audio_seqplayer.c:1039`, `:1442` → `:1484 exit_loop:` (+ `:988`, `:997` pre-loop guards) | LEAVE | none without a flag | C has no multi-level break; the two pre-loop gotos could become an `if` around the 480-line loop but the label must stay for 1039/1442 | — |
+| labeled break out of nested `for`s | `soh/src/code/ucode_disas.c:637` → `:644 block_1:`, `:679` → `:687 block_2:` | LEAVE | found-flag or helper | the goto skips the fallback `DISAS_LOG` after the double loop | would differ |
 | jump over the rest of an `else` | `soh/src/code/audio_heap.c:392`, `:406`, `:419`, `:432` → `:461 done:` | LEAVE | two search loops would need hoisting into predicates | — | — |
 | jump over the rest of a then-block | `soh/src/code/audio_playback.c:194`, `:207` → `:219 out:` | LEAVE | a 5-arm `if/else if` chain where arms 2 and 4 fall into a shared release block; restructuring duplicates the block or reorders pointer tests | — | — |
 | two-statement error tail | `soh/src/code/audio_playback.c:881`, `:893`, `:902`, `:916` → `:920 null_return:` (`layer->bit3 = true; return NULL;`) | LEAVE | inline ×4 or a helper | not "trivially a return" | — |
@@ -186,8 +186,8 @@ so "20 clearest" cannot be met — there are seven.
 | `:1245` | `:1256` | `…restrictions.dinsNayrus` |
 | `:1269` | `:1296` | `…restrictions.all` |
 
-**DO**: each tail → `} else {`. Behaviour-preserving: no statement in `:1100-1300`
-writes any `interfaceCtx->restrictions.*` field (grep count 0); the arms write only
+**DO**: each tail → `} else {`. Behavior-preserving: no statement in `:1100-1300` writes
+any `interfaceCtx->restrictions.*` field (grep count 0); the arms write only
 `gSaveContext.buttonStatus[]` and the local `sp28`. SoH commits (`fd06827e` DPad items,
 `4173eada` C-button tunics) edited lines inside the arms, not the chain heads. Gate:
 IDENTICAL (GCC folds the provably-true second test; SM64's identical class).
@@ -214,8 +214,8 @@ clearest, verified by reading:
 
 Verdict **CARE / explained diff** for all of (b): a `switch` with 4+ dense arms becomes
 a jump table or a different compare tree, so the gate will differ (the SM64 lesson).
-Behaviour is identical by the pattern-5 rule (discriminant read once vs per arm gives
-the same value because nothing in the chain writes it).
+Behavior is identical by the pattern-5 rule (discriminant read once vs per arm gives the
+same value because nothing in the chain writes it).
 
 (c) **LEAVE** — arms write the discriminant: `ovl_select/z_select.c:890-916`, `:918-944`
 (`gSaveContext.cutsceneIndex`, 13 arms; also SoH-modified file),
@@ -245,7 +245,7 @@ read and its variable grepped.
 | `u64 temp = 0;` used as a 0 | `code/z_kaleido_setup.c:73`, `:102-103` | yes | **DO** write `0`, delete `temp` | IDENTICAL |
 | `s32 one; one = 1; D = one;` | `ovl_En_Nb/z_en_nb.c:207/218/220`, `ovl_En_Ru2/z_en_ru2.c:197/209/211` | yes | **DO** `D_80AB4318 = 1;` / `D_80AF4118 = 1;` | IDENTICAL |
 | unused local | `code/z_bgcheck.c:4267` `waterBoxList`, `ovl_En_Trap:69` `unused`, `ovl_En_Zl3:2590` `Actor* thisx` (only reference in that function) | yes | **DO** delete | IDENTICAL |
-| dead initialiser | `ovl_Bg_Ice_Objects:85` `s16 z16 = 0;` (assigned at `:92`/`:99` before every read) | yes | **DO** drop `= 0` + comment | IDENTICAL |
+| dead initializer | `ovl_Bg_Ice_Objects:85` `s16 z16 = 0;` (assigned at `:92`/`:99` before every read) | yes | **DO** drop `= 0` + comment | IDENTICAL |
 | dead store in an `else` arm | `code/z_skin_matrix.c:354` `xz = sinZ;`, `:419` `xy = sinY;` (both locals are re-assigned at `:365`/`:429` before their next read; the `mf->xz`/`mf->xy` stores in between are fields, not the local) | yes | **DO** delete + comment | IDENTICAL |
 | redundant alias | `ovl_En_Ru1:1456` `EnRu1* thisx = this;` (one use, `:1464` `thisx->bobDepth`); `:1961/1967/1968` `csCmdNPCAction2` (only refs) → `csCmdNPCAction = play->csCtx.npcActions[3];`; `ovl_Obj_Mure:180` `ac = (ActorContext*)play` (overwritten at `:190` before the use at `:192`) → `ActorContext* ac;`; `ovl_En_Elf:1371/1440/1441` `unk2C7` → `if (this->unk_2C7 > 0) { this->unk_2C7--; }` | yes | **DO** | IDENTICAL |
 | `((void)0, expr)` | `ovl_En_GeldB:1273`, `ovl_En_Horse:3150` `((void)0, this->actor.world).rot.y` | yes | **DO** drop the comma operand | IDENTICAL |
@@ -281,7 +281,7 @@ truncation, not residue.
 | -- | -- | -- | -- |
 | `code/irqmgr.c:6 gIrqMgrRetraceTime` | `irqmgr.c:159` (IRQ manager thread) | `speed_meter.c:59`, `:67` (graph thread) | LEAVE — live cross-thread |
 | `code/speed_meter.c:4-14, 16` (`D_8016A520…D_8016A558`, `gRSP*TotalTime`, `gRDPTotalTime`) | `audioMgr.c:32-39`, `sched.c:363-408`, `graph.c:181-221`, `:398-406` | `speed_meter.c:20-22` table (drawn by the graph thread) | LEAVE — audio/scheduler/graph threads |
-| `code/irqmgr.c:5 sIrqMgrResetTime` | `irqmgr.c:108` only | none anywhere | dead (write-only); CARE — deleting the variable and its store is behaviour-free but the store is emitted, so the gate differs |
+| `code/irqmgr.c:5 sIrqMgrResetTime` | `irqmgr.c:108` only | none anywhere | dead (write-only); CARE — deleting the variable and its store is behavior-free but the store is emitted, so the gate differs |
 | `code/speed_meter.c:15 D_8016A578` | none | none | dead; **DO** delete (no `extern` in `variables.h`, 0 refs) — IDENTICAL (no code) |
 
 `avoid_ub.txt` (14): all `OOT_DEBUG` in `soh/src/code/__osMalloc.c` —

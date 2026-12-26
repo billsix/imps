@@ -32,7 +32,7 @@ speed** — a configurable time-scale slider.
 
 - `DEFINE_EVENT(ObjectUpdate, struct Object* obj;)`; wrap the normal loop's update:
   `CALL_CANCELLABLE_EVENT(ObjectUpdate, gCurrentObject) { cur_obj_update(); }` (a
-  cancelled listener skips the object's update this frame).
+  canceled listener skips the object's update this frame).
 - Listener:
   `if (!gCheats.BulletTime) return; if (obj == gMarioObject) return; f32 s = CVarGetFloat("gCheats.BulletTimeScale",0.5f); if (s>=1) return;`
   then a **stateless Bresenham** on the frame clock — freeze this object this frame iff

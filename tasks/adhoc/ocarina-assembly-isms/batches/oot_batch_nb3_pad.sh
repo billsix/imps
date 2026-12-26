@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (1) Re-run the split numeric/boolean groups with the improved normaliser; (2) the pad-local sweep.
+# (1) Re-run the split numeric/boolean groups with the improved normalizer; (2) the pad-local sweep.
 set -u
 . "$(dirname "$0")/oot_lib.sh"
 OOTTOOL="$IMPS/tools/standard-c"

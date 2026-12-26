@@ -185,7 +185,7 @@ and/or a flag that **skips the IWAD picker and uses the CLI-provided WAD**. Then
 3. **Keep the pins for now** — GZDoom `g4.14.2`, ZMusic `1.3.0`.
 4. **Verify by building AND running here.** A display (X/Wayland) is available
    in-session, so the carrier's `run` can launch the built GZDoom with a real WAD —
-   reproduce the broken CLI-WAD behaviour and validate the fix directly, rather than a
+   reproduce the broken CLI-WAD behavior and validate the fix directly, rather than a
    headless-only check. (Test WADs are available; their location is not recorded in this
    task.)
 5. **Native host build is the baseline (Phase A2).** Every imps project — GZDoom
@@ -214,7 +214,7 @@ Reproduced the failure and split it into two independent halves (full evidence i
 
 **Open decision — the fix shape** (code is `src/d_iwad.cpp`,
 `FIWadManager::IdentifyVersion` / `I_PickIWad`): auto-classify a single
-positional/`-file` WAD as the IWAD, or a flag that implies `queryiwad=false` and honours
+positional/`-file` WAD as the IWAD, or a flag that implies `queryiwad=false` and honors
 the CLI-passed WAD — so a CLI WAD **plays without the GTK picker**. Shape as an upstream
 candidate.
 

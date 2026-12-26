@@ -363,7 +363,7 @@ today is 6 rows covering 4 distinct names, all in declared exclusions — treat 
 the baseline, and anything above it as new work.
 
 Two scripts from the same set were deliberately NOT promoted, and the reasons
-generalise. `progress.py` measured renames as a fraction of a planned denominator; after
+generalize. `progress.py` measured renames as a fraction of a planned denominator; after
 the series was regrouped it counts *commits* instead of renames and reports 487/13.9%
 for work that is done — a tool that lies is worse than no tool. `next_symbols.py` was
 driven by that same start-of-task census and is strictly superseded by reading the
@@ -384,7 +384,7 @@ recording what zeldaret/oot calls it and how confident the alignment was:
 | `ADOPT` | 1 | a free upstream name still on the table |
 
 **It is kept as a historical record, not as live input.** Nothing reads it: the
-work-list tool it once fed (`next_symbols.py`) was retired in favour of reading the
+work-list tool it once fed (`next_symbols.py`) was retired in favor of reading the
 checkout directly, and `tools/oot_oracle.py` writes a fresh copy beside the checkout
 (gitignored) whenever it is re-run.
 

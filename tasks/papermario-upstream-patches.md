@@ -69,7 +69,7 @@ bump (patch philosophy: an upstreamed patch is a patch we stop carrying).
 
 ## PR text drafts
 
-**PaperBoat PR A — "extractor: honour a ROM path on the command line on Linux/macOS"**
+**PaperBoat PR A — "extractor: honor a ROM path on the command line on Linux/macOS"**
 (patch 0001). Body: the one-paragraph description from item 2, plus how to reproduce
 (`./Paperboat /path/rom.z64` on Linux drops into the prompts instead of extracting) and
 how it was verified (headless: `RunStandalone` taken, extraction to `Done`, no prompt

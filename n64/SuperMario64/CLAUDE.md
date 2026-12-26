@@ -54,14 +54,14 @@ else) and apply last.
   `do{}while(0)`, one-line-to-match), `goto`→`break`/`return`, redundant `else if`,
   `== TRUE`/ `!= FALSE` on boolean-valued operands, 16-bit residue (`& 0xFFFF` before
   s16 stores, signed `<<` as multiply), `UNUSED` residue + the 321 function-local
-  `fillerN[]` arrays, `rawData` indices → field names + behaviour-param masks,
+  `fillerN[]` arrays, `rawData` indices → field names + behavior-param masks,
   argN/register-named parameters, boolean `++`/Yoda tests. **Every patch is gate-proven:
   the touched files compile to byte-identical assembly before and after**
   (`../../tools/asmdiff.sh`, over the port's own `compile_commands.json`). Rewrites that
-  are behaviour-preserving by argument but change codegen (the s32-field `== TRUE`s,
+  are behavior-preserving by argument but change codegen (the s32-field `== TRUE`s,
   `<< 16 >> 16` → `(s16)`, memset loops at `-O1`, the spindel `switch`, …) are
   deliberately NOT in the stream — they are the "explained-diff" list in the task.
-  Catalogue, per-batch log and the B.11 list:
+  Catalog, per-batch log and the B.11 list:
   `../../tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`; the
   patterns: `../../tasks/reference/mario64/assembly-isms-in-the-decomp.md`. Rebuilt on
   the checkout branch `imps-standard-c` (exported with `git format-patch --base=<pin>`);
@@ -87,7 +87,7 @@ else) and apply last.
   `mario_execute_airborne_action`.
 - `patches/cheats/0003-disable-skybox.patch` — "Disable Skybox" (feature
   `enhancements.disable_skybox`, CVar `gEnhancements.DisableSkybox`): a listener
-  cancelling upstream's `SkyboxRender` event (already wired into `level_geo.c`) plus the
+  canceling upstream's `SkyboxRender` event (already wired into `level_geo.c`) plus the
   menu widget.
 - `patches/upstreamable-ci-appimage/0001-ci-linux-build-the-Linux-AppImage-in-a-reproducible-.patch`
   — **upstream-bound CI patch**

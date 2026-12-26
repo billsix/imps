@@ -55,7 +55,7 @@ methodology is domain-agnostic:
   project's `book/` stream and proves (via gcc `-fpreprocessed` for C) it changes
   nothing the compiler sees. **For Rust it needs a Rust-aware equivalent** (see open
   question 3) — `rustc` has no `-fpreprocessed`; a `cargo build` before/after diff, or a
-  comment-stripping check, is the analogue.
+  comment-stripping check, is the analog.
 - **Levels of Detail (L0–L3)** and the **house style** —
   `tasks/reference/mario64/README.md` (the L0 map: provenance banner + LoD explainer +
   capsule table) and `tasks/reference/mario64/_TEMPLATE.md` (per-doc template:

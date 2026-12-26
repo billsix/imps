@@ -50,10 +50,10 @@ names the patches to redo by hand.
 1. **List the content-changed patches** (ignoring SHAs/index/hunk headers):
    `git diff HEAD~1 -- patches/personal | grep '^diff --git' | wc -l` after the commit,
    or before it the staged diff `git diff --cached --stat -- patches/personal`. To
-   separate real content changes from SHA churn, use the same normalisation the agent
+   separate real content changes from SHA churn, use the same normalization the agent
    used: strip `From <sha>`, `index …`, `base-commit:`/`prerequisite-patch-id:` and `@@`
    lines from both versions and compare — 120 files.
-2. **Read the 87 resolutions** — they are the patches whose diff, after normalisation,
+2. **Read the 87 resolutions** — they are the patches whose diff, after normalization,
    changes lines *inside* hunks (not just hunk context). For each: the hunk should show
    the rename applied to the REWRITTEN line (e.g. `(thisx->params >> 8) & 0xFF` — the
    `(s32)` gone — with the new function name and its `// was …` tag), never the old line

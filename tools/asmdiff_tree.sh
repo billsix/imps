@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # asmdiff_tree.sh — the codegen gate over EVERY source file that differs between two git refs of a
 # project's checkout: check out <ref-new>, list the .c files under the decomp sources that differ
-# from <ref-old>, run tools/asmdiff.sh on each against <ref-old>, and summarise.
+# from <ref-old>, run tools/asmdiff.sh on each against <ref-old>, and summarize.
 #
 #   ASMDIFF_PROJECT=SuperMario64|OcarinaOfTime ASMDIFF_BUILD=<configured cmake tree> \
 #     bash tools/asmdiff_tree.sh <ref-old> <ref-new> [<log file>]

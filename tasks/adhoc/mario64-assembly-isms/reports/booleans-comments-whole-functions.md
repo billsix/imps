@@ -82,7 +82,7 @@ C1 — bug-preserving, must NOT be "fixed": `engine/math_util.c:37…152` 14×
 `game/behaviors/chain_chomp.inc.c:316-318`; `game/camera.c:2597` `//! @bug unnecessary`
 (the helper has side effects; leave).
 
-C2 — real, behaviour-preserving cleanups:
+C2 — real, behavior-preserving cleanups:
 `game/behaviors/tilting_inverted_pyramid.inc.c:98-109` provably dead `else`
 (`dy = 500.0f` literal at `:94` ⇒ `d >= 500`); `goddard/draw_objects.c:458-460`
 `if (FALSE) { }`; `audio/load_sh.c:231`, `audio/playback.c:473`,
@@ -92,7 +92,7 @@ duplicated `break;`; `game/camera.c:7189-7192` four
 `ra = ra + temp;` — read carefully, `ra` IS used later; treat as C1 until traced.
 
 C3 — stale notes (comment-only): `game/camera.c:5165`
-`//! returning uninitialized variable` above `return dummy;` (initialised at `:5067`);
+`//! returning uninitialized variable` above `return dummy;` (initialized at `:5067`);
 `menu/file_select.c:1303`; `game/ingame_menu.c:75`, `game/mario_misc.c:608`,
 `audio/external.c:155` (questions, not defects); `game/camera.c:7630`
 `//! another double typo` — changing `1.0` to `1.0f` DOES change codegen: C1;

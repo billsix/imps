@@ -35,7 +35,7 @@ exported to `standard-c`, and `personal` re-cut and re-gated on top.
   `functions.h:452` names a param `arg4` its definition calls `exchangeItemId` — fix
   both. `-w` hides `-Wshadow`: compile touched files with `-Wshadow` besides the gate.
 - `params` macros: map `(p >> s) & M` → `PARAMS_GET_U`, `(p & M) >> s` → `PARAMS_GET_S`
-  (sign-extending — never normalise one into the other), `p & M` shifted → `NOSHIFT`;
+  (sign-extending — never normalize one into the other), `p & M` shifted → `NOSHIFT`;
   skip the 39 `(u16)params` variants and every write.
 - Tools: `tools/standard-c/rename_in_function.py`, `tools/asmdiff.sh`, then
   `tools/resolve_rename_conflicts.py` + `tools/asmdiff_tree.sh` for the re-cut; the

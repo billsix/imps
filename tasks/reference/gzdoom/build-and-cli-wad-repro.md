@@ -92,7 +92,7 @@ dirs (so the picker at least found it — but still asked).
 **Phase-C fix direction (not yet written):** a clean CLI path that makes a CLI-passed
 WAD play without the picker even when no explicit `-iwad` is given — e.g. auto-classify
 a single positional/`-file` WAD as the IWAD, or a flag that implies `queryiwad=false`
-and honours the CLI-provided WAD. The code lives in `src/d_iwad.cpp`
+and honors the CLI-provided WAD. The code lives in `src/d_iwad.cpp`
 (`FIWadManager::IdentifyVersion` / `I_PickIWad`). Carry it as an `upstream-candidates`
 stream in `patches/`.
 

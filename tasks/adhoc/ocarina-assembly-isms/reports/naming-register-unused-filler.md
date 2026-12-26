@@ -35,7 +35,7 @@ Sister report for shape:
 
 ## 1. `register` — 56 census hits → 48 declarations, 0 compiled
 
-| class | census → real | verdict | sites | rewrite | why behaviour-preserving |
+| class | census → real | verdict | sites | rewrite | why behavior-preserving |
 | -- | -- | -- | -- | -- | -- |
 | `register` | 56 → 48 declarations (8 are comments) | **LEAVE** (unprovable), or argue-by-hand | `libultra/io/*.c` 27, `libultra/os/*.c` 21 — files listed below; `code/` 0, `overlays/` 0, `boot/` 0 | delete the keyword | GCC ignores `register` for allocation; its only semantics is forbidding `&x`, and no declared name has its address taken — but the files are not in the build, so the gate is silent |
 
@@ -99,7 +99,7 @@ line.
 | `code/z_player_lib.c:1160 func_8008F87C` | 16 | mechanical | leg IK: `spA4/sp98` → `footPos/thighPos`? (thigh-limb vs foot), `sp84` → `floorBgId`, `sp80` → `floorY`, `sp7C/sp78/sp74` → `shinLenSq/thighLenSq/footHeight` (from `D_80126058..68[linkAge]` tables), `sp70/sp6C/sp68` → `dx/dy/dz`, `sp64` → `legLen`, `sp60/sp58/sp5C/sp54/sp50` → IK intermediates (`cosAngle`, `sinAngle`, …) |
 | `code/db_camera.c:491 DbCamera_Update` | 14 | CARE | `new_var2` has **two meanings** (`:613` speed factor, `:913` eye–at distance); `sp110`/`sp111` are a 2-char text buffer (`sp110 = 'X'` then `&sp110` passed as string — a `char[2]` spelled as two locals: keep the layout, name `axisLabel[2]`); `spFC` (87 refs) → `eyeSph`, `sp104` → `atEyeSph` |
 | `code/z_camera.c:2875 Camera_Battle1` | 12 | mechanical | `temp_f0_2` (`:2884`) is declared and never referenced → delete; `spFC/spF8/temp_f2_2/temp_f12_2/temp_f14` are the same swing-angle polynomial as KeepOn1 `:3404-3409` → name identically in both |
-| `code/z_vr_box.c:155 func_800ADBB0` | 11 | CARE | `sp358/sp2A4/sp1F0/sp13C/sp88` → `vtxX/vtxY/vtxZ/vtxS/vtxT[45]`; `phi_a2_4/phi_t2_4/phi_a0_4/phi_t1/phi_ra` are **loop-carried across nested `for`s** (`:232,252-253`): `phi_a2_4` is initialised in the outer loop and stepped in the inner `for`-header — rename only, never restructure; also uses the real locals `pad42C/pad428` (see §4) |
+| `code/z_vr_box.c:155 func_800ADBB0` | 11 | CARE | `sp358/sp2A4/sp1F0/sp13C/sp88` → `vtxX/vtxY/vtxZ/vtxS/vtxT[45]`; `phi_a2_4/phi_t2_4/phi_a0_4/phi_t1/phi_ra` are **loop-carried across nested `for`s** (`:232,252-253`): `phi_a2_4` is initialized in the outer loop and stepped in the inner `for`-header — rename only, never restructure; also uses the real locals `pad42C/pad428` (see §4) |
 | `code/code_800F9280.c:453 func_800FA3DC` | 11 | mechanical | `temp_a1` → `tempoCmd`, `temp_lo` → `tempoStep` (tempo/0x30), `phi_a2` (7 assigns, one meaning) → `tempo`, `temp_v0_4` → `tempoOp`, `temp_a0/temp_s1/temp_s0_3/temp_a3_3` → `setupOp/setupPlayerIdx/setupVal1/setupVal2` (nibbles of `setupCmd[j]`), `phi_f0` → `volScale`, `phi_t0` → `tempoTarget` |
 | `code/z_camera.c:3650 Camera_KeepOn4` | 10 | mechanical | `spB0` (`:3662`) is written once by `OLib_Vec3fDiffToVecSphGeo(&spB0, …)` and never read → delete both lines (side-effect-free); `spB8` → `eyeAdjustment`, `spA8` → `atEyeNextDir`, `spA2/spA0` → `pitchTarget/yawTarget`, `sp9C` → `numTargets`, `spCC` → `targets[]` |
 | `code/z_camera.c:1977 Camera_Normal3` | 10 | mechanical | `temp_f6` (`:1995`) declared, never referenced → delete; `sp98/sp94` → `yawUpdRate/pitchUpdRate`, `sp90` → `distTarget` then `=1.0f`?? — `:2096` reuses it as a scale: **two meanings**, split; `sp8C` is an out-param written by `func_80046E20` and never read — keep (callee writes through it) |
@@ -114,13 +114,13 @@ line.
 | `code/z_camera.c:1013 Camera_CalcAtForParallel` | 5 | mechanical | `temp_f2` → `tanFovDist`?? (`FTanF(fov*0.4)*dist`) → `maxYOffset`, `phi_f16` → `distXZ` then `1 - sinf(…)` at `:1060` — **two meanings**, split; `phi_f20` → `yOffsetDiff`, `sp54` → `atEyeDistXZ`, `temp_f0_4` → `playerHeight` |
 | `code/code_800E4FE0.c:814 func_800E66C0` | 1 | mechanical | `phi_v1` → `count` (returned) |
 | `code/z_room.c:…`, `code/z_bgcheck.c:…` | — | not sampled (0 slot decls in the named functions) | — |
-| `ovl_Boss_Fd/z_boss_fd.c:273 BossFd_Fly` | 21 | mechanical | `sp1CF` → `skipSegmentUpdate`?? (u8 flag) → `isSubmerged`… name from the three `= true` sites; `temp_rand/temp_rand2` → `holeIdx/segIdx`; `sp188/sp17C/sp170/sp164/sp158` → `firePos/fireVel/dustVel/fireAccel/dustAccel`; `sp150 = 1` + `if (sp150) { // Needed for matching` at `:789` is a class-3 matching artefact, not a naming one; `phi_f20` → `armRotTarget` |
+| `ovl_Boss_Fd/z_boss_fd.c:273 BossFd_Fly` | 21 | mechanical | `sp1CF` → `skipSegmentUpdate`?? (u8 flag) → `isSubmerged`… name from the three `= true` sites; `temp_rand/temp_rand2` → `holeIdx/segIdx`; `sp188/sp17C/sp170/sp164/sp158` → `firePos/fireVel/dustVel/fireAccel/dustAccel`; `sp150 = 1` + `if (sp150) { // Needed for matching` at `:789` is a class-3 matching artifact, not a naming one; `phi_f20` → `armRotTarget` |
 | `ovl_Boss_Va/z_boss_va.c:1952 BossVa_ZapperAttack` | 20 | mechanical | `sp7C` → `targetPos`, `sp98/sp96/sp94` → `yawToTarget/pitchSum/yawDiff`, `sp8E/sp90` → `yawTolerance/burstThreshold`, `sp6E/sp6C/sp58/sp56/sp5A/sp54/sp50` → boomerang tracking (`targetYaw/curYaw/targetPitch/curPitch/yawStep/pitchStep/stepScale`), `sp68/sp64/sp60/sp5C/sp74` → velocity components / `stepFrames` |
 | `ovl_Boss_Ganon2/z_boss_ganon2.c:2266 func_809034E4` | 18 | mechanical | Bezier-ish sword trail: `sp2D0` → `pos`, `temp_f20/temp_f2/temp_f22` (Vec3f) → `seg0/seg1/seg2`, `sp2CA/sp2C8` → `yaw/pitch`, `temp_s1/temp_a1` → `yawTarget/pitchTarget`, `temp_s4/temp_s4_2` → `count1/count2`, `sp18C/sp9C` → `points1[20]/points2[20]`, `phi_s2` (6 assigns, one meaning) → `segIdx`, `phi_f30/sp294` → `segHalfLen/nextHalfLen` |
 | `ovl_Fishing/z_fishing.c:2130 Fishing_UpdateLure` | 15 | mechanical | `spE4/spE0` → `waterSurfaceY/prevLureY`, `spD8/spD4/spD0` → `dx/dy/dz`, `spA8/sp9C/sp90/sp64` → `splashPos/splashVel/lineOffset/lineDelta`, `sp80/sp58` → `savedPos` (×2, same idiom), `sp7C/sp78` → `splashSpeed/splashAngle`, `phi_f0` → `surfaceMargin`, `spDC` → `rotStep` |
 | `ovl_Boss_Mo/z_boss_mo.c:1877 BossMo_Core` | 13 | mechanical | `spDC/spD8/spD4` → `dx/dy/dz`, `spD0/spCC` → `pitchTarget/yawTarget` (**note** they are `f32` holding an `(s16)` cast — keep the type), `sp88` → `tentWidth`, `sp80/sp7C` → `offsetX/offsetZ`, `sp70/sp64` → `localOffset/worldOffset`, `sp60/sp5C/sp58` → `speed/angle/spread` |
 | `ovl_Boss_Dodongo/z_boss_dodongo.c:996 BossDodongo_Update` | 13 | mechanical | `temp_f0` → `floorDist`?? (`func_808C4F6C` result) → `lavaHeight`, `phi_s0_3/sp90` → `dmgEffect/dmgAmount`?? — a 6-way ladder, one meaning each; `sp84/temp_f12/temp_f10` → `firePos/radius/angle`; `new_var` declared **twice** in sibling blocks (`:1209`, `:1238`) with different masks → `lavaTexIdx`, `lavaTexIdx2` |
-| `ovl_kaleido_scope/z_kaleido_collect.c:10 KaleidoScope_DrawQuestStatus` | 12 | CARE | `sp21A` is a vertex index **carried from the loop at `:318` into the loops at `:372` and later without reset** — rename (`vtxIdx`) but never re-initialise; `sp218` → `i`, `phi_s3/phi_s0/sp216/phi_s0_2` are cursor-walk state (9–12 assigns each, one meaning each, but `phi_s0_2` doubles as an `osSyncPrintf` value) |
+| `ovl_kaleido_scope/z_kaleido_collect.c:10 KaleidoScope_DrawQuestStatus` | 12 | CARE | `sp21A` is a vertex index **carried from the loop at `:318` into the loops at `:372` and later without reset** — rename (`vtxIdx`) but never re-initialize; `sp218` → `i`, `phi_s3/phi_s0/sp216/phi_s0_2` are cursor-walk state (9–12 assigns each, one meaning each, but `phi_s0_2` doubles as an `osSyncPrintf` value) |
 | `ovl_En_Jsjutan/z_en_jsjutan.c:85 func_80A89A6C` | 12 | mechanical | already commented in-file: `spD4/spC8/spBC` `// diffToTracked X/Y/Z`, `spB8/spB4/spB0` `// diffToPlayer X/Y/Z`, `spA8` `// wave amplitude` — the names are on the line; `spE0[3]` → `trackedActive[3]` |
 | `ovl_Boss_Tw/z_boss_tw.c:4547 BossTw_UpdateEffects` | 12 | CARE | `phi_f0` = floor Y at `:4717` and a scale (`= 1.0f`) at `:4785` — **two meanings**; rest mechanical (`sp11C` → `spinOffset`, `spF4/spE8/spDC` → `pos/vel/accel`, `spC0/spB4/spA8` same, `spA6` → `bodyPart`, `sp113` → `groundBlastFound`) |
 | `ovl_En_Sda/z_en_sda.c:238 func_80AF95C4` (and `:139 func_80AF8F60`, same shape) | 11 | mechanical | shadow texture painter: `temp_t0/temp_t1` → `texX/texRowOffset`, `temp_v0/temp_v1` → `x/rowOffset`, `phi_a0/phi_a3` → `dx/dy` loop vars, `sp194/sp188/sp178/sp16C/sp64` → `relPos/limbPos/shieldRot/shieldPos/bodyPos[22]` |
@@ -166,7 +166,7 @@ those are free.
 - **Loop-carried `phi_`** (`z_vr_box.c:232-258`, `z_kaleido_collect.c:318/372`,
   `z_en_zf.c:1528-1533`, `z_boss_ganon2.c` `temp_s4`): the value is read after the loop
   that stepped it. Renaming is fine; a helper that "moves the declaration into the
-  `for`" is a behaviour change.
+  `for`" is a behavior change.
 - **Locals whose address goes into a SoH hook**:
   `z_player.c:13175 GameInteractor_Should(VB_CLIMB, true, &sp80, &sp84)`. Rename forces
   an edit of a SoH line; either accept and say so, or skip the function.
@@ -299,7 +299,7 @@ prototype edited in the same patch — `grep -n "\bNAME\s*(" include/*.h`.
 | `z_quake.c:273 Quake_SetUnkValues` | `s16 arg1, SubQuakeRequest14 arg2` | leave (`unk_1C`, `unk_14`; no callers) | h |
 | `z_room.c:46 func_80095AA0` | `Input* arg2, UNK_TYPE arg3` | empty → leave | h |
 | `z_skin.c:45/140/188/254/260 Skin_ApplyLimbModifications / DrawAnimatedLimb / DrawImpl / Draw / DrawFlags` | `s32 arg3` / `s32 arg6` | one value threaded through five functions — CARE, rename the chain together or not at all | h (DrawAnimatedLimb only) |
-| `z_skin_matrix.c:581 func_800A8030` | `f32* arg1` | `quat` (x/y/z/w normalised into a rotation matrix) | — |
+| `z_skin_matrix.c:581 func_800A8030` | `f32* arg1` | `quat` (x/y/z/w normalized into a rotation matrix) | — |
 | `z_view.c:277 func_800AAA50` / `:642 func_800AB9EC` | `s32 arg1` | `mask` (`arg1 = (view->flags & arg1) \| (arg1 >> 4)`; callers `15`, `0x7F`, `0xF`) | h ×2 |
 | `z_vr_box.c:155 func_800ADBB0` / `:267 func_800AE2C0` | `s32 arg2..arg9` / `arg2..arg8` | CARE: face-builder coordinates/steps selected by `switch (arg8)` — leave | — |
 | `z_vr_box.c:444 func_800AF178` | `s32 arg1` | `numFaces` (loop bound; callers `5`, `6`) | — |
@@ -440,7 +440,7 @@ function's next line is a SoH `GameInteractor_Should` — the deletion does not 
 `z_en_ru1.c:1025`, `z_en_test.c:1367`, `z_en_yukabyun.c:120`, `z_fishing.c:2936`,
 `z_oceff_wipe2.c:68`.
 
-Why the deletion is behaviour-preserving: an unreferenced automatic object has no
+Why the deletion is behavior-preserving: an unreferenced automatic object has no
 observable effect; at `-O2` GCC never allocates it, so the frame, the spills and the
 `.s` are unchanged (SM64 proved this class IDENTICAL across ~250 sites). There is no
 stack-layout contract in a PC port and no `alloca`/inline-asm in these files.
@@ -463,7 +463,7 @@ is a patch target here.
 - `s32 pad;` **inside a struct body in a `.c`** (31 offset-commented lines; the
   classifier separates them by the enclosing `typedef struct`/`struct {` span).
 - A filler whose *initialiser* has side effects — none found (all 1 717 are bare
-  declarations; the 5 `Vec3f pad` /`char pad[...]` have no initialiser).
+  declarations; the 5 `Vec3f pad` /`char pad[...]` have no initializer).
 - Deleting a pad that is the **only** declaration line in a block leaves an empty `{ }`
   or a stranded blank — cosmetic, but keep the file's hand style.
 
@@ -478,11 +478,11 @@ census hit is a commented-out struct line,
 | -- | -- | -- | -- |
 | `s32 pad;` locals | 1 717 | §4 | DO (delete) |
 | `(void)x; // suppresses set but unused warning` | 4 | `code_800FC620.c:76 (void)relocCnt`, `z_camera.c:2775 (void)spB0`, `:3977`, `:5168 (void)sceneCamRot` | DO: delete the `(void)` line *with* the assignment and declaration it protects (`z_camera.c:2691/2774/2775`; `3975-3977`; `5166-5168`) — the assigned expressions (`*eye`, `BGCAM_ROT(sceneCamData)`) are pure reads |
-| locals literally named `unused`, `unusedN`, `unusedZeroVecN`, `zeroVec // unused` with a constant initialiser | ~20 | `z_kankyo.c:1647,1924-1925`, `z_effect_soft_sprite_old_init.c:656-657`, `z_boss_dodongo.c:783-784`, `z_boss_va.c:3217,3989`, `z_en_ba.c:484`, `z_en_fd.c:720-721`, `z_en_go.c:629-630`, `z_en_kz.c:405,431`, `z_en_insect.c:418`, `z_en_mb.c:1494`, `z_bg_breakwall.c:138`, `z_en_dha.c:193`, `z_en_niw.c:892`, … | DO (delete): constant aggregate initialisers, no side effects; the `static` ones (`z_en_insect.c:418`, `z_en_mb.c:1494`) are `.data` objects GCC already drops |
-| `sp`-named locals with a constant initialiser and no read | ~15 | `z_en_bb.c:474-475, 1229-1232`, `z_en_attack_niw.c:382`, `z_en_bx.c:74`, `z_en_fd_fire.c:244`, `z_en_horse.c:3692-3693`, `z_en_ex_ruppy.c:271-272` (`Vec3f D_80A0B388` — a local with a data-symbol name!) | DO (delete) |
-| dead `temp_`/`phi_` declarations with no initialiser | ≥6 | `z_camera.c:2884, 1995, 2706, 2708`, `z_en_insect.c:575, 579` | DO (delete) |
+| locals literally named `unused`, `unusedN`, `unusedZeroVecN`, `zeroVec // unused` with a constant initializer | ~20 | `z_kankyo.c:1647,1924-1925`, `z_effect_soft_sprite_old_init.c:656-657`, `z_boss_dodongo.c:783-784`, `z_boss_va.c:3217,3989`, `z_en_ba.c:484`, `z_en_fd.c:720-721`, `z_en_go.c:629-630`, `z_en_kz.c:405,431`, `z_en_insect.c:418`, `z_en_mb.c:1494`, `z_bg_breakwall.c:138`, `z_en_dha.c:193`, `z_en_niw.c:892`, … | DO (delete): constant aggregate initializers, no side effects; the `static` ones (`z_en_insect.c:418`, `z_en_mb.c:1494`) are `.data` objects GCC already drops |
+| `sp`-named locals with a constant initializer and no read | ~15 | `z_en_bb.c:474-475, 1229-1232`, `z_en_attack_niw.c:382`, `z_en_bx.c:74`, `z_en_fd_fire.c:244`, `z_en_horse.c:3692-3693`, `z_en_ex_ruppy.c:271-272` (`Vec3f D_80A0B388` — a local with a data-symbol name!) | DO (delete) |
+| dead `temp_`/`phi_` declarations with no initializer | ≥6 | `z_camera.c:2884, 1995, 2706, 2708`, `z_en_insect.c:575, 579` | DO (delete) |
 | write-only locals filled by a pure out-param call | 2 | `z_camera.c:3662/3809 spB0`, `:6584/6610 sp64` (`OLib_Vec3fDiffToVecSphGeo(&x, …)` is a pure computation into `x`) | DO (delete call + declaration); **not** `Camera_Normal3:1989 sp8C` — `func_80046E20` has other side effects and needs a valid pointer |
-| a local initialised or assigned from a side-effecting call and never read (the SM64 `UNUSED f32 sp30 = random_float();` trap) | **0 found** | scanned by `classify.py deadinit` (declaration-with-initialiser never referenced again: 95 hits, all constant initialisers or SoH/port lines) and `classify.py deadassign` (declared, then only ever assigned from a call: 0 real hits — the 8 reported are `return x;` lines the regex mistook for declarations) | nothing to rewrite to a bare statement |
+| a local initialized or assigned from a side-effecting call and never read (the SM64 `UNUSED f32 sp30 = random_float();` trap) | **0 found** | scanned by `classify.py deadinit` (declaration-with-initialiser never referenced again: 95 hits, all constant initializers or SoH/port lines) and `classify.py deadassign` (declared, then only ever assigned from a call: 0 real hits — the 8 reported are `return x;` lines the regex mistook for declarations) | nothing to rewrite to a bare statement |
 
 Two candidates from reading that turn out to be **read**:
 `func_800F4010:4397 sp24 = func_800F3F84(arg2)` is read at `:4415`;
@@ -518,7 +518,7 @@ produced by a multi-line statement or through a pointer would be missed. The §2
    `z_lib.c`/`z_quake.c`/`z_horse.c`/`z_eff_ss_dead.c`. Then the 30 overlay ones (only
    `func_80838940` has a header).
 4. **Rename the 14 real `pad` variables and the in-file-commented slots**
-   (`z_en_jsjutan.c`, `z_eff_blure.c:728-734`) — zero-judgement renames.
+   (`z_en_jsjutan.c`, `z_eff_blure.c:728-734`) — zero-judgment renames.
 5. **Stack-slot renames, `code/` effects/actor/audio files** (`z_eff_blure.c`,
    `z_eff_spark.c`, `z_actor.c`, `z_player_lib.c`, `code_800F9280.c`) — mechanical; then
    the camera files with the two-meaning splits called out above (each split is a

@@ -35,7 +35,7 @@ test** in the upstream tree, in **debug** and in **release** (`./build.sh debug`
   deleted). `apply.sh` and `patches/` exist only once there is a patch. The closest
   existing folders to copy from: `games/gzdoom/` (scripts plus a Dockerfile and
   Makefile) and `games/mineclonia/` (a pinned build with no patch series).
-- **What PortableGL is (checked 2026-11-22 against the upstream tree).** MIT licence
+- **What PortableGL is (checked 2026-11-22 against the upstream tree).** MIT license
   (also contains Fabrice Bellard's TinyGL clipping code, MIT). `portablegl.h` is
   generated from `src/` by `generate_gl_h.py` and also committed. Tags are `0.98.0`,
   `0.99.0`, `0.100.0`; **`0.100.0` is commit

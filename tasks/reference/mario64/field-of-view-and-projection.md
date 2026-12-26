@@ -29,8 +29,8 @@ gSPMatrix(gDisplayListHead++, ..., G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH)
   and `near`/`far` planes → a fixed-point projection matrix. It is the exact frustum
   construction the course derives, done in hardware format.
 - **`gSPPerspNormalize(perspNorm)`** is N64-specific: the RSP needs a scalar to keep
-  fixed-point W-values in range, output by `guPerspective`. It has no course analogue —
-  a fixed-point artifact.
+  fixed-point W-values in range, output by `guPerspective`. It has no course analog — a
+  fixed-point artifact.
 - The FOV comes from the camera's FOV system (§3), not a constant.
 - After projection, an optional **mirror-mode** transform flips X (`:281`).
 

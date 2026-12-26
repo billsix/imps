@@ -108,7 +108,7 @@ own `wiki/EventSystem.md` (in the checkout).*
 - Macro DSL (`EventSystem.h:57-88`, compiles in **both C and C++**):
   `DEFINE_EVENT(Name, fields…)`, `REGISTER_EVENT`,
   `REGISTER_LISTENER(evt, cb, priority)`, and fire macros `CALL_EVENT`,
-  `CALL_CANCELLABLE_EVENT` (runs its `{ }` block only if uncancelled),
+  `CALL_CANCELLABLE_EVENT` (runs its `{ }` block only if uncanceled),
   `CALL_CANCELLABLE_RETURN_EVENT`.
 - **Cancellation is the override mechanism:** a listener sets `event->cancelled = true`
   and the decomp's guarded block is skipped. E.g. Infinite Health cancels

@@ -32,8 +32,8 @@ The synthesizer builds an audio command list; the two core operations (declared
 `synthesis.c:54-61`):
 
 - **`final_resample`** — pitch-shift an instrument's recorded sample by **resampling**
-  it (reading it faster/slower) to the note's pitch. This is the audio analogue of
-  texture sampling: reconstruct a continuous signal and re-sample it at a new rate.
+  it (reading it faster/slower) to the note's pitch. This is the audio analog of texture
+  sampling: reconstruct a continuous signal and re-sample it at a new rate.
 - **`process_envelope`** — apply an **ADSR-style envelope**: scale the note's volume
   over time (attack/decay/sustain/release) plus stereo/headset pan, so a note swells and
   fades rather than clicking on and off.

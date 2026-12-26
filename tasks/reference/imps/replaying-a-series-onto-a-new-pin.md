@@ -21,7 +21,7 @@ fails `tools/check_patches_apply.sh` for the next person.
 `patch -F3` (or any fuzz) on code.
 
 What happened: SuperMario64's `cheats` patches conflicted in
-`src/port/mods/PortEnhancements.cpp`, a file upstream had reorganised. Fuzz found three
+`src/port/mods/PortEnhancements.cpp`, a file upstream had reorganized. Fuzz found three
 matching context lines and applied the hunk there, which put a block of
 `REGISTER_LISTENER` calls inside another listener's lambda, before its closing `});`.
 `patch` reported success. The result would not have compiled, and nothing in the replay
@@ -32,7 +32,7 @@ upstream had changed the single line above a line the patch deleted. That is the
 case it is safe for, and a hand resolution of that case takes a minute. So:
 
 - Read the conflict. Decide what upstream changed and what the patch wants.
-- If upstream reorganised the file, the patch needs a port, which is a judgment call:
+- If upstream reorganized the file, the patch needs a port, which is a judgment call:
   stop and log it (`CLAUDE.md`, "Staying current with upstream"), as SuperMario64 was
   (`tasks/archive/mario64/2026/11/26/mario64-bump-pin-port-cheats-to-feature-registry.md`).
 - After any hand resolution in code, compile the file (a configured tree is enough; see

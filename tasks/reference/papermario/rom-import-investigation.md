@@ -104,7 +104,7 @@ adding a version needs no edit), auto-trims a longer file whose first 40 MB matc
 `runDir/pm64.z64`, refuses anything else printing the expected hash and the usual
 causes, passes the accepted path on the command line, and seeds `Window.Backend.Id = 2`
 (OpenGL) into `runDir/paperboat.cfg.json` on first launch — the proven backend, and the
-same defence Ghostship's `run.sh` uses.
+same defense Ghostship's `run.sh` uses.
 
 ## 5. Will it work on the host? (the honest forecast)
 
@@ -160,7 +160,7 @@ the bare pins reproduces the work trees byte-identically (game tree `fe12e9dc…
 
 Renaming the trimmed image over `ROMF.z64` was the right move and broke nothing — it is
 exactly what the port wants. Its only side effect was on the *investigation*: several
-sandbox runs labelled "64 MB" read the new file. Nothing in imps or the checkout depends
+sandbox runs labeled "64 MB" read the new file. Nothing in imps or the checkout depends
 on the ROM's name or location.
 
 ## 8. Incident: leaked test processes swapped the host

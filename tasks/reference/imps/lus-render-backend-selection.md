@@ -50,8 +50,8 @@ fi
 
 Caveat for an existing `runDir`: a config from an earlier run already holds an id;
 delete the file (or edit `Id` to 2) to get the seed. Caveat for headless tests:
-`SHIP_HOME` makes this LUS double the config path, so seeds are only honoured with cwd
-as the app dir.
+`SHIP_HOME` makes this LUS double the config path, so seeds are only honored with cwd as
+the app dir.
 
 ## Symptoms that mean "you are on the wrong backend"
 

@@ -59,7 +59,7 @@ u32 offset = (u32)((u8 *) buffer - (u8 *) &gSaveBuffer) / 8;   // read_eeprom_da
 u32 offset = (u32)((u8 *) buffer - (u8 *) &gSaveBuffer) >> 3;  // write_eeprom_data
 ```
 
-Rewrite: make both `/ 8`. Behaviour-preserving: the subtraction is `ptrdiff_t`, cast to
+Rewrite: make both `/ 8`. Behavior-preserving: the subtraction is `ptrdiff_t`, cast to
 `u32` *before* the shift/divide, so the operand is unsigned — `>> 3` and `/ 8` are
 identical on unsigned. This is purely the IDO codegen difference leaking into source.
 Low value on its own; worth folding into a larger patch.
@@ -71,7 +71,7 @@ struct SaveBlockSignature *sig = (struct SaveBlockSignature *) ((size - 4) + (u8
 ```
 
 Rewrite: `(struct SaveBlockSignature *) ((u8 *) buffer + size - 4)`. The `int + pointer`
-operand order is verbatim MIPS `addu` operand order. Behaviour-identical (pointer
+operand order is verbatim MIPS `addu` operand order. Behavior-identical (pointer
 addition is commutative in C); it also reorders the arithmetic away from `int` overflow
 territory. Cosmetic, safe.
 
@@ -97,7 +97,7 @@ struct MainPoolBlock *block       = (struct MainPoolBlock *) ((u8 *) addr - 16);
 struct MainPoolBlock *oldListHead = (struct MainPoolBlock *) ((u8 *) addr - 16);
 ```
 
-Two identically-initialised locals (a register-allocation artefact). The `16` is
+Two identically-initialized locals (a register-allocation artifact). The `16` is
 `sizeof(struct MainPoolBlock)` in disguise — same magic 16 appears at `:94`, `:95`,
 `:123`, `:131`, `:173`. Rewrite: named constant, or `sizeof(struct MainPoolBlock)` if it
 really is 16. **Do not** merge the two locals: `main_pool_free` mutates `oldListHead` in
@@ -112,7 +112,7 @@ hardware semantics, and already inert on PC), and `game/game_init.c:677`
 
 **Mostly leave-alone; a thin mechanical slice.** Upstream plausibility is
 low-to-moderate — sm64 maintainers regard `(u8 *)` arithmetic in `memory.c` /
-`level_script.c` as correct code, not an artefact. The `/8` vs `>>3` and the
+`level_script.c` as correct code, not an artifact. The `/8` vs `>>3` and the
 `(size - 4) + (u8 *)buffer` operand-order fixes are the only ones I'd expect to be
 merged, and only bundled.
 
@@ -203,7 +203,7 @@ CALL_CANCELLABLE_EVENT(MacroObjectOverride, a0->model, o->rawData.asF32[0x37], o
 
 `object_fields.h:112-114` defines exactly these: `oHomeX = OBJECT_FIELD_F32(0x37)`,
 `oHomeY = 0x38`, `oHomeZ = 0x39`. Rewrite to `o->oHomeX, o->oHomeY, o->oHomeZ`.
-**Textually identical after preprocessing** — zero behaviour risk. Caveat:
+**Textually identical after preprocessing** — zero behavior risk. Caveat:
 `CALL_CANCELLABLE_EVENT` is a Ghostship port addition, so this is a Ghostship PR, not an
 upstream sm64 one.
 
@@ -221,10 +221,10 @@ Index `0x22` is the Mario-object scratch slot; `object_fields.h:158-166` already
 it nine ways (`oMarioPolePos`, `oMarioTornadoPosY`, `oMarioWhirlpoolPosY`, …) but has
 **no jumbo-star name**. Correct patch: add
 `#define /*0x110*/ oMarioJumboStarCutscenePosZ OBJECT_FIELD_F32(0x22)` next to its
-siblings and use it. Behaviour-preserving by construction (pure macro alias). This is
-the single highest-value hit in the class and follows an established in-file pattern.
-Note from the surrounding code that the value is fed to `vec3f_set(..., z)` — it is a
-**Z** position despite the sibling names ending `PosY`; name it accordingly.
+siblings and use it. Behavior-preserving by construction (pure macro alias). This is the
+single highest-value hit in the class and follows an established in-file pattern. Note
+from the surrounding code that the value is fed to `vec3f_set(..., z)` — it is a **Z**
+position despite the sibling names ending `PosY`; name it accordingly.
 
 **`game/behaviors/tuxie.inc.c:86, 100`** — these are *not* direct indexing and should
 not be touched:
@@ -248,7 +248,7 @@ o->rawData.asU32[angleIndex] = approach_s16_symmetric(startAngle, targetAngle, t
 
 `asU32` read into an `s16`, then an `s16` return stored back into a `u32` slot
 (sign-extending). The sibling accessors use `asS32`. Changing `asU32`→`asS32` here is
-behaviour-identical (same storage, same bit pattern, and the value is truncated to `s16`
+behavior-identical (same storage, same bit pattern, and the value is truncated to `s16`
 on the way in either way) and removes the inconsistency. Low risk but genuinely
 cosmetic.
 
@@ -311,12 +311,12 @@ obj->header.gfx.angle[2] = obj->oFaceAngleRoll  & 0xFFFF;
 `header.gfx.angle` is `Vec3s` (`include/types.h:132`), i.e. `s16[3]`. `oFaceAnglePitch`
 is `OBJECT_FIELD_S32` (`object_fields.h:81`). Rewrite: **drop the `& 0xFFFF`**.
 
-Why it is behaviour-preserving, precisely: with the mask, the `int` value `0..65535` is
+Why it is behavior-preserving, precisely: with the mask, the `int` value `0..65535` is
 converted to `s16` — out-of-range conversion, *implementation-defined* (C99 6.3.1.3p3),
 and every relevant compiler wraps modulo 2¹⁶. Without the mask, the `s32` is converted
 to `s16` — same implementation-defined wrap, same result bit-for-bit. The mask is the
 MIPS `andi` that the compiler emitted before the `sh`; it is redundant at the C level.
-Removing it *narrows* the reliance on implementation-defined behaviour rather than
+Removing it *narrows* the reliance on implementation-defined behavior rather than
 widening it.
 
 **`game/mario_actions_cutscene.c:1922`**:
@@ -345,7 +345,7 @@ objListIndex = (bhvScript[0] >> 16) & 0xFFFF;
 
 Both read a `BehaviorScript` (`u32`) word. Since the guard immediately above is
 `if ((behavior[0] >> 24) == 0)`, bits 24-31 are known zero, so the `& 0xFFFF` is
-provably redundant. Removing it is behaviour-preserving **only under that guard** — I
+provably redundant. Removing it is behavior-preserving **only under that guard** — I
 verified the guard at `object_helpers.c:804`. `spawn_object.c:324` lacks the equivalent
 guard in the same shape; check before touching. Marginal value.
 
@@ -429,10 +429,10 @@ UNUSED s16 angle = o->oBowserAngleToCenter + 0x8000;      // :1451
 
 Rewrite: `+ DEGREES(180)`. `DEGREES(180)` = `180 * 0x10000 / 360` = `32768` = `0x8000`
 **exactly** — the constant-folding is exact for any multiple of 360/65536, and
-180/90/45/270 all divide cleanly. Behaviour-identical. At `:1407` the sum is then stored
+180/90/45/270 all divide cleanly. Behavior-identical. At `:1407` the sum is then stored
 in `s16`, so it wraps identically either way.
 
-Requires `#include "game/camera.h"` in the behaviour translation unit. Check the
+Requires `#include "game/camera.h"` in the behavior translation unit. Check the
 `behavior` aggregation include before patching — `DEGREES` living in `camera.h` is a
 real friction point for this class and is the main reason upstream has kept it
 camera-only.
@@ -477,7 +477,7 @@ if (abs_angle_diff(o->oWallAngle, o->oMoveAngleYaw) > 0x4000) {
 
 **Leave alone**: everything in `audio/`; `game/behaviors/water_ring.inc.c:16`
 `(s32)(random_float() * 4096.0f) + 0x1000` (a scale phase, not an angle);
-`engine/behavior_script.c:72` `rnd / (double) 0x10000` (RNG normalisation).
+`engine/behavior_script.c:72` `rnd / (double) 0x10000` (RNG normalization).
 
 ### Risk / upstream
 
@@ -537,7 +537,7 @@ o->oActivatedBackAndForthPlatformVertical = (u16)(o->oBehParams >> 16) & 0x0080;
 and **`game/behaviors/sliding_platform_2.inc.c:15, 18, 22, 27`** (`0x0380`, `0x003F`,
 `0x0040`).
 
-These are behaviour-parameter bitfields with **no** names, sitting directly beside
+These are behavior-parameter bitfields with **no** names, sitting directly beside
 `game/behaviors/platform_on_track.inc.c:47,61,62,145,192,203` which uses
 `PLATFORM_ON_TRACK_BP_DONT_DISAPPEAR`, `PLATFORM_ON_TRACK_BP_MASK_PATH`,
 `PLATFORM_ON_TRACK_BP_MASK_TYPE`, `PLATFORM_ON_TRACK_BP_RETURN_TO_START` — all defined
@@ -562,7 +562,7 @@ agree.
 
 **`game/level_update.c:778`** —
 `sSourceWarpNodeId = (m->usedObj->oBehParams & 0x00FF0000) >> 16;` — this is the
-standard "2nd byte of behaviour params" extraction, for which `oBehParams2ndByte` exists
+standard "2nd byte of behavior params" extraction, for which `oBehParams2ndByte` exists
 (`object_list_processor.c:491` computes it as `(spawnInfo->behaviorArg >> 16) & 0xFF`).
 Whether `usedObj->oBehParams2ndByte` is valid at this point needs checking — **not** a
 blind substitution.
@@ -576,9 +576,9 @@ unnamed — you cannot name a bit of a field you haven't identified).
 ### Risk / upstream
 
 **Needs-care, high triage cost.** 90%+ of the log must be discarded before any patch
-exists. The `object_constants.h` behaviour-param additions are **mechanical/safe and
+exists. The `object_constants.h` behavior-param additions are **mechanical/safe and
 highly plausible upstream** — they extend an existing, actively-populated header in its
-own idiom. Everything else in this class is a judgement call per site, and a large "name
+own idiom. Everything else in this class is a judgment call per site, and a large "name
 the magic numbers" PR will not be merged.
 
 ### Top 5 files (by raw hits — note these are mostly noise)
@@ -607,7 +607,7 @@ comparisons work across the ±180° seam:
 - `game/behaviors/manta_ray.inc.c:58` —
   `if ((s16) o->oMantaTargetYaw != (s16) o->oMoveAngleYaw)`. Both are `s32` fields; the
   casts make two values differing by a multiple of 65536 compare equal. Removing them
-  changes behaviour.
+  changes behavior.
 - `game/behaviors/boo.inc.c:172` —
   `o->oBooMoveYawDuringHit = (s16)(o->oMoveAngleYaw + 0x8000);`
 - `game/object_helpers.c:2073` —
@@ -641,7 +641,7 @@ integer with truncation toward zero, which is the *point*:
   lines above (`:575-577`) are the famous Parallel-Universe comment
   (`//! (Parallel Universes) Because position is casted to an s16...`). The explicit
   cast documents the most-studied bug in the game. Removing it is technically
-  behaviour-preserving and socially unacceptable. **Leave-alone.**
+  behavior-preserving and socially unacceptable. **Leave-alone.**
 - `goddard/skin.c:320` — `x = (s16) vtx->pos.x;` — same shape, no such history;
   removable if `x` is `s16`.
 - `game/ingame_menu.c:731` — `return (s16)(centerPos - (s16)(spacesWidth / 2.0));` — the
@@ -654,7 +654,7 @@ integer with truncation toward zero, which is the *point*:
 proving the operand type. A blanket "remove redundant s16 casts" patch would silently
 break the angle-wrap sites, which is the worst possible outcome for a
 no-behaviour-change PR. If you want one patch here, take only
-`goddard/skin.c:320`-shaped initialiser casts, and skip `surface_collision.c`.
+`goddard/skin.c:320`-shaped initializer casts, and skip `surface_collision.c`.
 
 ### Top 5 files
 
@@ -704,7 +704,7 @@ Of the remaining ~211:
   `u32 animFlags = (s32) o->header.gfx.animInfo.curAnim->flags;`. `flags` is `s16`
   (`include/types.h:90`), which already integer-promotes to `int`; the `(s32)` is a
   no-op, and the value then converts to `u32` identically either way. Rewrite: drop the
-  cast. Fully behaviour-preserving (`s16 → int` promotion is value-preserving by
+  cast. Fully behavior-preserving (`s16 → int` promotion is value-preserving by
   definition, `int → u32` conversion is the same with or without the intermediate
   `(s32)` which *is* `int`).
 - `audio/effects.c:230,232` —
@@ -751,7 +751,7 @@ classes, because `(f32)` on an integer in a float expression is usually already 
   `guTranslate(mtx, (f32) sPowerMeterHUD.x, (f32) sPowerMeterHUD.y, 0);`. `guTranslate`
   is prototyped with `f32` parameters, so the conversion happens anyway. Note the third
   argument is bare `0` — the file is already inconsistent with itself. Removing the two
-  casts is behaviour-identical (same implicit conversion at the same point).
+  casts is behavior-identical (same implicit conversion at the same point).
 - `game/ingame_menu.c:1151` —
   `create_dl_translation_matrix(MENU_MTX_NOPUSH, 0, (f32) gDialogScrollOffsetY, 0);` —
   same shape, same file inconsistency (`0` vs `(f32)`).
@@ -777,7 +777,7 @@ classes, because `(f32)` on an integer in a float expression is usually already 
 - `game/behaviors/koopa.inc.c:606` — `sins((s16)(f32) o->oPathedTargetPitch)`. Double
   cast: `oPathedTargetPitch` is an `S32` field read as... the `(f32)` then `(s16)`
   round-trips through float, which **truncates toward zero** and loses precision above
-  2²⁴. Removing `(f32)` changes behaviour for large values. Obfuscated but load-bearing.
+  2²⁴. Removing `(f32)` changes behavior for large values. Obfuscated but load-bearing.
   **Leave alone** (and flag as a possible latent bug).
 - `game/behaviors/cannon.inc.c:46-47` —
   `o->oPosX += (f32)((o->oTimer / 2 & 1) - 0.5) * 2;`. The inner expression is already
@@ -869,15 +869,15 @@ so is arguing against three separate in-tree mechanisms.
   `spacesWidth` is integer, `/ 2.0` makes it a *double division* then truncates. Writing
   `/ 2` would be integer division: **same for non-negative `spacesWidth`, different for
   negative.** Writing `/ 2.0f` is the same as `/ 2.0` here because 2.0 is exact and the
-  magnitudes are small. Three spellings, two behaviours.
+  magnitudes are small. Three spellings, two behaviors.
 
 ### Noise ratio
 
 **~65% is pure noise.** 971 of 1494 hits are in `goddard/`, and 709 of those are
-`goddard/dynlists/dynlist_mario_master.c` — static initialiser tables like
+`goddard/dynlists/dynlist_mario_master.c` — static initializer tables like
 `SetSkinWeight(387, 10.0)` and `SetRotation(90.0, 180.0, 0.0)`, which expand (via
 `goddard/dynlists/dynlist_macros.h:64-65`) into
-`struct DynList { ...; struct GdVec3f vec; }` initialisers. `GdVec3f` is three `f32`s;
+`struct DynList { ...; struct GdVec3f vec; }` initializers. `GdVec3f` is three `f32`s;
 these are **compile-time conversions of exactly-representable values**. Zero runtime
 effect, zero precision question. Adding `f` to 709 lines of art data is pure churn.
 
@@ -954,7 +954,7 @@ provably exact; the rest are not.
 
 ### But: is the rewrite even wanted?
 
-On a PC this is a **de-optimisation to no purpose**. Modern compilers with default
+On a PC this is a **de-optimization to no purpose**. Modern compilers with default
 (non-`-ffast-math`) settings will not turn `x / 100.0f` into a multiply — correctly,
 because it isn't equivalent — and *will* happily strength-reduce `x / 2.0f` themselves
 since that one *is* equivalent. So the power-of-two cases, which are the only safe ones,
@@ -964,12 +964,12 @@ are also the only ones the compiler already handles. **Net benefit: zero.**
 
 `engine/math_util.c` contributes 15 hits, **14 of which are compile-time constant
 folds**: `spline_get_weights` at `math_util.c:805-828` uses `(1 / 6.0f)`, `(7 / 12.0f)`,
-`(11 / 12.0f)`, `(4 / 6.0f)` — parenthesised constant expressions folded at compile time
+`(11 / 12.0f)`, `(4 / 6.0f)` — parenthesized constant expressions folded at compile time
 to a single float. Zero runtime division. Pure noise. Same for `audio/mixer.c:669`
 `_mm_setr_ps(1.0f / 8.0f, 2.0f / 8.0f, …)`.
 
 Another ~40 hits are `/* sizeRange: */ 2.0f` style — the regex matching
-**struct-initialiser comments in particle-spawn tables**
+**struct-initializer comments in particle-spawn tables**
 (`game/behaviors/ground_particles.inc.c:39`, `mr_blizzard.inc.c:30`,
 `water_bomb.inc.c:81`, `water_splashes_and_waves.inc.c:43`). Not divisions at all.
 
@@ -1013,9 +1013,9 @@ double (still inexact). Leave.
 
 ### Risk / upstream
 
-**Leave-alone.** The safe subset is exactly the subset the compiler already optimises;
+**Leave-alone.** The safe subset is exactly the subset the compiler already optimizes;
 the unsafe subset is 72% of the class. Upstream plausibility: **essentially zero** —
-this would be read as a micro-optimisation PR that introduces float-precision risk for
+this would be read as a micro-optimization PR that introduces float-precision risk for
 no measurable gain, on a codebase whose entire value proposition is bit-exactness.
 
 **The precise statement to give the parent task**: *division and multiplication by a
@@ -1062,7 +1062,7 @@ True-positive rate for "signed shift used as arithmetic that should be `*` or `/
   `game/object_helpers.c:83` writes the same field as bare `0x100` and should be made to
   match these).
 - **RGBA16 packing**: `game/area.c:92,100` —
-  `((red >> 3) << 11) | ((green >> 3) << 6) | ((blue >> 3) << 1) | 1`. Colour-format
+  `((red >> 3) << 11) | ((green >> 3) << 6) | ((blue >> 3) << 1) | 1`. Color-format
   conversion on `u8` inputs. Leave.
 
 ### The genuine signed-shift hits
@@ -1078,12 +1078,12 @@ o->oAngleVelYaw = sp1F << 4;
 `sp1F` is `s8` and is **routinely negative** (it is a signed rotation speed byte). It
 integer-promotes to `int`, then `<< 4`. **Left-shifting a negative `int` is undefined
 behaviour** in C99/C11 (6.5.7p4) — not implementation-defined, *undefined*. GCC and
-Clang define it in practice, but UBSan flags it and an optimiser is entitled to assume
+Clang define it in practice, but UBSan flags it and an optimizer is entitled to assume
 it cannot happen.
 
 Rewrite: `o->oAngleVelYaw = sp1F * 16;`
 
-Behaviour-preserving and strictly safer: `sp1F ∈ [-128, 127]`, so
+Behavior-preserving and strictly safer: `sp1F ∈ [-128, 127]`, so
 `sp1F * 16 ∈ [-2048, 2032]` — no `int` overflow, fully defined, and on every
 two's-complement target it produces the identical bit pattern the shift produced. This
 is a **UB removal that is provably a no-op on all real targets** — exactly the kind of
@@ -1102,9 +1102,9 @@ s16 get_vibrato_pitch_change(struct VibratoState *vib) {
 For a negative curve sample, `>> 8` is an **arithmetic** shift — it rounds toward
 **negative infinity**, whereas `/ 256` rounds toward **zero**. `-1 >> 8 == -1` but
 `-1 / 256 == 0`. **These differ for every negative value not an exact multiple of 256.**
-Rewriting this as `/ 256` would be an audible behaviour change in the vibrato LFO.
-**Must keep the shift.** This is the canonical "arithmetic-shift-of-negative" trap and
-the reason this class is not mechanical.
+Rewriting this as `/ 256` would be an audible behavior change in the vibrato LFO. **Must
+keep the shift.** This is the canonical "arithmetic-shift-of-negative" trap and the
+reason this class is not mechanical.
 
 **`audio/synthesis.c:1583`** — `dryGain = dryGain >> 2;` where `dryGain` was just
 assigned `(s16)(dryGain * depthFactor)` at `:1582`, so it **can be negative**. Same
@@ -1157,7 +1157,7 @@ ______________________________________________________________________
 Found while reading; none of these appear in your log set.
 
 1. **`BAD_RETURN(cmd)` → `void`** (`include/types.h:16`, ~295 uses in `game/camera.c`).
-   The largest single decomp artefact in the tree. Already has a macro; the open
+   The largest single decomp artifact in the tree. Already has a macro; the open
    question (keep the fiction or just write `void`?) is a fidelity decision. Worth its
    own class so it stops polluting `cast_s32`.
 
@@ -1172,7 +1172,7 @@ x1 = obj1->oPosX; x2 = obj2->oPosX;
 The comment literally says the interleaving exists to match codegen. Grep for
 `// ordering`, `// instruction`, `// regalloc`.
 
-3. **Compiler-behaviour comments that pin source layout.** `game/spawn_object.c:253`:
+3. **Compiler-behavior comments that pin source layout.** `game/spawn_object.c:253`:
 
 ```c
 // -O2 needs everything until = on the same line

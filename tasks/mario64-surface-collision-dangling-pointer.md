@@ -9,7 +9,7 @@ the lifetime the callers need)
 
 **Found by:** the assembly-isms survey
 (`tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`, "Out of
-scope but found: a real bug"), 2026-09-22. Not a decomp artefact — it is in Ghostship's
+scope but found: a real bug"), 2026-09-22. Not a decomp artifact — it is in Ghostship's
 own port-authored interpolation code, so it is an **upstream bug**, to be shaped as an
 `upstream-candidates` patch, not part of the `standard-c` stream.
 
@@ -21,7 +21,7 @@ of its loop) builds a `struct Surface s` on the stack and `return &s;` — a dan
 pointer every caller then dereferences (`floor->normal.y`, `floor->type`, …). Done = the
 interpolated surface lives somewhere that outlives the call (a `static struct Surface`
 per function, or a caller-provided out-parameter), the same fix mirrored in
-`find_ceil_from_list` if it has the same shape, the behaviour checked in-game with frame
+`find_ceil_from_list` if it has the same shape, the behavior checked in-game with frame
 interpolation on, and the patch filed under `patches/upstream-candidates/`.
 
 ## Context
@@ -43,7 +43,7 @@ interpolation on, and the patch filed under `patches/upstream-candidates/`.
   it only fires on surfaces modified this frame while interpolation is on (moving
   platforms), which is why it "works": the stack slot usually still holds the values
   when the caller reads them. GCC warns (`-Wreturn-local-addr`) and at higher
-  optimisation levels may return NULL instead (it is allowed to), which would turn the
+  optimization levels may return NULL instead (it is allowed to), which would turn the
   platform floor into "no floor".
 - Callers: `find_floor` (dynamic then static surface lists) and, through it, every floor
   query in the game loop; check `find_ceil_from_list` for the same idiom before fixing.

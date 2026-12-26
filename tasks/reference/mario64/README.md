@@ -31,7 +31,7 @@ changes.
 - `assembly-isms-in-the-decomp.md` — the 20 patterns the matching-era decomp left in the
   C (`goto`-as-`break`, `register`, stack-slot names, `== TRUE`, `& 0xFFFF` before an
   `s16` store, double literals, …), why each exists, the rewrite, and the semantic rule
-  that decides whether the rewrite is behaviour-preserving; plus the assembly-diff proof
+  that decides whether the rewrite is behavior-preserving; plus the assembly-diff proof
   gate and the upstream posture. Companion to
   `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`. The gate
   and the per-class rewrite tools now live in `tools/` — map:

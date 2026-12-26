@@ -155,7 +155,7 @@ Gradle-offline hardening (`../../tasks/fossify-jdk-toolchain-and-gradle-offline.
   documented repos use compileSdk 36 at the current pins; 34 and build-tools 35 remain
   from the older app pins), licenses accepted, then the Gradle cache is **warmed at
   build time** (see next bullet).
-- **Offline-self-contained (the mvp `/venv` analogue).** At image-build,
+- **Offline-self-contained (the mvp `/venv` analog).** At image-build,
   `entrypoint/warm-gradle-cache.sh` clones each documented repo at its manifest pin and
   runs its runtime compile task with network ON, baking the full dependency graph + both
   Gradle wrapper distributions into a committed `GRADLE_USER_HOME` layer

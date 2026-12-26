@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# OoT batch — empty `if (<pure read>) {}` matching artefacts. drop_empty_if.py per compiled file, gate,
+# OoT batch — empty `if (<pure read>) {}` matching artifacts. drop_empty_if.py per compiled file, gate,
 # keep IDENTICAL files, revert the rest, commit per group.
 set -u
 . "$(dirname "$0")/oot_lib.sh"

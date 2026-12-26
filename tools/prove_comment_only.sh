@@ -6,7 +6,7 @@
 # WHEN TO RUN IT
 #   * After reshaping a patch stream (splitting, squashing, re-ordering,
 #     resolving a pin-bump conflict): prove the reshape changed history, not
-#     behaviour, without a full build.
+#     behavior, without a full build.
 #   * As the gate for a `book/` stream. Those patches add `// doc-region-begin`
 #     markers for a Sphinx `literalinclude` and are comment-only BY CONTRACT
 #     (n64/CLAUDE.md). This is what enforces that contract.

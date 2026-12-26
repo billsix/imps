@@ -7,7 +7,7 @@
 # its Cargo.lock at the pin) is baked into a committed CARGO_HOME layer at
 # image-build (see the warm step below), so an EXPORTED image compiles ripgrep
 # with the network cut — `make build` runs `cargo build --offline`. This is the
-# Cargo analogue of modelviewprojection's baked /venv and the Fossify sibling's
+# Cargo analog of modelviewprojection's baked /venv and the Fossify sibling's
 # warmed Gradle cache: third-party crates live in the committed layer; only
 # ripgrep's OWN source is (re)built from the bind-mounted checkout at runtime.
 #
@@ -37,7 +37,7 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
         git \
         python3
 
-# --- Warm the Cargo dependency cache (the /venv analogue) ---------------------
+# --- Warm the Cargo dependency cache (the /venv analog) ---------------------
 # Clone ripgrep at RIPGREP_PIN and `cargo fetch --locked` every crate in its
 # Cargo.lock into CARGO_HOME, then discard the clone — all in ONE RUN layer, so
 # only CARGO_HOME persists in the committed image. Network is ON here (image

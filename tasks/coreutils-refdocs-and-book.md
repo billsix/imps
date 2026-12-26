@@ -47,7 +47,7 @@ caveat (rustc has no gcc `-fpreprocessed`) applies here too.
   Individually trivial; the bulk is the aggregate + the GNU-compatibility test suite.
 - **`uucore`** — the shared library every utility builds on: clap-based arg-parsing
   helpers, error types, formatting, fs/backup utilities, POSIX quirks. **This is the
-  documentation centre of gravity.**
+  documentation center of gravity.**
 - **Multicall binary** — the default build is one BusyBox-style `coreutils` binary that
   dispatches by `argv[0]`/first arg; per-utility binaries can also be built.
 - **Feature flags** gate platform sets

@@ -23,7 +23,7 @@ declined here with the reason. Not before the maintainer says so.
 ## Context
 
 - Read first: `n64/OcarinaOfTime/CLAUDE.md` (Patches → `standard-c`), the source task
-  (catalogue + progress log), `tasks/reference/mario64/assembly-isms-in-the-decomp.md`
+  (catalog + progress log), `tasks/reference/mario64/assembly-isms-in-the-decomp.md`
   ("Upstream posture").
 - SoH is further from zeldaret than Ghostship is from sm64: its decomp files carry
   interleaved enhancement code, and its own contributors have already deleted matching

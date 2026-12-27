@@ -41,8 +41,8 @@ first.
 ## Offline-self-contained image (baked Cargo cache)
 
 The image is **offline-self-contained** per the maintainer's "exported image runs
-offline in 5 years" convention (the Cargo analogue of modelviewprojection's baked
-`/venv` and the Fossify sibling's warmed Gradle cache — see
+offline in 5 years" convention (the Cargo analog of modelviewprojection's baked `/venv`
+and the Fossify sibling's warmed Gradle cache — see
 `../../tasks/ripgrep-cargo-vendor-offline.md`):
 
 - **Baked at image-build:** `entrypoint/warm-cargo-cache.sh` (run by the Dockerfile)

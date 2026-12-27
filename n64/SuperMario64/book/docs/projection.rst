@@ -12,7 +12,7 @@ Perspective — the matrix you already derived
 ============================================
 
 When the renderer reaches a perspective node it calls the N64's
-``gluPerspective`` analogue with a field of view, an aspect ratio, and near/far
+``gluPerspective`` analog with a field of view, an aspect ratio, and near/far
 planes:
 
 .. literalinclude:: ../../Ghostship/src/game/rendering_graph_node.c
@@ -24,7 +24,7 @@ planes:
 It is the exact construction from your book, built in the fixed-point form the
 renderer wants (see :doc:`engine-math`), with one console wrinkle: the
 ``gSPPerspNormalize`` scalar keeps the fixed-point W-values in range — a detail
-with no analogue on a modern GPU.
+with no analog on a modern GPU.
 
 Orthographic — the projection your course names but never builds
 ================================================================

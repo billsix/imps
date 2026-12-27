@@ -63,7 +63,7 @@ needs the maintainer's say-so.
    then re-cut again). `tools/check_patches_apply.sh <project>` from the bare pin, then
    a full build.
 7. **Tell the maintainer what changed:** count the patches whose *content* changed
-   (normalise away `From <sha>`, `index`, `base-commit`, `prerequisite-patch-id`, `@@`
+   (normalize away `From <sha>`, `index`, `base-commit`, `prerequisite-patch-id`, `@@`
    lines and compare — OoT: 120 of 488, 87 resolved + 33 context moves) and file the
    review as a task (`tasks/ocarina-review-recut-rename-patches.md` is the worked
    example).

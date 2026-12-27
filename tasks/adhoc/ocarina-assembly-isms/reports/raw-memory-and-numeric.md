@@ -48,7 +48,7 @@ assembly-ism.
 leave** (audio/RSP/format), **11 load-bearing keep**, **22 droppable**, **2
 sign-extension rewrites**.
 
-| sub-class | hits | verdict | sites | rewrite | why behaviour-preserving | gate |
+| sub-class | hits | verdict | sites | rewrite | why behavior-preserving | gate |
 | -- | -- | -- | -- | -- | -- | -- |
 | Store into a narrower unsigned/signed field | 9 | **DO** | `ovl_Bg_Ydan_Maruta/z_bg_ydan_maruta.c:92` (`u8 switchFlag`, `.h:14`); `ovl_Door_Ana/z_door_ana.c:142` (`s8 data`, `z64save.h:161`); `ovl_En_Elf/z_en_elf.c:470` (`s16 unk_2AA = (s16 unk_2AC * 2) & 0xFFFF`, `.h:30-31`); `ovl_player_actor/z_player.c:15008,15009` (`Vec3s force`, `:14995`, `= (s32)(…) & 0xFFFF`); `ovl_En_GeldB/z_en_geldb.c:1633` and `ovl_En_Wf/z_en_wf.c:1481` (`world.rot.y = (u16)shape.rot.y & 0xFFFF`, both `Vec3s`, `z64actor.h:31,87`); `ovl_En_Zl2/z_en_zl2.c:306` (`temp_v1 = (s16)(phi_v0 & 0xFFFF)`, both `s32`, `:235-236`); `code/z_room.c:181` (`iREG(87) = polygon2->num & 0xFFFF & 0xFFFF & 0xFFFF`, `iREG` is an `s16` register) | delete the mask (and the `(u16)` in GeldB/Wf: `world.rot.y = shape.rot.y`; delete the `// if this is real…` comment at z_room.c:181) | conversion to an 8/16-bit type is modulo 2^N on every real compiler with or without the mask; the mask is the MIPS `andi` before `sh`/`sb` | IDENTICAL (`mask_u8store`, `mask_s8store`, `mask_u16cast_s16store`, `mask_mul2_s16store`, `mask_s32float_s16store`, `mask_s16cast_of_mask`) |
 | Mask on an operand already `u16` | 8 | **DO** | `code/z_kaleido_scope_call.c:74,83` (`u16 state`, `z64.h:947`); `ovl_Bg_Spot02_Objects/z_bg_spot02_objects.c:312` (`u16 action`, `z64cutscene.h:85`; delete the confession comment at `:311`); `ovl_En_Ani/z_en_ani.c:152` (`u16 textId2`, `Text_GetFaceReaction` returns `u16`, `functions.h:880`); `ovl_En_In/z_en_in.c:715,764` (`u16 eventInf[]`, `z64save.h:373`); `ovl_En_Ru2/z_en_ru2.c:748` (arg to `u16 endFrame`, `code/z_kankyo.c:512`); `code/code_800EC960.c:4146` (`s8 phi_v0`, `:4135`, provably ≥ 30 by the `else` at `:4143`) | delete the mask | `u16` promotes to `int` in 0..65535, so `& 0xFFFF` is the identity; the `s8` case is non-negative on that branch and GCC folds it | IDENTICAL (`mask_u16_plus1`, `mask_u16_cmp`, `mask_u16_or`, `mask_u16var_u16store`, `mask_u16param`, `mask_s8_branch_nonneg`) |
@@ -83,7 +83,7 @@ save-flag composites `(EVENTCHKINF_…_INDEX << 4) + n` (`z_en_daiku.c:408`,
 | Same field, guarded `>= 0` at the site | 2 | **DO** (consistency) | `z_en_wood02.c:363` and `:409` (`(this->unk_14C << 4) \| 0x8000`) — both inside `if ((this->unk_14C >= 0) && …)` | `* 16` | IDENTICAL (`shl_s16_x16`, `shl_s16_x16_or`) |
 | `<<` on a value non-negative by construction | ~20 | **LEAVE** (defined; `*` is taste) | `ovl_En_Trap/z_en_trap.c:80` (`s16 upperParams` but `& 0xF0` first); `ovl_En_Owl/z_en_owl.c:1260` (`s16 unk_3EE` ∈ {0, 0x20}, `:147,161,234`); `z_en_ishi.c:269`, `z_en_kusa.c:142` (`s16 dropParams = (params >> 8) & 0xF`); `z_en_bili.c:371`, `z_en_bx.c:174`, `z_en_vali.c:301` (`s32 i`, 0..3); `z_en_changer.c:129,141` (`s32` item ids); `z_en_in.c:678` (`s32 type` 0/1, `z_en_horse.h:99`); `z_eff_ss_kakera.c:393` (masked); `code_800EC960.c:4586` (`u8 targetVol`); `code/z_actor.c:4263` (`& 0xF8` first); `z_en_zf.c:1508` (`!call << 1`); `fault.c:856` (`u32`) | — | — |
 | `<<` on an `s16` **data** value (positive only by table contents) | 2 | **LEAVE** | `code/z_map_exp.c:950` (`s16* owMinimapWidth`, `z64.h:1726`), `ovl_file_choose/z_file_choose.c:1231` (`static s16 sFileInfoBoxPartWidths[] = {36,…}`, `:147`) | — | — |
-| `>>` on a signed value | 267 (≈40 in actors on signed) | **LEAVE — never `/`** | `ovl_player_actor/z_player.c:15001-15004` (`Vec3s angVel`: `angVel.y -= angVel.y >> 3;` `angVel.x += -rot.x >> 2;`); `code/z_camera.c:1358-1359` (`BINANG_SUB(…) >> 1`), `:1945,1949` (`>> 2`); `ovl_Bg_Haka_Sgami/z_bg_haka_sgami.c:230`; `code/z_scene_table.c:594,650,1446,1447` (`s8 sp83 = coss(…) >> 8`, `:592`); `ovl_En_Okuta/z_en_okuta.c:463` (`(timer - 64) >> 1`); `ovl_En_Blkobj/z_en_blkobj.c:118` | — | DIFF (`shr_signed_div`: `/ 2` adds `shrw $15; addl` — the toward-zero fixup **is** the behaviour change) |
+| `>>` on a signed value | 267 (≈40 in actors on signed) | **LEAVE — never `/`** | `ovl_player_actor/z_player.c:15001-15004` (`Vec3s angVel`: `angVel.y -= angVel.y >> 3;` `angVel.x += -rot.x >> 2;`); `code/z_camera.c:1358-1359` (`BINANG_SUB(…) >> 1`), `:1945,1949` (`>> 2`); `ovl_Bg_Haka_Sgami/z_bg_haka_sgami.c:230`; `code/z_scene_table.c:594,650,1446,1447` (`s8 sp83 = coss(…) >> 8`, `:592`); `ovl_En_Okuta/z_en_okuta.c:463` (`(timer - 64) >> 1`); `ovl_En_Blkobj/z_en_blkobj.c:118` | — | DIFF (`shr_signed_div`: `/ 2` adds `shrw $15; addl` — the toward-zero fixup **is** the behavior change) |
 
 **Look-alikes that are NOT safe:** every `>>` above (arithmetic shift floors, division
 truncates: `-1 >> 3 == -1`, `-1 / 8 == 0`; the bunny-ear spring in `z_player.c:15001`
@@ -123,7 +123,7 @@ clear with a temp used later — read before touching.
 | `(s32)` float truncation | ~400 | **LEAVE** | `(s32)this->skelAnime.curFrame == 61` (`z_en_dh.c:468` and ~60 siblings: a frame test spelled as a cast), `(s32)(Rand_ZeroOne() * 30.0f) + 30`, `ovl_Demo_6K/z_demo_6k.c:484` `(i < (s32)this->unk_170)` — `f32 unk_170` (`.h:19`) | — | the truncation is the semantics | DIFF (`cast_s32_f32trunc_loop`, 15 lines) |
 | `(f32)` on an `s16` in a float context | 370 → 32 (+~30 to read) | **DO** | all 32 `(f32)Animation_GetLastFrame(…)` (returns `s16`, `functions.h:1278`): 5 as an `f32 endFrame` argument of `Animation_Change` (`z_boss_dodongo.c:1688`, `z_en_ge3.c:62`, `z_en_mm2.c:93,97`, `z_en_tite.c:675`); 3 into `f32 frameCount` (`z_en_bom_bowl_man.c:100,133,171`, `.h:36`); **24 into `s16 endFrame`** (`z_en_dnt_jiji.c` ×9, `.h:24`; `z_en_dnt_nomal.c` ×15, `.h:31`) | drop the cast | assignment/argument conversion happens anyway; the `s16→f32→s16` round trip is exact ( | v |
 | `(f32)a / (f32)b` both integers | 12 | **CARE** | `code/z_eff_blure.c:546,575,643,648,662,682,909,1016,1098` (`s32 timer` / `s32 elemDuration`, `z64effect.h:73,85`), `z_eff_spark.c:187` | drop **one** cast only | one cast keeps the division in float; dropping both makes it integer division | IDENTICAL for one (`cast_f32_ratio_one`) |
-| `(f32)a - (f32)b` on `u8` colours | 4 | **LEAVE** | `code/z_eff_spark.c:188-191` | — | same value, but GCC subtracts in int then converts — a different instruction sequence | DIFF (`cast_f32_u8diff`) |
+| `(f32)a - (f32)b` on `u8` colors | 4 | **LEAVE** | `code/z_eff_spark.c:188-191` | — | same value, but GCC subtracts in int then converts — a different instruction sequence | DIFF (`cast_f32_u8diff`) |
 | `(s16)` casts | 1051 → 0 removable | **LEAVE** | angle wraps: `(s16)(this->actor.yawTowardsPlayer + …)` 37, `(s16)(Camera_GetCamDirYaw(…) …)` 15, `(s16)(this->actor.shape.rot.y …)` 12; float→int: `(s16)Rand_ZeroFloat` 178, `(s16)(Rand_ZeroOne` 80, `(s16)this->fwork` 33, `(s16)(Math_SinS` 19, `(s16)(Math_FAtan` 19, `(s16)player->actor.world.pos.*` 37; **0** hits for `(s16)` on an `s16` field with no arithmetic (grep below) | — | every one either wraps an angle difference or truncates a float | `(s16)frameCount` ×22 (`f32` holding an integer, e.g. `z_en_diving_game.c:181`) is numerically a no-op but DIFF (`cast_s16_frameCount`: `cvttss2si`+`cvtsi2ss`) |
 
 **Look-alikes that are NOT safe:** `z_demo_6k.c:484` (`unk_170` is `f32` despite the
@@ -131,7 +131,7 @@ integer-looking loop); `z_en_wallmas.c:368` keeps its **outer** `(s16)` (the wra
 only the inner `(s32)` goes; any `(s16)` before `Math_SinS`/ `Math_CosS` of a sum is the
 ±180° seam.
 
-## 5. Behaviour-parameter magic — how actors unpack `params`
+## 5. Behavior-parameter magic — how actors unpack `params`
 
 **Yes, the macros exist at this pin** (`z64actor.h:493-518`) and the upstream per-actor
 idiom is already in-tree: `ovl_En_Holl/z_en_holl.h:7-8`
@@ -141,7 +141,7 @@ idiom is already in-tree: `ovl_En_Holl/z_en_holl.h:7-8`
 
 | raw shape | hits | macro | expansion equal? | gate |
 | -- | -- | -- | -- | -- |
-| `(p >> s) & (2^n-1)` — e.g. `(params >> 8) & 0x3F` (91), `& 0xFF` (44), `>> 10) & 1` (12) | 230 + 57 unparenthesised (`params >> 8 & 0x3F`) | `PARAMS_GET_U(p, s, n)` | `(((p) >> (s)) & ((1 << (n)) - 1))` — textually the same after folding | IDENTICAL (`params_get_u`) |
+| `(p >> s) & (2^n-1)` — e.g. `(params >> 8) & 0x3F` (91), `& 0xFF` (44), `>> 10) & 1` (12) | 230 + 57 unparenthesized (`params >> 8 & 0x3F`) | `PARAMS_GET_U(p, s, n)` | `(((p) >> (s)) & ((1 << (n)) - 1))` — textually the same after folding | IDENTICAL (`params_get_u`) |
 | `p & (2^n-1)` — `& 0x3F` (109), `& 0xFF` (130), `& 0x1F` (65), `& 3` (75), `& 0x7F` (46), `& 0xF` (39), `& 1` (17) | ~590 | `PARAMS_GET_U(p, 0, n)` | `>> (0)` folds away | IDENTICAL (`params_mask_only`) |
 | `p & M` with a shifted mask — `0xF0` (38), `0xFF00` (22), `0x8000` (22), `0xE000` (17), `0xFC00` (11) | ~113 | `PARAMS_GET_NOSHIFT(p, s, n)` | `(p) & (((1 << n) - 1) << s)` | identical by construction |
 | `(p & M) >> s` — e.g. `(params & 0xE000) >> 0xD` (17), `(params & 0xFF00) >> 8` (14) | 69 | `PARAMS_GET_S(p, s, n)` | `(((p) & (((1 << n) - 1) << s)) >> s)` — **sign-extending**: for negative `params`, `(params & 0xFF00) >> 8` is −1..−128, while `(params >> 8) & 0xFF` is 0..255 | IDENTICAL (`params_get_s`) |
@@ -154,7 +154,7 @@ headers). Rules: map **shape to shape** (never turn an `S` site into a `U` site 
 "normalise" it — the sign-extension differs), skip the 39 `(u16)` variants, and leave
 writes (`this->actor.params &= 0xFF`, `z_en_wood02.c:203`) alone. `hex_magic.txt`
 (25378) adds nothing beyond these shapes for actors: its actor slice is these same masks
-plus `Actor_SetColorFilter(…, 0x4000, …)` colour flags and
+plus `Actor_SetColorFilter(…, 0x4000, …)` color flags and
 `Item_DropCollectible(…, 0x4000 | …)` drop flags — named constants for those are a
 different (constants) task.
 
@@ -284,7 +284,7 @@ below go ahead (it is under a session temp path now).
    once `gSetImage`'s cast is confirmed.
 4. **Class 2 UB left shifts** — `z_en_wood02.c:196,287` (+ `:363,409` for consistency)
    and `audio_seqplayer.c:1679`; IDENTICAL, and the strongest upstream story in this
-   report (defined behaviour, same bytes).
+   report (defined behavior, same bytes).
 5. **Class 5 params** — one actor at a time, always via a per-actor `ENXXX_GET_*(thisx)`
    macro in its `.h` (the En_Holl idiom), shape-to-shape; identical by construction, but
    it is a naming job with ~190 headers of tail — decide the scope first.

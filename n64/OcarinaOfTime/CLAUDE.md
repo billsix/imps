@@ -35,8 +35,8 @@ It is not a fork and has no personal branches — the patch series is the whole 
 ## Patches
 
 **Stream order is pinned here — `upstreamable-standard-c`, then
-`upstreamable-rename-decomp`** (`patches/ORDER`, rationale inline; `apply.sh` honours
-it; the dependency is also recorded in `upstreamable-rename-decomp/DEPENDS`).
+`upstreamable-rename-decomp`** (`patches/ORDER`, rationale inline; `apply.sh` honors it;
+the dependency is also recorded in `upstreamable-rename-decomp/DEPENDS`).
 `upstreamable-standard-c` is upstream-bound, so it is the base the renames sit on; the
 renames touch 3,781 symbols and 18 filenames, so **any stream added later must be
 written against the renamed tree** — without the pin a future `book/` stream would sort
@@ -47,7 +47,7 @@ submittable on its own; see `../CLAUDE.md`).
 - `patches/upstreamable-standard-c/0001…0036-*.patch` (36 patches, 2026-09-22;
   **upstream- bound**) — rewrites the decomp's assembly-isms into standard C, one class
   per patch: `== true` on boolean-valued operands, the 72 empty `if (x) {}` matching
-  artefacts, `goto`→`return`/`continue`, self-assignments / fake temps / dead locals /
+  artifacts, `goto`→`return`/`continue`, self-assignments / fake temps / dead locals /
   `(*p).f` / `((void)0, x)`, `if (1) {` unwraps, empty arms, unreachable `break`, the
   seven redundant `else if` tails, `& 0xFFFF` before 16-bit stores, UB left shifts →
   `*`, promotion casts, the existing names for `fwork[1]` and the horse-race save bits,
@@ -74,7 +74,7 @@ submittable on its own; see `../CLAUDE.md`).
   address-named files the rename stream later renames are in `compile_commands.json`).
   Also not in the stream: rewrites whose codegen differs (same doc, the 18-item excluded
   list) and the naming classes (stack-slot locals, `argN`, per-actor `params` macros).
-  Catalogue + per-batch log:
+  Catalog + per-batch log:
   `../../tasks/archive/ocarina/2026/09/23/ocarina-de-disassemble-ugly-c.md`; patterns:
   `../../tasks/reference/mario64/assembly-isms-in-the-decomp.md`. Checkout branch
   `imps-standard-c`; at a pin bump replay AND re-run the gate.

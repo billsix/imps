@@ -15,7 +15,7 @@ stream; this is its explained-diff list).
 
 ## BLUF
 
-Everything from the OoT assembly-isms catalogue that is behaviour-preserving **by
+Everything from the OoT assembly-isms catalog that is behavior-preserving **by
 argument** but changes the generated code, so the `standard-c` rule ("byte-identical
 assembly or it does not go in") excluded it — each reverted by the gate during the first
 cut. Done = each item lands as its own commit in a separate stream
@@ -48,7 +48,7 @@ or is declined here with a reason.
 | 7 | `ovl_En_Ko/z_en_ko.c` `if (c) result = true; else result = false; return result;` | `return yawDiffAbs < 0x3FFC;` | 1242 lines (layout) | none |
 | 8 | `soh/src/code/code_800EC960.c` `bitField0.enabled == 1` | `.enabled` | 4 lines (`cmp $1` vs `test` on the bitfield extract) | none for a `:1` bitfield |
 | 9 | 18 files of `== true/false` on plain `s32`/`s16` fields and `s32` function results (`oot_b_bool_deferred.txt`: `z_bgcheck.c` 14, `z_en_horse.c` 27, `z_collision_check.c` 7, `z_effect.c` 7, `audio_seqplayer.c` 5, …) | `x` / `!x` | `cmp $1` → `test` | each writer verified to store only 0/1 by the survey (report class A CARE tables); a value of 2 would flip `== true` |
-| 10 | 8 `switch (bool)` sites (`Bg_Mori_Elevator`, `Boss_Mo`, `En_Fr`, `audio_load.c` ×4, `En_Heishi1`) | `if/else` | block layout | gains behaviour for values ≠ 0/1 (none written today) |
+| 10 | 8 `switch (bool)` sites (`Bg_Mori_Elevator`, `Boss_Mo`, `En_Fr`, `audio_load.c` ×4, `En_Heishi1`) | `if/else` | block layout | gains behavior for values ≠ 0/1 (none written today) |
 | 11 | `isDead++` (Boss_Va ×3, one unguarded), `stopRotate++` (En_Ex_Item ×2) | `= true` | `add` vs `mov` | reads are truthiness-only; unguarded `isDead++` would wrap at 256 today — the rewrite is strictly safer |
 | 12 | 12 `else if (x == k)` ladders that are a `switch` (`z_camera.c:5978`, `z_vimode.c:81`, `z_fbdemo_triforce.c`, `z_kankyo.c`, `z_message_PAL.c:2308`, limb ladders in Boss_Ganon2/Boss_Dodongo/Fishing/En_Dha/En_Po_Field, `Bg_Jya_Bigmirror`, `Bg_Hidan_Hrock`, `En_Po_Relay`) | `switch` | jump tables | none; discriminant not written in any arm (verified) |
 | 13 | `eventChkInf[11] &= ~0x800…0x8000` ×6 (`z_demo.c`), `&= 0xFFDF` (`Bg_Spot01_Fusya`) | `Flags_UnsetEventChkInf(EVENTCHKINF_…)` | a cross-TU call replaces an `andw` | none; or add a pure `CLEAR_EVENTCHKINF` macro first and it gates identical |
@@ -89,7 +89,7 @@ allocator / instruction scheduler now takes a different but **equivalent** path.
 **Decision (William Emerison Six <billsix@gmail.com>, 2026-10-08): keep them, document
 them here.** So the OoT `standard-c` invariant *at 9.3.0* is "byte-identical assembly
 **OR** a behavior-equivalent diff explained here", not strictly byte-identical. The
-rationale: each source change is exactly the catalogued cleanup, cleanly applied —
+rationale: each source change is exactly the cataloged cleanup, cleanly applied —
 `git diff ecd889c2..<standard-c tip>` over these files shows only the cleanup hunks,
 with **no reverted upstream code** — and none of the diffs changes the computed result.
 Every one is instruction reordering, register/stack reallocation, an equivalent

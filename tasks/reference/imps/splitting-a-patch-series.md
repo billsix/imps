@@ -64,7 +64,7 @@ rename split usually does. Two further checks:
 - **Line counts must not change** — or `__LINE__`/`__FILE__`, and every log or assert
   string built on them, shift. Append comments to existing lines rather than inserting
   new ones, and this holds. (A `book/`-style doc-region stream *cannot* satisfy this: a
-  marker must occupy its own line. That is a documented exception, not a licence to
+  marker must occupy its own line. That is a documented exception, not a license to
   ignore the check.)
 - **The compiler must see identical tokens** —
   `tools/prove_comment_only.sh <checkout> <before> <after>` strips comments with

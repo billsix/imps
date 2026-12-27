@@ -44,7 +44,7 @@ library, so the initiative is **ONE umbrella** documenting **Commons + the share
 skeleton**, with **thin per-app chapters** covering only what's app-specific — NOT a
 book per app (which would massively duplicate the Commons material). No code is patched;
 the only stream per repo is the comment-only `book/` markers. "Done" = a multi-repo
-docs-only carrier + a Commons-centred reference set + a book building HTML/PDF/EPUB.
+docs-only carrier + a Commons-centered reference set + a book building HTML/PDF/EPUB.
 Split into step-tasks once approved.
 
 ## Context (cold-start)
@@ -57,7 +57,7 @@ machinery". Documentation-only, under a new **`android/`** family (DECIDED 2026-
 categorized by kind like `n64/`; the three CLI siblings go under `unixutils/`, Fossify
 under `android/`; recorded in the imps root `CLAUDE.md`). Fossify is `android/`'s first
 (and, for now, only) project. Kotlin `//` markers. **Comment-only gate:** like Rust,
-Kotlin has no gcc `-fpreprocessed`, so a Gradle/Kotlin-aware analogue is needed
+Kotlin has no gcc `-fpreprocessed`, so a Gradle/Kotlin-aware analog is needed
 (compile-before/after or comment-strip diff) — see open question 3.
 
 ### Fossify profile (researched 2026-09-19)
@@ -66,7 +66,7 @@ Kotlin has no gcc `-fpreprocessed`, so a Gradle/Kotlin-aware analogue is needed
   **Language:** Kotlin (Android); apps are migrating classic Views/XML → Jetpack
   Compose, adoption varies per app and is ongoing (so per-app "current architecture" is
   a moving target). All ad-free, offline, privacy-first.
-- **The shared library — the documentation centre of gravity:** **`Commons`**
+- **The shared library — the documentation center of gravity:** **`Commons`**
   (github.com/FossifyOrg/Commons) — "helper functions and shared resources used by the
   Fossify apps": shared UI components/themes, dialogs, settings screens, permission
   handling, the color/customization system, file/media helpers. **Every app depends on
@@ -94,7 +94,7 @@ multi-repo layout. This is the one carrier whose shape departs from the single-r
 template — design the multi-checkout fetch/apply first (open question 2).
 
 **Phase B — the reference set** (`tasks/reference/fossify/`), from mario64's `README.md`
-(L0 map) + `_TEMPLATE.md`. **Commons-centred, then thin per-app:**
+(L0 map) + `_TEMPLATE.md`. **Commons-centered, then thin per-app:**
 
 1. How a Fossify app is scaffolded — the shared skeleton (Activity/entry structure, the
    Compose-vs-Views state, manifest/Gradle conventions).
@@ -127,7 +127,7 @@ Build HTML/PDF/EPUB. Book umbrella + children from `tasks/mario64-sphinx-book.md
    apps (Gallery, Phone, Messages, Keyboard) as thin chapters. Confirm the exemplar set.
    (Documenting all 17 in depth is out of proportion; the shared skeleton is the
    lesson.)
-4. **Kotlin comment-only gate** — a Gradle/Kotlin analogue of the gcc `-fpreprocessed`
+4. **Kotlin comment-only gate** — a Gradle/Kotlin analog of the gcc `-fpreprocessed`
    check (compile before/after the `book/` stream, or a comment-strip diff). Shared with
    the Rust siblings' open question.
 5. **Compose vs Views churn.** Because the migration is mid-flight, pin conservatively

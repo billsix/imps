@@ -50,7 +50,7 @@ thing worth documenting so it isn't over-imagined.
 - **Neither course covers water, animated textures, or transparency**, so this is a
   triple gap-fill. The key lesson is **texture-coordinate animation**: you can animate a
   surface convincingly by changing what part of a texture it samples over time, with
-  zero geometry change — a technique with no analogue in a static linear-algebra course.
+  zero geometry change — a technique with no analog in a static linear-algebra course.
 - **"Effects are cheaper than they look":** water here is transparency + a UV scroll,
   not a physical simulation. Naming the trick (and the absent refraction) is as valuable
   as any formula — it calibrates a student's sense of how games fake realism.

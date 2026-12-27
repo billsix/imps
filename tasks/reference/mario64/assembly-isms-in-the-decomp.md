@@ -1,9 +1,9 @@
-# Assembly-isms in the SM64 decomp (Ghostship): the patterns, why they exist, and which rewrites are actually behaviour-preserving
+# Assembly-isms in the SM64 decomp (Ghostship): the patterns, why they exist, and which rewrites are actually behavior-preserving
 
 **Reference document** — for anyone (or any agent) turning mechanically-lifted C back
 into standard C in a HarbourMasters port. It names each pattern, says where it comes
 from, shows the rewrite, and — the part that matters — states the semantic rule that
-decides whether that rewrite changes behaviour. Distilled 2026-09-22 from a full census
+decides whether that rewrite changes behavior. Distilled 2026-09-22 from a full census
 of Ghostship's decomp directories (`src/game engine audio goddard menu`, 338 files, 137k
 lines, pin `49c5312a`) and four verified reads (`tasks/adhoc/mario64-assembly-isms/`);
 the work record and the per-site lists are in
@@ -20,8 +20,8 @@ The sm64 decomp was written to be **matching**: the C had to compile, with IDO 5
 construct chosen not because it is good C but because it made the register allocator,
 instruction scheduler or stack frame line up. A PC port keeps the code but drops the
 goal: there is no matching build, no IDO, no fixed stack frame. So the question for each
-pattern is never "is this ugly" but "**does the rewrite generate the same behaviour
-under GCC on this port** — and can I prove it?"
+pattern is never "is this ugly" but "**does the rewrite generate the same behavior under
+GCC on this port** — and can I prove it?"
 
 Two build facts frame everything in Ghostship: `VERSION_US=1` (so every
 `VERSION_EU`/`VERSION_SH` region is uncompiled text — leave it) and `AVOID_UB=1`; the
@@ -31,7 +31,7 @@ port compiles the decomp as C with GCC; upstream's clang-format gate covers only
 ## The proof: compile before and after, diff the assembly
 
 `tools/asmdiff.sh <file> [<ref>]` compiles one file at a git ref and in the working tree
-with the build's own flags (from `compile_commands.json`) to `.s`, normalises
+with the build's own flags (from `compile_commands.json`) to `.s`, normalizes
 `__FILE__`/`__LINE__` strings, and diffs. **IDENTICAL** is the strongest possible
 statement a syntactic cleanup can make; a **DIFF** is not automatically wrong (a
 `goto`→loop rewrite may reschedule two blocks) but must be read and explained. Proven
@@ -56,7 +56,7 @@ Upstream's own EU arm of `audio/load.c` uses `break` where US uses `goto out1` �
 equivalence is already asserted in-tree. **Not safe:** a `goto` into the `default:` arm
 of the same `switch` (`ingame_menu.c`) — there is no C construct for it short of
 hoisting the arm into a function. A label needs `label:;` before `}` pre-C23; deleting
-it with its goto is behaviour-free.
+it with its goto is behavior-free.
 
 ### 2. Loops with the exit test hoisted into the body
 
@@ -101,7 +101,7 @@ decrements the discriminant is not, and a condition with a side effect
 its only C semantics is forbidding `&x`, and no `register` variable in the tree has its
 address taken (it builds). Deleting it, with its register-map comment, is
 codegen-identical everywhere. It is also a prerequisite for C++17 (which removed the
-keyword). Safest, highest-volume patch in the catalogue.
+keyword). Safest, highest-volume patch in the catalog.
 
 ### 7. Names that are registers or stack slots: `sp24`, `temp_v0`, `phi_s3`, `arg0`, `a0`, `f12`
 
@@ -131,7 +131,7 @@ the "any other value does nothing" arm; say so.
 Not an assembly-ism per se; drop the comparison only where the operand *reads as a fact*
 (a bitfield, a `bool`, a predicate result). Keep it for counters, timers, indices,
 lengths, enums whose 0 is a named state, error-code returns
-(`seq_channel_set_layer() == 0` means success), and parenthesised mask tests. A blanket
+(`seq_channel_set_layer() == 0` means success), and parenthesized mask tests. A blanket
 sweep makes the code worse, not better.
 
 ### 10. Integer width residue: `& 0xFFFF` before an `s16` store, `(x << 16) >> 16`, `(s16)` casts
@@ -141,7 +141,7 @@ The MIPS `andi`/`sll`+`sra` sign-extension sequence, spelled in C. **Rules, prec
 - Storing an `int` into an `s16` converts modulo 2¹⁶ on every real compiler
   (implementation- defined in C99 6.3.1.3, universally wrapping); a preceding `& 0xFFFF`
   produces the same bits. Dropping it is identical *and* narrows the reliance on
-  implementation-defined behaviour.
+  implementation-defined behavior.
 - `(x << 16) >> 16` on an `int` that can be negative is **undefined** (left shift of a
   negative, C99 6.5.7p4); `(s16)(x)` gives the same bits on two's-complement targets and
   is defined. Rewriting it removes UB — the best kind of upstream patch.
@@ -162,8 +162,8 @@ shift of a negative); `v * 16` is defined and bit-identical on every target, and
 overflow `int` for a byte. Do it. **Never rewrite `>>` on a possibly-negative value as
 `/`:** arithmetic right shift rounds toward −∞, division toward zero; `-1 >> 8 == -1`
 but `-1 / 256 == 0`. `vib->curve[i] >> 8` in the vibrato LFO is audible. `1 << n` flag
-definitions, RDP 10.2 fixed-point `x << 2`, colour packing `(r >> 3) << 11`, and
-sound-ID `<< 16` fields are formats, not arithmetic — leave.
+definitions, RDP 10.2 fixed-point `x << 2`, color packing `(r >> 3) << 11`, and sound-ID
+`<< 16` fields are formats, not arithmetic — leave.
 
 ### 12. Division by a float constant
 
@@ -180,7 +180,7 @@ rewrite would silently change results.
 `0.8` to float first, then multiplies — two different results. The decomp *chose* the
 double where the ROM did: 59 `//? 0.8f` annotations in goddard, a prose note in
 `geo_misc.c:69` (`round_float`), and the `US_FLOAT()` macro for version-conditional
-literals. Adding `f` is a behaviour change and argues against three in-tree conventions;
+literals. Adding `f` is a behavior change and argues against three in-tree conventions;
 709 of 1494 hits are static art data anyway. Storing a literal into an `f32`, and
 dividing by an exactly-representable constant, are the only no-op cases. If anything,
 extend the `//?` annotation to un-annotated runtime sites.
@@ -204,7 +204,7 @@ or double-narrowing trap.
 you like, never remove it; **keep an `UNUSED` local whose initializer has side
 effects**, rewriting it to a bare statement instead (`UNUSED f32 sp30 = random_float();`
 advances the RNG; `UNUSED s16 collisionFlags = object_step();` *is* the physics update —
-twenty such lines tree-wide, the one genuine behaviour trap in this catalogue); keep a
+twenty such lines tree-wide, the one genuine behavior trap in this catalog); keep a
 struct filler when the layout is externally fixed — overlays ROM data, is written to a
 save/EEPROM image (`save_file.h:104`), is memcpy'd/DMA'd/checksummed, is a union arm
 addressed by index (`struct Object` `rawData`), or positions a byte for endianness
@@ -218,7 +218,7 @@ used (`object_helpers.c:1205 ny`) is a lie — fix it.
 substitute — textually identical after preprocessing. Where no alias exists
 (`asF32[0x22]` in the jumbo-star cutscene), add one beside its siblings in the file's
 own style. Dynamic indices (`asS32[angleIndex]`) and the `tuxie.inc.c` value-as-index
-bug are not this. Behaviour-parameter masks (`0x0300`, `0x007F`) next to files that
+bug are not this. Behavior-parameter masks (`0x0300`, `0x007F`) next to files that
 already use `PLATFORM_ON_TRACK_BP_*` from `object_constants.h`: add the names in the
 same idiom. Struct-offset comments (`/* 0x1F4 */`), data tables and `#define` sites are
 the desired end state, not the problem; they dominate the raw hex census (5205 hits, ~8%
@@ -231,7 +231,7 @@ real).
 `0x4000`→`DEGREES(90)`, `0x2000`→`DEGREES(45)` are exact; `0x22AA` is not any
 `DEGREES()`. In `audio/`, `0x8000` is a gain of −100% and `0x4000` a rounding constant —
 never angles. `DEGREES` is scoped to camera code by its own comment; spraying it across
-behaviours draws "move it to `macros.h` first".
+behaviors draws "move it to `macros.h` first".
 
 ### 18. `volatile`
 
@@ -243,13 +243,13 @@ a workaround that no longer exists.
 
 ### 19. The decomp's own bug annotations (`//! @bug`, `//!`)
 
-Roughly a third of the 430 `TODO`/`FIXME`/`//!` lines document **shipped behaviour that
+Roughly a third of the 430 `TODO`/`FIXME`/`//!` lines document **shipped behavior that
 speedruns and the game's feel depend on**: Surface Cucking (`surface_collision.c:521`),
 the Parallel Universes `(s16)` cast (`:580`), the `atan2s` unbounded table read
 (`math_util.c:710`), `return &dest` ×14 (bracketed by a pragma), cell-border wall
 misses, the Speed Crash, the key-cutscene `//! fallthrough` that plays three sounds.
 These are not a work list. The zero-risk subset is comment-only: stale notes such as
-`camera.c:5165` "returning uninitialized variable" (it is initialised at `:5067`). And
+`camera.c:5165` "returning uninitialized variable" (it is initialized at `:5067`). And
 note `camera.c:7630` "another double typo" — "fixing" `1.0` to `1.0f` changes codegen
 (§13).
 
@@ -290,13 +290,13 @@ Ghostship restructures the decomp freely (hooks→events, port layers), so clean
 read as "less MIPS, same code" are plausible; the argument is strongest for UB removals
 (`<< 16 >> 16`, `s8 << 4`), keyword deletions (`register`), and finishing renames
 upstream started. It is weakest for anything a reviewer can read as taste (`!= 0`
-sweeps, `DEGREES` in behaviours) and nonexistent for anything that changes bits (double
+sweeps, `DEGREES` in behaviors) and nonexistent for anything that changes bits (double
 literals, reciprocals, `>>`→`/`). Send small per-class patches with the gate result
 quoted; never bundle a personal change.
 
 ## What the first cut found (2026-09-22, 46 patches, all codegen-identical)
 
-The batch loop above ran once over the whole catalogue (task:
+The batch loop above ran once over the whole catalog (task:
 `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`, progress log
 per batch). What the gate taught, beyond the per-pattern rules above:
 
@@ -319,7 +319,7 @@ per batch). What the gate taught, beyond the per-pattern rules above:
   leave them, or say in the commit message that the same rule was applied by hand there.
 - **Two rewrites the reader expected to differ came out identical:** the tilting
   pyramid's unreachable `else` (GCC had already proved `d != 0` from `dy = 500`), and
-  `marioOnPlatform++` → `= TRUE` (constant-folded from the `= FALSE` initialiser). Let
+  `marioOnPlatform++` → `= TRUE` (constant-folded from the `= FALSE` initializer). Let
   the gate decide; do not pre-sort by intuition.
 - **The OoT twin (Ship of Harkinian, same day, 36 patches) confirmed the rules and added
   three** (`tasks/archive/ocarina/2026/09/23/ocarina-de-disassemble-ugly-c.md`): (1) a

@@ -87,7 +87,7 @@ def soh_to_oot(path):
     out of src/code/ into src/audio/; everything else is a straight strip of the
     leading `soh/`."""
     p = path[len("soh/") :] if path.startswith("soh/") else path
-    # oot reorganised the audio code out of src/code/ into src/audio/, split
+    # oot reorganized the audio code out of src/code/ into src/audio/, split
     # into game/ (the game-facing API) and internal/ (the synthesis engine).
     # Verified against the live repo tree 2026-09-07 -- an earlier guess of
     # "src/audio/lib/" 404'd and silently cost us these files.

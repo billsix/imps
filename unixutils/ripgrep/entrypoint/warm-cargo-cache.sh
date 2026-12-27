@@ -2,7 +2,7 @@
 #
 # warm-cargo-cache.sh — bake ripgrep's Cargo dependency graph into CARGO_HOME at
 # IMAGE-BUILD time, so an EXPORTED image builds ripgrep with the network cut
-# (`cargo build --offline`) years later. This is the Cargo analogue of how
+# (`cargo build --offline`) years later. This is the Cargo analog of how
 # modelviewprojection bakes pip deps into a committed /venv layer, and of the
 # Fossify sibling's Gradle warm (android/fossify/entrypoint/warm-gradle-cache.sh):
 # the deps land in a committed image layer (CARGO_HOME=/opt/cargo-cache) instead

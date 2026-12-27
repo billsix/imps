@@ -33,7 +33,7 @@ switch (fmt) {
 ```
 
 - **RGBA16** (5/5/5/1) is the common wall/object texture — 16 bits, 1 alpha bit.
-  **RGBA32** is rare (higher quality). **IA** is intensity+alpha (greyscale-ish,
+  **RGBA32** is rare (higher quality). **IA** is intensity+alpha (grayscale-ish,
   text/effects). **CI** is palettized.
 - Each decoder unpacks the N64 bit layout into a full RGBA buffer the GPU can sample.
   This is where "what a texel *is*" gets concrete: a 16-bit RGBA16 pixel is bit-unpacked
@@ -70,7 +70,7 @@ Before decoding, the interpreter checks a cache keyed by
 `(address, palette, fmt, siz, paletteIndex, size)` (`:2069`). A hit reuses the
 already-uploaded GPU texture; a miss decodes + uploads (`UploadBaseTexture`) and
 inserts. So each distinct N64 texture is converted **once per session**, not per draw —
-the texturing analogue of the shader cache (`shaders-and-gpu.md`).
+the texturing analog of the shader cache (`shaders-and-gpu.md`).
 
 ## How this relates to the course
 

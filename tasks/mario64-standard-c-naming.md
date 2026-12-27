@@ -40,7 +40,7 @@ LEAVE.
 ## Plan
 
 - [ ] `engine/` first (47 → done in batch 9? no — `math_util.c` etc. still have `sp`
-  locals), then `game/object_helpers.c` (31), then behaviours by hit count.
+  locals), then `game/object_helpers.c` (31), then behaviors by hit count.
 - [ ] Export, replay (`patches/ORDER` unchanged),
   `tools/check_patches_apply.sh SuperMario64`.
 

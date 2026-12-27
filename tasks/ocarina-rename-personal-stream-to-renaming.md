@@ -47,7 +47,7 @@ Only **three files** reference the path, all documentation:
 | File | Change |
 | -- | -- |
 | `n64/OcarinaOfTime/CLAUDE.md` | the patch-list entry and the ORDER paragraph |
-| `n64/CLAUDE.md` | the stream catalogue (`patches/personal/` bullet) and the OcarinaOfTime ORDER example |
+| `n64/CLAUDE.md` | the stream catalog (`patches/personal/` bullet) and the OcarinaOfTime ORDER example |
 | `tasks/archive/ocarina/2026/09/07/ocarina-split-rename-patch.md` | archived — add a one-line "the stream was later renamed to `renaming/`" note rather than rewriting the record |
 
 **Nothing else breaks**, verified by grep:

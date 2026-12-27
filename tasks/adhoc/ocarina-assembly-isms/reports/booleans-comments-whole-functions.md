@@ -77,7 +77,7 @@ Verdicts by operand (declared type quoted; line lists are the census lines). One
 | -- | -- | -- | -- |
 | `preload->isFree` | `s32 isFree` (`z64audio.h:697`, `AudioPreloadReq`) | `audio_load.c:1967 = false`, `:2015,:2034 = true` | `code/audio_heap.c:1112`, `code/audio_load.c:2007,2025` |
 | `pool->entries[i].inUse` | `s8 inUse` (`z64audio.h:641`) | `audio_heap.c:1159,1240 = true` (cleared by pool zeroing) | `code/audio_heap.c:1129` |
-| `this->lightDecay` | `s32 lightDecay; // … when set to 1` (`z64effect.h:153,174`) | **one writer, a copy: `z_eff_shield_particle.c:53 = initParams->lightDecay`** — a value test, not a boolean; a caller passing 2 would change behaviour under `if (x)`. LEAVE. | `code/z_eff_shield_particle.c:54,68,105` |
+| `this->lightDecay` | `s32 lightDecay; // … when set to 1` (`z64effect.h:153,174`) | **one writer, a copy: `z_eff_shield_particle.c:53 = initParams->lightDecay`** — a value test, not a boolean; a caller passing 2 would change behavior under `if (x)`. LEAVE. | `code/z_eff_shield_particle.c:54,68,105` |
 | `this->pathContinue`, `this->run` | `s32` ×2 (`z_en_daiku_kakariko.h:21,22`) | `:379,:400` / `:380,:393,:401,:422` — all `true`/`false` | `ovl_En_Daiku_Kakariko/z_en_daiku_kakariko.c:373,420,428` |
 | `this->playerControlled` | `s32` (`z_en_horse.h:107`) | `:832,:2359 = false`, `:2385,:3036 = 1`, `:3042 = 0` | `ovl_En_Horse/z_en_horse.c:949,3527` |
 | `this->inRace` | `s32` (`z_en_horse.h:141`) | `z_en_horse_game_check.c:149,153,338 = 1`, `z_en_horse.c:725 = false` | `ovl_En_Horse/z_en_horse.c:3508,3512` |
@@ -100,7 +100,7 @@ it across the call.
 | `result = BgCheck_CheckLineInSubdivision(…)` | `s32 result` (`z_bgcheck.c:2166`) | `code/z_bgcheck.c:2244` |
 | `WaterBox_GetSurface1` | `s32` (`z_bgcheck.c:4209`) | `code/z_play.c:2163` |
 | `FrameAdvance_IsEnabled` | `s32`, `return !!play->frameAdvCtx.enabled` (`z_play.c:2126-2128`; `s32 enabled` `z64.h:298`) | `code/z_collision_check.c:1182,1215,1260,1293,1338,1372,1412` |
-| `shouldDraw = overrideLimbDraw(…)` | `SkinOverrideLimbDraw` = `s32 (*)(…)` (`z64skin.h:83`), initialised `true` (`z_skin.c:218`) | `code/z_skin.c:226,228` |
+| `shouldDraw = overrideLimbDraw(…)` | `SkinOverrideLimbDraw` = `s32 (*)(…)` (`z64skin.h:83`), initialized `true` (`z_skin.c:218`) | `code/z_skin.c:226,228` |
 | `dialogStarted = EnGo_UpdateTalking / Npc_UpdateTalking` | `s32 dialogStarted` (`z_en_go.c:579`); callees literal (`z_actor.c:4310-4331`) | `ovl_En_Go/z_en_go.c:600` |
 | `EnGo_FollowPath`, `EnGo2_IsRollingOnGround`, `EnHorse_PlayerCanMove`, `EnKo_IsWithinTalkAngle`, `EnSkj_IsLeavingGame` | `s32`, literal (same TU; GCC may inline → then IDENTICAL) | `z_en_go.c:725,755`; `z_en_go2.c:1746`; `z_en_horse.c:1105,1145,1387,1431,1529,1570`; `z_en_ko.c:710,730,770`; `z_en_skj.c:1263` |
 | `Actor_IsMounted`, `Actor_NotMounted` | `s32`, literal (`z_actor.c:2188-2216`, other TU) | `ovl_En_Horse/z_en_horse.c:3033,3038` |
@@ -122,7 +122,7 @@ further to `if (apply)` is the explained diff.
   (`z_actor.c:4931-4933` `return eventChkInf[flag >> 4] & (1 << (flag & 0xF))`). None
   exist today; don't create one.
 - `z_bg_jya_1flift.c:190` `DynaPolyActor_IsPlayerOnTop(&this->dyna) ? true : false` —
-  the `?:` normalises an `s32` return; keep unless the callee is proven 0/1.
+  the `?:` normalizes an `s32` return; keep unless the callee is proven 0/1.
 
 ______________________________________________________________________
 
@@ -170,18 +170,18 @@ ______________________________________________________________________
 
 | shape | sites | verdict | rewrite / why | expected gate |
 | -- | -- | -- | -- | -- |
-| `switch (bool)` with `case false:`/`case true:` and **no `default:`** (checked all 8) | `ovl_Bg_Mori_Elevator/z_bg_mori_elevator.c:97` (`static s16 sKankyoIsSpawned`), `ovl_Boss_Mo/z_boss_mo.c:2143` (`s16 work[MO_CORE_WAIT_IN_WATER]`), `ovl_En_Fr/z_en_fr.c:519` (`u8 isGrowing`), `code/audio_load.c:1916,1947,2182,2207` (`s32 async` param), `ovl_En_Heishi1/z_en_heishi1.c:287` (`s16 headBehaviorDecided`) | CARE | `if (!x) {…} else {…}` silently gains behaviour for values ≠ 0/1 (none written today); block layout changes (first cut) | DIFF, explained |
+| `switch (bool)` with `case false:`/`case true:` and **no `default:`** (checked all 8) | `ovl_Bg_Mori_Elevator/z_bg_mori_elevator.c:97` (`static s16 sKankyoIsSpawned`), `ovl_Boss_Mo/z_boss_mo.c:2143` (`s16 work[MO_CORE_WAIT_IN_WATER]`), `ovl_En_Fr/z_en_fr.c:519` (`u8 isGrowing`), `code/audio_load.c:1916,1947,2182,2207` (`s32 async` param), `ovl_En_Heishi1/z_en_heishi1.c:287` (`s16 headBehaviorDecided`) | CARE | `if (!x) {…} else {…}` silently gains behavior for values ≠ 0/1 (none written today); block layout changes (first cut) | DIFF, explained |
 | boolean `++` | `ovl_En_Clear_Tag/z_en_clear_tag.c:927,954,980,1014,1043` (`u8 isMaterialApplied = false;`, each `++` under `if (!isMaterialApplied)`) | DO | `= true`; GCC constant-folds `0+1` after the guard | IDENTICAL expected |
-| boolean `++` | `ovl_En_Ex_Item/z_en_ex_item.c:273,359` `this->stopRotate++` under `if (!this->stopRotate)` (`:270,:356`); `ovl_Boss_Va/z_boss_va.c:1631,2516` `isDead++` under `if (!isDead)`, **`:2814` unguarded** (`u8 isDead`, only ever tested for truthiness `:1629,2505,3241…3274`) | CARE | `= true` is behaviour-preserving (all reads are truthiness); `add` vs `mov` differs | DIFF, explained |
+| boolean `++` | `ovl_En_Ex_Item/z_en_ex_item.c:273,359` `this->stopRotate++` under `if (!this->stopRotate)` (`:270,:356`); `ovl_Boss_Va/z_boss_va.c:1631,2516` `isDead++` under `if (!isDead)`, **`:2814` unguarded** (`u8 isDead`, only ever tested for truthiness `:1629,2505,3241…3274`) | CARE | `= true` is behavior-preserving (all reads are truthiness); `add` vs `mov` differs | DIFF, explained |
 | **not** boolean `++` | `ovl_Boss_Va/z_boss_va.c:749,2888` `onCeiling++/--` — `u8 onCeiling` is multi-valued (`= 2`, `= 6`, `> 0` at `:2887`) | LEAVE | a counter with a boolean name | — |
 | Yoda `literal < x` | 58 hits; decomp ones e.g. `code/z_actor.c:621`, `code/z_view.c:724,726`, `code/audio_playback.c:114,122,554`, `code/z_collision_check.c:3586,3590,3591`, `code/sys_math3d.c:1734,1738,1739`, `ovl_Arrow_*/…:103-104` `950.0f < projectedW`, `ovl_Boss_Ganon/z_boss_ganon.c:3814,3823` `0 <= index`, `ovl_Bg_Mori_Rakkatenjo/…:91,97`, `ovl_player_actor/z_player.c:15335` | DO | flip operator and operands (`x > 950.0f`); GCC canonicalises comparisons | IDENTICAL expected |
 | Yoda, leave | `libultra/rmon/xldtob.c` (14 hits — libc-derived, keep its style); `code/jpegdecoder.c:117` `while (0 < zeroCount--)`, `libultra/io/contramread.c:59` `while (0 <= retryCount--)` (side effect in the operand; flipping is still exact but gains nothing) | LEAVE |  |  |
 | Yoda `-1 == x` | `code/mempak.c:116` (SoH file) | LEAVE (SoH) |  |  |
 | `if (c) return true; else return false;` | `code/z_actor.c:2188-2216` `Actor_IsMounted`/`Actor_NotMounted`; `code/sys_math3d.c:287,835,1046,1086,1158,1198,1272,1311,1406,1618,2120,2132,2144`; `ovl_Effect_Ss_Kakera/…:340-344`; `ovl_En_Horse/z_en_horse.c:728-737` `EnHorse_PlayerCanMove` (`if (big) return false; return true;`); `ovl_En_Ko/z_en_ko.c:672-685` (`result = true/false; return result;`); `ovl_player_actor/z_player.c:8068-8073` (`return 1; … return 0;`) | DO | `return (c);` — `c` is a comparison/`&&`-chain, so the value is already 0/1 (`s32` return type keeps `0`/`1` bits) | IDENTICAL expected (GCC emits `setcc`/`movzx` either way); gate each |
 | `x = c ? true : false` on a bool-typed target | `ovl_En_Fr/z_en_fr.c:339` (`u8 isBelowWaterSurfaceCurrent`), `:797` (`u8 isButterflyDrawn`, `z_en_fr.h:72`); `ovl_En_Hy/z_en_hy.c:863` `return !LINK_IS_ADULT ? false : true;` (`LINK_IS_ADULT` is a comparison, `macros.h:56`) → `return LINK_IS_ADULT;` | DO | `x = (c);` | IDENTICAL expected |
-| `(mask) ? true : false` / `? 1 : 0` normalisations | `code/z_bgcheck.c:637,4036,4043,4050,4186`, `code/relocation.c:87`, `ovl_Bg_Mori_Hineri/…:80`, `ovl_Bg_Jya_1flift/…:190`, `ovl_En_Peehat/…:771` (toggle), `ovl_En_Go2/…:1303` | LEAVE or `!= 0` | load-bearing: they *make* a 0/1 from a mask; `(m & X) != 0` is the same code | IDENTICAL if rewritten to `!= 0` |
+| `(mask) ? true : false` / `? 1 : 0` normalizations | `code/z_bgcheck.c:637,4036,4043,4050,4186`, `code/relocation.c:87`, `ovl_Bg_Mori_Hineri/…:80`, `ovl_Bg_Jya_1flift/…:190`, `ovl_En_Peehat/…:771` (toggle), `ovl_En_Go2/…:1303` | LEAVE or `!= 0` | load-bearing: they *make* a 0/1 from a mask; `(m & X) != 0` is the same code | IDENTICAL if rewritten to `!= 0` |
 | `x == true ? 1 : 0` | `ovl_En_Horse_Link_Child/z_en_horse_link_child.c:389-419` (`animationEnded`, unknown range — see class A) | CARE | `animationEnded` | DIFF, explained |
-| `!!x` | `code/z_play.c:2127`, `code/z_bgcheck.c:4136,4150,4164` (`return !!flags;`), `ovl_Bg_Jya_Bigmirror/…:140-146`, `ovl_En_Boom/z_en_boom.c:159,197` `collided = !!(collided);` | LEAVE | mask → 0/1 normalisation returned to callers; `!= 0` spelling optional | IDENTICAL either way |
+| `!!x` | `code/z_play.c:2127`, `code/z_bgcheck.c:4136,4150,4164` (`return !!flags;`), `ovl_Bg_Jya_Bigmirror/…:140-146`, `ovl_En_Boom/z_en_boom.c:159,197` `collided = !!(collided);` | LEAVE | mask → 0/1 normalization returned to callers; `!= 0` spelling optional | IDENTICAL either way |
 | `!!(m) == 0` | `ovl_En_Ssh/z_en_ssh.c:489`, `ovl_En_St/z_en_st.c:412` `if (!!(acFlags & AC_HIT) == 0)` | DO | `if (!(acFlags & AC_HIT))` | IDENTICAL expected |
 | `== 1` on a boolean | `code/code_800EC960.c:2653` `bitField0.enabled == 1`, `code/audio_effects.c:80`, `code/audio_seqplayer.c:1789` `->enabled == 1` (all `u8 … : 1`) | DO | `if (x)` | IDENTICAL expected |
 | `== 1` on a boolean | `code/audio_load.c:430` `sample->isRelocated == 1` (`u32 isRelocated : 1`, `z64audio.h:145`), `ovl_Fishing/z_fishing.c:3176,3626` `isLoach == 1` (`u8`), `ovl_En_Tk/z_en_tk.c:43` `eff->active != 1` (verify type) | DO (Tk after type check) | `if (x)` | IDENTICAL for the bitfield/`u8` ones |
@@ -196,7 +196,7 @@ lines, 7 false hits on `FD2_FAKEOUT_COUNT`/`GND_FAKE_BOSS`/`PLAYER_DOORTYPE_FAKE
 identifiers)
 
 **The headline: OoT's annotations are almost entirely C1.** They describe shipped
-behaviour (unbounded reads, wrong-limb positions, never-taken branches, uninitialised
+behavior (unbounded reads, wrong-limb positions, never-taken branches, uninitialized
 temporaries) that the ROM has and the port reproduces; nothing here is a work list for
 this stream.
 
@@ -244,25 +244,25 @@ this stream.
   `ovl_En_St/z_en_st.c:565` (`EnSt_DecrStunTimer`, caller `:1036`),
   `code/audio_load.c:631` (`AudioLoad_SyncInitSeqPlayerInternal`),
   `ovl_En_Sw/z_en_sw.c:116` (`s32 func_80B0BE20`, `:74`). Adding `return 0;` is
-  behaviour-free but an explained diff (sets `eax`).
+  behavior-free but an explained diff (sets `eax`).
 - `code/z_camera.c:7248-7256` the `sp50[i++] = i / 10` UB workaround — already the
   fixed, defined-C form; keep.
 - `code/z_actor.c:2477` `ratio = 1.0f + ((f32)temp * 0.2); // required to match` — the
-  double literal is the behaviour (pattern 13); never add `f`.
+  double literal is the behavior (pattern 13); never add `f`.
 - `code/sys_math3d.c:628-636` two identical conditions setting `0x20` and `0x40`:
-  folding to `ret |= 0x60` is behaviour-identical (GCC likely already merged the
-  branch); deleting either `if` is not.
+  folding to `ret |= 0x60` is behavior-identical (GCC likely already merged the branch);
+  deleting either `if` is not.
 - `ovl_En_Horse/z_en_horse.c:687` `//! Same flag checked twice` — `A && (B || A)` ≡ `A`,
   but `Flags_GetEventChkInf` lives in another TU, so simplifying drops a call: explained
-  diff, behaviour-identical (pure reader of `gSaveContext`).
+  diff, behavior-identical (pure reader of `gSaveContext`).
 - Never-taken branches the compiler cannot prove (`ovl_Boss_Goma/z_boss_goma.c:853`
   `s16 framesUntilNextAction < 0`, `ovl_player_actor/z_player.c:8312`,
   `code/z_play.c:825`, `ovl_En_Tite/z_en_tite.c:833`, `ovl_En_Zl3/z_en_zl3.c:1900`,
   `ovl_En_Ge1/z_en_ge1.c:406`, `ovl_En_Fish/…:177`, `ovl_En_Ice_Hono/…:198`,
-  `ovl_En_Insect/…:114` "superfluous check"): deletion is behaviour-preserving by the
+  `ovl_En_Insect/…:114` "superfluous check"): deletion is behavior-preserving by the
   decomp's argument, codegen differs — explained diffs at best; leave in this stream.
-- Documented wrong-index / wrong-object behaviour the game's feel depends on:
-  `code/z_effect.c:92` (blures initialised twice), `code/z_bgcheck.c:288`,
+- Documented wrong-index / wrong-object behavior the game's feel depends on:
+  `code/z_effect.c:92` (blures initialized twice), `code/z_bgcheck.c:288`,
   `ovl_En_Wf/z_en_wf.c:1411` (flame at 0,0,0), `ovl_En_Bb/z_en_bb.c:1164-1303` (the
   Din's Fire crash chain), `ovl_En_Dodongo/z_en_dodongo.c:467`,
   `ovl_En_Peehat/z_en_peehat.c:363,480`, `ovl_Bg_Mizu_Bwall/…:277,315,353`,
@@ -385,14 +385,14 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-## Out of scope but found — live in the port, not decomp artefacts
+## Out of scope but found — live in the port, not decomp artifacts
 
 1. **Uninitialised read, real UB under GCC:**
    `soh/src/overlays/actors/ovl_En_Ge1/z_en_ge1.c:540-556` (and the twin at `:505`) —
    `s32 getItemId;` is assigned only in `case 1:`/`case 2:` of
    `switch (CUR_UPG_VALUE(UPG_QUIVER))` (no `default`), then used. The decomp's own note
    (`:549-552`, "Asschest") describes the ROM's junk-stack value; in the port it is an
-   indeterminate read the optimiser may fold arbitrarily.
+   indeterminate read the optimizer may fold arbitrarily.
 2. **Uninitialised read:** `soh/src/overlays/actors/ovl_Shot_Sun/z_shot_sun.c:89`
    `s32 fairyType;` set only by the `switch` arms at `:90-101` (no `default`), then
    passed to `Actor_Spawn` at `:104-106` (`//! @bug fairyType may be uninitialized`).
@@ -404,10 +404,10 @@ ______________________________________________________________________
    the port too.
 4. **`u8 isDead++` unguarded** at `soh/src/overlays/actors/ovl_Boss_Va/z_boss_va.c:2814`
    can exceed 1 on a repeat call; harmless today (every read is truthiness), noted so
-   the `= true` rewrite is understood as a change of representation, not of behaviour.
+   the `= true` rewrite is understood as a change of representation, not of behavior.
 
 (`z_en_toryo.c:253` "return value may be uninitialized" is *not* live: each `ret` is
-initialised — `:145,218,259`.)
+initialized — `:145,218,259`.)
 
 ______________________________________________________________________
 
@@ -443,7 +443,7 @@ grep -E '\b(Flags_Get\w+|Player_\w+|Actor_\w+|\w+_Is\w+|CHECK_\w+|func_8\w+)\([^
    (2), `((m)!=0) == false` (1), `(a == &b) == false` ×6 (`z_en_ko.c`), `? true : false`
    on `u8` (`z_en_fr.c:339,797`, `z_en_hy.c:863`), `== 1` on bitfields (3), Yoda
    literal-on-left in decomp files (~40, skip `libultra/rmon`), empty-then/`if (1)`
-   /`((void)0, x)`/`x = x + e` matching artefacts (8 sites in class 4 items 2-4), the
+   /`((void)0, x)`/`x = x + e` matching artifacts (8 sites in class 4 items 2-4), the
    `z_collision_check.c` post-increment split (3) and `!(a < b)` (3),
    `if (c) return 1/0` → `return c` (15, gate each).
 2. **Class A DO set** (58 lines, 25 files): bitfields, `u8` fields/statics, comparison

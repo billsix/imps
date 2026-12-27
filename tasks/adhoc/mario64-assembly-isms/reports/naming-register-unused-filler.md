@@ -193,7 +193,7 @@ Keep (verified): `game/camera.c:1585` `update_fixed_camera(…, UNUSED Vec3f pos
 `game/object_helpers.c:166` `geo_switch_area(…, UNUSED void *context)` (`GraphNodeFunc`,
 `engine/graph_node.h:73`); `game/level_update.c:1255/1294/1333`
 (`engine/level_script.c:230-232`). **Side-effecting `UNUSED` locals (20 tree-wide;
-deleting changes behaviour):** `game/behaviors/end_birds_1.inc.c:5` /
+deleting changes behavior):** `game/behaviors/end_birds_1.inc.c:5` /
 `end_birds_2.inc.c:5` `UNUSED f32 sp30 = random_float();` (advances the RNG),
 `bowling_ball.inc.c:231` `UNUSED s16 collisionFlags = object_step();`,
 `snowman.inc.c:81` `object_step_without_floor_orient()`, `red_coin.inc.c:29`
@@ -261,7 +261,7 @@ members. Hot: `game/camera.c` (88), `goddard/gd_types.h` (38), `goddard/renderer
 ## 10. Things the parent task should not do
 
 - Do not script any of these (the side-effecting `UNUSED` and the endianness pads look
-  identical to safe neighbours under a regex).
+  identical to safe neighbors under a regex).
 - Do not rename parameters in a `.c` without the matching `.h`.
 - Do not touch `audio/copt/seq_channel_layer_process_script_copt.inc.c` or any
   `#ifdef VERSION_SH` / `VERSION_EU` region — uncompiled under `VERSION_US=1`, therefore

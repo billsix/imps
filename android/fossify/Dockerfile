@@ -9,7 +9,7 @@
 # dependency graph are baked into committed layers at image-build, so an
 # exported image compiles Commons with the network cut (`./gradlew --offline` —
 # proven via an export/import roundtrip + a --network=none build). The Gradle
-# dep cache is the /venv analogue from modelviewprojection — warmed at build
+# dep cache is the /venv analog from modelviewprojection — warmed at build
 # (the heavy step), not on first run.
 #
 # The two exemplar APPS (Gallery, Phone) do NOT build at their pinned tags —
@@ -85,7 +85,7 @@ RUN yes | sdkmanager --licenses >/dev/null \
         ${ANDROID_BUILD_TOOLS} \
  && chmod -R a+rwX "${ANDROID_SDK_ROOT}"
 
-# --- Warm the Gradle dependency cache (the /venv analogue) --------------------
+# --- Warm the Gradle dependency cache (the /venv analog) --------------------
 # Bake every documented repo's Gradle dependency graph + wrapper distribution
 # (Gradle 9.6.1 for Commons, 8.11.1 for the apps) into GRADLE_USER_HOME, so the
 # runtime `./gradlew --offline` build finds everything with the network cut. The

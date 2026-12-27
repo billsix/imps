@@ -15,10 +15,10 @@ B.11 — this task is that list, promoted); stream and tools there.
 
 ## BLUF
 
-Everything in the assembly-isms catalogue that is behaviour-preserving **by argument**
-but changes the generated code — so the `standard-c` stream's rule ("byte-identical
-assembly or it does not go in") excluded it. Done = each item below is either landed as
-its own commit whose message carries the explained diff (in a separate stream,
+Everything in the assembly-isms catalog that is behavior-preserving **by argument** but
+changes the generated code — so the `standard-c` stream's rule ("byte-identical assembly
+or it does not go in") excluded it. Done = each item below is either landed as its own
+commit whose message carries the explained diff (in a separate stream,
 `patches/standard-c-explained/`, listed in `ORDER` right after `standard-c`), verified
 in-game by the maintainer, or declined here with a reason.
 
@@ -41,7 +41,7 @@ in-game by the maintainer, or declined here with a reason.
 | # | site | rewrite | why codegen differs | risk |
 | -- | -- | -- | -- | -- |
 | 1 | `mario_actions_cutscene.c` (`<< 16 >> 16` ×2, the NPC-turn and jumbo-star angle differences) | `(s16)(a - b)` | GCC then knows only the low 16 bits matter: `movzwl` + `subl %r14d` instead of two `movswl` + `subl` — same low-16 result | none; **removes UB** (left shift of a negative int). Best first item. |
-| 2 | 40 files, ~130 sites of `== TRUE` / `!= FALSE` / `== FALSE` on plain `s32` object fields and globals (`tasks/adhoc/mario64-assembly-isms/data/batch5_bool_deferred.txt`; regenerate with `tools/standard-c/drop_true_false_cmp.py` and keep only what the gate says differs) | `x` / `!x` | `cmp $1` → `test` | the survey read every field: each is only ever assigned TRUE/FALSE; a value of 2 would change behaviour (`== TRUE` false vs `x` true). Hot: `menu/file_select.c` (40). |
+| 2 | 40 files, ~130 sites of `== TRUE` / `!= FALSE` / `== FALSE` on plain `s32` object fields and globals (`tasks/adhoc/mario64-assembly-isms/data/batch5_bool_deferred.txt`; regenerate with `tools/standard-c/drop_true_false_cmp.py` and keep only what the gate says differs) | `x` / `!x` | `cmp $1` → `test` | the survey read every field: each is only ever assigned TRUE/FALSE; a value of 2 would change behavior (`== TRUE` false vs `x` true). Hot: `menu/file_select.c` (40). |
 | 3 | `behaviors/spindel.inc.c` speed ladder | `switch` with stacked cases | GCC emits a jump table (2560 lines move) | none; equivalent by inspection. |
 | 4 | `menu/file_select.c` `print_menu_cursor` two complementary `if`s | `if/else` | the compiler must re-read the static between the two `if`s (the `gSPDisplayList(gDisplayListHead++ …)` write could alias it); the rewrite removes the re-read | none unless `sCursorClickingTimer` aliases the display-list head, which it does not. |
 | 5 | `behaviors/bowser.inc.c` `switch (oBowserIsReacting)` | `if/else` | block layout (3869 lines move) | field is only ever TRUE/FALSE after `standard-c` #43 (`++` → `= TRUE`). |

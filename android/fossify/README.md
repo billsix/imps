@@ -22,7 +22,7 @@ app does.
 
 ## What is documented
 
-Documentation centre of gravity is **`Commons`** — every app depends on it, so it is
+Documentation center of gravity is **`Commons`** — every app depends on it, so it is
 documented in depth; the apps get a thin, app-specific pass.
 
 - **Commons** (5 patches): the shared app skeleton (`BaseSimpleActivity`), the runtime

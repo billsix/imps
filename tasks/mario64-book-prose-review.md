@@ -70,9 +70,9 @@ judgment calls below are for the maintainer.
 
 **rotation.rst — changed:**
 
-- Fixed the ASCII binary-angle circle: the old one labelled 0x0000 "east" and 0x8000
+- Fixed the ASCII binary-angle circle: the old one labeled 0x0000 "east" and 0x8000
   "west" (a muddled compass); replaced with a clean clock (0° top, 90° right, 180°
-  bottom, 270° left) labelled by angle only.
+  bottom, 270° left) labeled by angle only.
 - Added a cross-link to :doc:`engine-math` where the matrix's transposed layout is
   explained, and to the new :doc:`appendix-binary-angles` for the sine-table trick.
 

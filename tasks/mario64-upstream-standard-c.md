@@ -24,9 +24,8 @@ explicitly declined (recorded here with the reason, patch kept as a personal car
 ## Context
 
 - Read first: `n64/SuperMario64/CLAUDE.md` (Patches → `standard-c`), the task above
-  (catalogue + progress log), and
-  `tasks/reference/mario64/assembly-isms-in-the-decomp.md` ("Upstream posture" + "What
-  the first cut found").
+  (catalog + progress log), and `tasks/reference/mario64/assembly-isms-in-the-decomp.md`
+  ("Upstream posture" + "What the first cut found").
 - What upstream is: a HarbourMasters PC port that already restructures the decomp
   (hooks→events, a port layer); its clang-format gate covers only `src/port/`, so the
   decomp files' hand style is what the patches match. Upstream's own commits have

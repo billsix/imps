@@ -87,12 +87,12 @@ out1:
 #endif
 ```
 
-Rewrite: delete the `#if/#else/#endif` and the label; keep `break;`.
-Behaviour-preserving because the label is the first thing after the loop's closing brace
-and the `goto` originates from the loop's own body at loop depth 1 — the two constructs
-transfer control to the identical point with identical (zero) side effects. Upstream
-already asserts this equivalence by emitting `break` for EU. Same shape at `load.c:365`
-/ label `:376`.
+Rewrite: delete the `#if/#else/#endif` and the label; keep `break;`. Behavior-preserving
+because the label is the first thing after the loop's closing brace and the `goto`
+originates from the loop's own body at loop depth 1 — the two constructs transfer
+control to the identical point with identical (zero) side effects. Upstream already
+asserts this equivalence by emitting `break` for EU. Same shape at `load.c:365` / label
+`:376`.
 
 **(b) `audio/copt/seq_channel_layer_process_script_copt.inc.c:321` — goto-as-break ×3,
 and the labels are named after ROM addresses.**
@@ -115,7 +115,7 @@ l1090:
             layer->velocitySquare = vel * vel;
 ```
 
-Rewrite: `break;` in all three cases, delete `l1090:`. Behaviour-preserving: `l1090:` is
+Rewrite: `break;` in all three cases, delete `l1090:`. Behavior-preserving: `l1090:` is
 the statement immediately following the `switch`'s closing brace, and the switch has no
 `default:`, so the fall-off-the-end path already lands on the same statement —
 `goto l1090` and `break` are indistinguishable. Identical argument for `l1138`
@@ -139,7 +139,7 @@ end:;
 }
 ```
 
-Rewrite: `return;` and delete `end:;`. Behaviour-preserving — the label is the final
+Rewrite: `return;` and delete `end:;`. Behavior-preserving — the label is the final
 statement before the closing brace of a `void` function, so both paths run zero further
 statements. Note the `:;` idiom itself (empty statement after a label) exists only
 because C89 forbids a label before `}`.
@@ -179,10 +179,10 @@ Rewrite:
     vec->z = tVec.z;
 ```
 
-Behaviour-preserving: everything skipped writes only to function-local `UNUSED`
-variables (`jVal`, `kVal`, `uVec`, `j`, `k`); `quat[]` is only read; the three `vec->`
-stores execute on both paths in both versions. The function is already annotated
-`UNUSED` and "quite literally does nothing".
+Behavior-preserving: everything skipped writes only to function-local `UNUSED` variables
+(`jVal`, `kVal`, `uVec`, `j`, `k`); `quat[]` is only read; the three `vec->` stores
+execute on both paths in both versions. The function is already annotated `UNUSED` and
+"quite literally does nothing".
 
 **(e) `game/ingame_menu.c:1204` — goto into a shared `default:` arm. NOT mechanical.**
 
@@ -204,7 +204,7 @@ and `:1212-1213`:
 ```
 
 There is no standard-C construct that jumps from case N into case `default` of the same
-switch (fallthrough only works to the *physically next* label). A behaviour-preserving
+switch (fallthrough only works to the *physically next* label). A behavior-preserving
 rewrite means hoisting the `default:` arm — ~50 lines that mutate `xMatrix`, `linePos`,
 `mark`, `strChar` and emit display-list commands — into a `static` helper taking those
 by pointer, then calling it and `break`ing in each `goto skip` site. That is a real
@@ -225,13 +225,13 @@ jumping to `synthesis.c:1100 s16_done:;`. The enclosing block is introduced at
 `synthesis.c:771` by
 `// [Port] [Custom audio] CODEC_S16: raw 16-bit PCM — bypass ADPCM machinery` —
 Ghostship's own added feature. A rewrite (wrap the ADPCM section in `else { … }`) is
-behaviourally identical but touches ~300 lines of indentation and would collide with
+behaviorally identical but touches ~300 lines of indentation and would collide with
 every future upstream sync of `synthesis.c`. **Classify: needs-care; low value.**
 
 ### Risk rating & upstream appetite
 
 - Sub-patterns 1 and 2 (`goto`→`break`/`return`): **mechanical/safe**. Ghostship
-  restructures freely and these have zero behavioural surface; very likely accepted,
+  restructures freely and these have zero behavioral surface; very likely accepted,
   especially the copt `l1090`/`l1138`/`l13cc` trio.
 - Sub-pattern 3 (`gd_math`): **mechanical/safe**.
 - Sub-patterns 4, 5: **needs-care**, best as separate PRs.
@@ -309,7 +309,7 @@ be patched as a unit.
 
 The 194 `default:` are not a class. The 10 live labels ride along with their gotos:
 **mechanical/safe** where the goto is (a)/(b)/(c)/(d), **leave-alone** otherwise.
-Removing a `label:;` is behaviour-free by construction (empty statement).
+Removing a `label:;` is behavior-free by construction (empty statement).
 
 ### Hot files
 
@@ -368,9 +368,9 @@ Rewrite:
         }
 ```
 
-Behaviour-preserving: `int_pow` is pure, the assignment to `powBase` still happens on
-the exiting iteration (so `powBase` holds the same value after the loop), and the
-negated comparison is exact for the unsigned operands involved.
+Behavior-preserving: `int_pow` is pure, the assignment to `powBase` still happens on the
+exiting iteration (so `powBase` holds the same value after the loop), and the negated
+comparison is exact for the unsigned operands involved.
 
 **(b) `game/macro_special_objects.c:277` — unbounded table search plus a *stubbed-out*
 bounds check. Mechanical, and it exposes an adjacent ism.**
@@ -396,7 +396,7 @@ Rewrite:
         }
 ```
 
-Behaviour-preserving: the middle `if` has an empty body and
+Behavior-preserving: the middle `if` has an empty body and
 `SpecialObjectPresets[offset].preset_id` is a plain array read with no side effect, so
 deleting it is a no-op. (It is not `volatile`; I checked the declaration site is a
 static table.) **Note:** this empty-bodied `if` is exactly the class `empty_then.txt` is
@@ -420,9 +420,9 @@ hunting, and its regex missed it because the condition is not the literal `1`.
 
 Rewrite to
 `for (sp1C = 0; D_8032F460[sp1C][0] != -1; sp1C++) { if (o->oTimer < D_8032F460[sp1C][0]) { …; return; } } o->oAction = 2;`
-— behaviour-preserving because the two exits are mutually exclusive and the function
-body ends right after the loop (verified: the closing `}` at `:47` is the function's).
-This one is **needs-care**: it converts a `break` into a `return` and reorders which
+— behavior-preserving because the two exits are mutually exclusive and the function body
+ends right after the loop (verified: the closing `}` at `:47` is the function's). This
+one is **needs-care**: it converts a `break` into a `return` and reorders which
 statement follows the loop, so it deserves a careful read rather than sed.
 
 **(d) `game/main.c:447` — deliberate halt. Leave alone.**
@@ -485,7 +485,7 @@ branch-back-that-isn't; it is *not* the legitimate multi-statement-macro idiom.
     init_spline_point(&dst[i + 3], -1, 0,           src[j].point);
 ```
 
-Behaviour-preserving for the strongest possible reason: `do { S } while (0);` with a
+Behavior-preserving for the strongest possible reason: `do { S } while (0);` with a
 constant-zero controlling expression and no jump statement in `S` executes `S` exactly
 once and then falls through — it is the same statement sequence with a redundant
 wrapper.
@@ -501,8 +501,8 @@ same 20 lines:
 ```
 
 The duplicated conjunct (already annotated by the decomp) reduces to
-`while (src[j].index != -1)` — behaviour-preserving only if you accept that the two
-reads of `src[j].index` cannot differ, which holds here (`src` is a non-`volatile`
+`while (src[j].index != -1)` — behavior-preserving only if you accept that the two reads
+of `src[j].index` cannot differ, which holds here (`src` is a non-`volatile`
 `struct CutsceneSplinePoint[]` and nothing between them writes it). The outer
 `do { … } while (j > 16)` is a rotated loop whose relationship to `j` is genuinely odd;
 I would **not** touch it in the same patch.
@@ -571,7 +571,7 @@ ______________________________________________________________________
 #endif
 ```
 
-Rewrite: delete. Behaviour-preserving trivially (empty statement under a true constant).
+Rewrite: delete. Behavior-preserving trivially (empty statement under a true constant).
 But it is inside `#ifdef VERSION_SH` in a `VERSION_US` build, so the patch changes
 nothing the compiler sees and its only value is documentary.
 
@@ -642,7 +642,7 @@ estimate:
         graphNode->flags = (graphNode->flags & 0xFF) | (LAYER_OPAQUE << 8);
 ```
 
-Rewrite: `} else {`. Behaviour-preserving: if `state != 1` is false then `state == 1` is
+Rewrite: `} else {`. Behavior-preserving: if `state != 1` is false then `state == 1` is
 true, and `state` is a plain `s32` parameter not modified in the then-arm. This exact
 shape recurs at `intro_geo.c:109`, `:404`, `:440` (the log's 4 other `intro_geo` hits) —
 one file, one patch, four identical edits.
@@ -677,7 +677,7 @@ Rewrite:
     }
 ```
 
-Behaviour-preserving **only because** the arms mutate `o->oAction` but a `switch`
+Behavior-preserving **only because** the arms mutate `o->oAction` but a `switch`
 evaluates its controlling expression once up front, exactly as the `if` ladder tests
 `o->oAction` afresh per arm — and here no earlier arm's mutation can make a *later*
 arm's test succeed in the same pass (arm 0 sets 1, arm 1 sets 2, arm 3 sets 4; each
@@ -707,7 +707,7 @@ Rewrite:
     }
 ```
 
-Behaviour-preserving: `sp18` is a local, all arms are disjoint constants, and each arm's
+Behavior-preserving: `sp18` is a local, all arms are disjoint constants, and each arm's
 write cannot re-enter the ladder. Safe here precisely because the discriminant is read
 once and the arms are terminal.
 
@@ -791,8 +791,8 @@ Rewrite:
     }
 ```
 
-Behaviour-preserving: the two conditions are exact complements over the same `s8`
-static, and neither body writes `sCursorClickingTimer` (it is next touched at `:1710`).
+Behavior-preserving: the two conditions are exact complements over the same `s8` static,
+and neither body writes `sCursorClickingTimer` (it is next touched at `:1710`).
 `gDisplayListHead++` happens exactly once either way.
 
 **(b) `audio/effects.c:161` — `#if`-split condition. Real ism, but version-guard
@@ -810,9 +810,9 @@ shaped.**
 ```
 
 The brace-on-its-own-line dance exists only to share one body between two conditions.
-Under `VERSION_US` this collapses to `if (v0 >= 127) { v0 = 127; }`.
-Behaviour-preserving **for this build**, but it deletes a version arm — see the
-`VERSION_*` policy note below.
+Under `VERSION_US` this collapses to `if (v0 >= 127) { v0 = 127; }`. Behavior-preserving
+**for this build**, but it deletes a version arm — see the `VERSION_*` policy note
+below.
 
 **(c) `goddard/renderer.c:1816` — genuine nested single-statement ifs, annotated as
 such. NOT in this log.**
@@ -824,7 +824,7 @@ such. NOT in this log.**
                 if (sCurrentGdDl->vtx[i].n.ob[2] == (s16) z) {
 ```
 
-Rewrite: `if (a == x && b == y && c == z) {`. Behaviour-preserving — all three operands
+Rewrite: `if (a == x && b == y && c == z) {`. Behavior-preserving — all three operands
 are non-`volatile` struct reads with no side effects, and `&&` short-circuits in the
 same order the nesting did. This is what the class *meant* to find; the regex missed it
 because each `if (…)` closes on its own line.
@@ -892,8 +892,8 @@ exists. It is a map to the other classes.
     } else {
 ```
 
-Rewrite: delete both the `;` and the comment. Behaviour-preserving: an empty statement
-in a compound statement generates nothing; the only reason it existed was to steer a
+Rewrite: delete both the `;` and the comment. Behavior-preserving: an empty statement in
+a compound statement generates nothing; the only reason it existed was to steer a
 register allocator that this port does not use. Identical at `draw_objects.c:884`,
 `:987`, `joints.c:72`, `particles.c:353` — five sites, one patch, five deletions.
 
@@ -908,7 +908,7 @@ register allocator that this port does not use. Identical at `draw_objects.c:884
                         break; // needed to match
 ```
 
-Rewrite: delete the second `break;`. Behaviour-preserving by unreachability — control
+Rewrite: delete the second `break;`. Behavior-preserving by unreachability — control
 leaves the switch at the first `break`.
 
 **(c) `game/mario_actions_submerged.c:488` — one-line-to-match. Mechanical.**
@@ -926,7 +926,7 @@ Rewrite:
     }
 ```
 
-Behaviour-preserving: identical statement, identical control flow; only the line break
+Behavior-preserving: identical statement, identical control flow; only the line break
 and braces change. The companion at `game/mario_actions_airborne.c:615` additionally
 carries `// clang-format off` / `// clang-format on` fences that become deletable. Same
 treatment for `game/camera.c:1759`
@@ -944,7 +944,7 @@ multi-assignment. Mechanical but wide.**
             break;
 ```
 
-Rewrite: one assignment per line. Behaviour-preserving (four independent assignments to
+Rewrite: one assignment per line. Behavior-preserving (four independent assignments to
 four distinct locals, no sequencing dependency). Affects all arms of the switch.
 
 **(e) `game/save_file.c:293` — bogus return type. Already a no-op; comment is stale.**
@@ -954,7 +954,7 @@ four distinct locals, no sequencing dependency). Affects all arms of the switch.
 BAD_RETURN(s32) save_file_copy(s32 srcFileIndex, s32 destFileIndex) {
 ```
 
-Rewrite: `void save_file_copy(...)` and drop the comment. Textually behaviour-preserving
+Rewrite: `void save_file_copy(...)` and drop the comment. Textually behavior-preserving
 because `BAD_RETURN(s32)` *expands to* `void` (`include/types.h:16`). **But**:
 `BAD_RETURN` appears 310 times across `audio engine game goddard menu`. Removing it
 wholesale is a mass rename, not a cleanup; I'd leave the macro in place and only fix the
@@ -1032,10 +1032,10 @@ Rewrite:
         }
 ```
 
-Behaviour-preserving **for this port only**: the `#else` arm is unreachable given
+Behavior-preserving **for this port only**: the `#else` arm is unreachable given
 `AVOID_UB=1`, so deleting it cannot change generated code. It is *not*
-behaviour-preserving relative to an `AVOID_UB`-undefined build — but no such build
-exists here, and the `#else` arm is by construction undefined behaviour.
+behavior-preserving relative to an `AVOID_UB`-undefined build — but no such build exists
+here, and the `#else` arm is by construction undefined behavior.
 
 ### Risk & upstream
 
@@ -1101,7 +1101,7 @@ the `force_structure_alignment` member are dead declarations, and the `//!` comm
 `synthesis.c:677` describes a workaround that is no longer present.
 
 Rewrite: delete `struct vNote` and reword the `synthesis.c` comment to note that the
-volatile read is no longer performed. Behaviour-preserving: an unreferenced struct type
+volatile read is no longer performed. Behavior-preserving: an unreferenced struct type
 definition emits no code and constrains no layout (`struct Note`, defined immediately
 below at `internal.h:679`, is the one actually used).
 
@@ -1195,9 +1195,9 @@ void Unknown801A4F58(void) {
     s16 colour;
 ```
 
-Behaviour-preserving: `register` in C only (a) hints allocation, which every compiler
-has ignored for decades, and (b) forbids taking the address of the object — and no `&`
-is applied to any of these (I checked the function body through `:2995`). Removing it
+Behavior-preserving: `register` in C only (a) hints allocation, which every compiler has
+ignored for decades, and (b) forbids taking the address of the object — and no `&` is
+applied to any of these (I checked the function body through `:2995`). Removing it
 therefore cannot change codegen or diagnostics.
 
 **(b) `engine/math_util.c:159` — hot path, no `&`-taking.**
@@ -1209,7 +1209,7 @@ void mtxf_copy(Mat4 dest, Mat4 src) {
     register u32 *s = (u32 *) src;
 ```
 
-Rewrite: drop all three `register`s. Behaviour-preserving for the same reason. Worth
+Rewrite: drop all three `register`s. Behavior-preserving for the same reason. Worth
 stating in the commit message that this is *not* expected to change performance — a
 reviewer's instinct will be that `mtxf_copy` is hot; the answer is that GCC/Clang's
 register allocator has never consulted this keyword.

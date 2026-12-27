@@ -15,7 +15,7 @@ Two intertwined jobs across the un-reverse-engineered parts of the decomp:
    **update every caller**.
 2. **De-disassemble the ugly C** — **now owned by
    `tasks/archive/mario64/2026/09/23/mario64-assembly-isms-to-standard-c.md`** for every
-   *pattern class* (the 2026-09-22 census + catalogue + `patches/standard-c/` stream);
+   *pattern class* (the 2026-09-22 census + catalog + `patches/standard-c/` stream);
    this task keeps the per-function readability pass only where it is entangled with
    naming a `func_80…` body. Where a body reads like mechanically-lifted assembly (goto
    chains, raw pointer/offset arithmetic, throwaway temp vars, an `if/else` ladder

@@ -392,7 +392,7 @@ does not list, and every `*.inc.c` file.
 
 ### 4. What the sweep stopped on
 
-- **SuperMario64** was not bumped in the sweep. Upstream had reorganised the file all
+- **SuperMario64** was not bumped in the sweep. Upstream had reorganized the file all
   three cheat patches edit, so it was filed as
   `tasks/archive/mario64/2026/11/26/mario64-bump-pin-port-cheats-to-feature-registry.md`.
   Its standard-c codegen check, pending since sweep two, moved into that task with it.

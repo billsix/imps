@@ -29,7 +29,7 @@ ASMDIFF_PROJECT=SuperMario64|OcarinaOfTime  ASMDIFF_BUILD=<configured cmake tree
   `$ASMDIFF_BUILD/compile_commands.json` (configure with
   `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, same build type the project ships — Release
   `-O2` for SoH, Release for Ghostship; a Debug tree makes every rewrite differ),
-  compiles the version at `<ref>` and the working-tree version to assembly, normalises
+  compiles the version at `<ref>` and the working-tree version to assembly, normalizes
   (`tools/asmdiff_normalise.py`: drops `.file`/`.ident`, canonicalises `__FILE__`
   strings and line numbers, deletes unreferenced local labels, renumbers
   `.L*`/`.LFB*`/`.LFE*`/`.LC*` by first appearance), and diffs. Prints
@@ -48,7 +48,7 @@ ASMDIFF_PROJECT=SuperMario64|OcarinaOfTime  ASMDIFF_BUILD=<configured cmake tree
 - **Prove it both ways before trusting it on a new project or build tree:** an untouched
   file must say IDENTICAL, and one flipped operator (`&` → `|`) must say DIFFERS (SM64:
   75 lines on `math_util.c`; SoH: 199 lines on `z_actor.c`). Re-run the pair after any
-  change to the normaliser.
+  change to the normalizer.
 
 ## `tools/asmdiff_across_renames.py` — the codegen gate for a pure-rename stream
 
@@ -61,7 +61,7 @@ rename stream that cannot work: the old source calls names the new headers no lo
 declare (most files fail to compile), and where both sides compile every renamed symbol
 is a difference. This tool gives each side its own temporary worktree (old source with
 old headers, new source with new headers), compiles both with the file's recorded
-command, normalises them with `asmdiff_normalise.py`, rewrites the identifiers in the
+command, normalizes them with `asmdiff_normalise.py`, rewrites the identifiers in the
 old side's assembly with the stream's rename pairs (read from the patch bodies,
 `  * old -> new`, chains followed), and compares. The checkout itself is not touched.
 
@@ -193,4 +193,4 @@ under the 488-patch `personal`). Method and gates:
    (OoT: 117 of 804 — `libultra/`, `dmadata/`, `elf_message/`).
 2. Add the preset arm to `tools/asmdiff.sh`; prove the gate both ways.
 3. Census with a copy of `tasks/adhoc/<slug>/discover.sh`; read (fan out readers per
-   directory); catalogue in the task doc; then batches, safest class first.
+   directory); catalog in the task doc; then batches, safest class first.

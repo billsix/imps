@@ -79,7 +79,7 @@ recorded state match what the current surface needs:
 It reads as a checklist, and most entries have an obvious OpenGL counterpart:
 ``ApplyMatrices`` and ``ApplyPushConstants`` push the camera math and per-draw
 constants; ``ApplyVertexBuffers`` points the draw at its geometry; ``ApplyMaterial``
-supplies the textures. The one that has no OpenGL analogue, and carries the whole
+supplies the textures. The one that has no OpenGL analog, and carries the whole
 Vulkan idea, is ``ApplyRenderPass``.
 
 One object for all the state: the pipeline

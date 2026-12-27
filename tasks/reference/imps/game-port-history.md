@@ -191,7 +191,7 @@ after upstream's new `PlayerLanded` event (both kept). `0002-cheat-infinite-jump
 — the cancel field is `Cancelled` (capital) in the events layer; the original commit's
 lowercase `cancelled` was fixed during the port. `0003-disable-skybox.patch` — **slimmed
 in the port:** upstream now ships a cancellable `SkyboxRender` event already wired into
-`level_geo.c`, so the patch reduces to a listener cancelling that event plus the menu
+`level_geo.c`, so the patch reduces to a listener canceling that event plus the menu
 widget.
 
 **libultraship fork caveat (found 2026-09-01 by the LUS crawl).** The pin's LUS

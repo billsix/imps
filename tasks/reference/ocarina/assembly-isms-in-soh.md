@@ -37,10 +37,10 @@
 | angles: no integer `DEG_TO_BINANG`; `DEGF_TO_BINANG(180.0f)` is `(s16)32768.0f` = UB; `BINANG_ROT180` is `(s16)(x - 0x7FFF)`, off by one from `+ 0x8000` | LEAVE the whole class | the SM64 `DEGREES()` rows have no exact OoT equivalent; a new integer macro would be the first patch |
 | `GET/SET_EVENTINF_HORSES_*` macros exist; the raw `eventInf[0] & 0xF` sites did not use them | DONE (15 sites) | pure macros; `Flags_UnsetEventChkInf` is a *function*, so the `eventChkInf[11] &= ~bit` sites (7) are an explained diff |
 | `(uintptr_t)ptr + N` passed to a pointer parameter | DONE (`(u8*)`) | compiles only under `-Wno-int-conversion`; GCC 16 rejects it without the flag — a real portability fix, not taste |
-| `switch (bool)` with `case false:`/`case true:` and no `default` | CARE (8 sites) | `if/else` gains behaviour for values ≠ 0/1 and moves the layout |
+| `switch (bool)` with `case false:`/`case true:` and no `default` | CARE (8 sites) | `if/else` gains behavior for values ≠ 0/1 and moves the layout |
 | `(s16)frameCount` on an `f32` holding an integer (22) | explained diff | numerically a no-op, `cvttss2si`+`cvtsi2ss` differ |
 | "missing return" `//!` notes (`z_camera.c` ×4, …) | LEAVE / explained | legal C because every caller ignores the value; adding `return` changes the epilogue |
-| `//!` annotations (121 distinct) | almost all C1 (shipped behaviour, preserve) | one dead block deleted (En_Ossan's `> 10 && < 0`), six stale notes reworded |
+| `//!` annotations (121 distinct) | almost all C1 (shipped behavior, preserve) | one dead block deleted (En_Ossan's `> 10 && < 0`), six stale notes reworded |
 
 ## What the first cut did (36 patches, all codegen-identical)
 
@@ -71,7 +71,7 @@ identical and sit in `tasks/ocarina-standard-c-explained-diffs.md`.
    `z64audio.h` `u8 arg0/1/2` fields; rename call chains together), the per-actor
    `params` macros. Tool: `tools/standard-c/rename_in_function.py`; compile touched
    files with `-Wshadow` besides the gate.
-3. **Bugs** — `tasks/ocarina-decomp-bugs-found-by-survey.md` (uninitialised
+3. **Bugs** — `tasks/ocarina-decomp-bugs-found-by-survey.md` (uninitialized
    `getItemId`/`fairyType`, the `sOwEntranceFlag[20]` overread, the 32-bit sentinel in
    `z_en_horse.c`).
 4. **Upstream** — `tasks/ocarina-upstream-standard-c.md`.

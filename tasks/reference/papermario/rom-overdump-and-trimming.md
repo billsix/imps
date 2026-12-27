@@ -78,7 +78,7 @@ directory (the "ROMs found" prompt then offers it), or pick it in the file dialo
 
 Pristine `1.0.1` build (`./build.sh`, Fedora 44), run under `Xvfb :99` with
 `LIBGL_ALWAYS_SOFTWARE=1` and `SHIP_HOME=<run dir>` (on Linux
-`Ship::Context::GetAppDirectoryPath()` honours `SHIP_HOME`, so the run dir is the app
+`Ship::Context::GetAppDirectoryPath()` honors `SHIP_HOME`, so the run dir is the app
 directory):
 
 - **Trimmed 40 MB `pm64.z64` in the app dir → extraction ran unattended and succeeded.**

@@ -63,7 +63,7 @@ types, but needed to meet the "ruff/ty-clean" done-criterion — all behavior-ne
 ## Context (cold-start)
 
 - **The standard:**
-  `github.com/billsix/runClaudeInContainer:tasks/reference/python-coding-standard.md`
+  `github.com/billsix/runClaudeInContainer:tasks/reference/coding-standards/python-coding-standard.md`
   ("annotate generously — locals + globals too"). The exemplar to match for density is
   the sibling **impo** repo's trench tools
   (`trench/elementary-differential-equations/tools/*.py`), recently done to this
@@ -89,7 +89,7 @@ types, but needed to meet the "ruff/ty-clean" done-criterion — all behavior-ne
 ## Related
 
 - Standard:
-  `github.com/billsix/runClaudeInContainer:tasks/reference/python-coding-standard.md`.
+  `github.com/billsix/runClaudeInContainer:tasks/reference/coding-standards/python-coding-standard.md`.
 - Exemplar density: impo `trench/elementary-differential-equations/tools/*.py`.
 - Sibling: `impo/tasks/annotate-tooling-python-types.md` (impo's `convert.py`,
   `build_nav.py`, `preprocess.py`, `fetch_exercises.py`, tests).

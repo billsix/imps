@@ -31,7 +31,7 @@ two scripts that do genuine *logic*, not the ones that are ~70% `git` subprocess
 These are imps' **own** tooling, not patch-carried code — so the "do NOT apply the C
 coding standard / style sweeps to imps-carried code" rule in the master `CLAUDE.md` does
 **not** apply here. Normal house Python style applies (annotate every binding; Google
-docstrings; see `~/.claude/reference/python-coding-standard.md`).
+docstrings; see `~/.claude/reference/coding-standards/python-coding-standard.md`).
 
 imps already ships Python tools (`prove_comment_only_strip.py`, `squash_series.py`,
 `resolve_rename_conflicts.py`, `asmdiff_normalise.py`) and the images carry `python3`,
